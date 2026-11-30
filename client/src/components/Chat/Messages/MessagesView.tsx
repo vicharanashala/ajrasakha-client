@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { useAtomValue } from 'jotai';
 import { useRecoilValue, useSetRecoilState } from 'recoil';
@@ -24,6 +25,7 @@ function MessagesViewContent({
   const fontSize = useAtomValue(fontSizeAtom);
   const { screenshotTargetRef } = useScreenshot();
   const scrollButtonPreference = useRecoilValue(store.showScrollButton);
+  const location = useLocation();
   const [currentEditId, setCurrentEditId] = useState<number | string | null>(-1);
   const scrollToBottomRef = useRef<HTMLButtonElement>(null);
   /** Host node inside the composer strip (see ChatView). Rendering the button there keeps it
@@ -34,6 +36,47 @@ function MessagesViewContent({
   useEffect(() => {
     setScrollButtonHost(document.getElementById('scroll-to-bottom-portal'));
   }, []);
+
+  // Smoothly scrolls to and highlights the target question/message from notification redirection
+  useEffect(() => {
+    const focusTargetId =
+      (location.state as { focusMessageId?: string } | null)?.focusMessageId ||
+      (window.location.hash ? window.location.hash.replace('#', '') : null);
+
+    const scrollToMessage = (msgId: string) => {
+      let attempts = 0;
+      const interval = setInterval(() => {
+        attempts++;
+        const el = document.getElementById(msgId);
+        if (el) {
+          clearInterval(interval);
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-2', 'ring-green-500', 'ring-offset-2', 'transition-all', 'duration-700');
+          setTimeout(() => {
+            el.classList.remove('ring-2', 'ring-green-500', 'ring-offset-2');
+          }, 3000);
+        } else if (attempts > 30) {
+          clearInterval(interval);
+        }
+      }, 100);
+    };
+
+    if (focusTargetId && _messagesTree && _messagesTree.length > 0) {
+      scrollToMessage(focusTargetId);
+    }
+
+    const handleCustomFocus = (e: Event) => {
+      const customEvent = e as CustomEvent<{ messageId?: string }>;
+      if (customEvent.detail?.messageId) {
+        scrollToMessage(customEvent.detail.messageId);
+      }
+    };
+
+    window.addEventListener('focus-chat-message', handleCustomFocus);
+    return () => {
+      window.removeEventListener('focus-chat-message', handleCustomFocus);
+    };
+  }, [location.state, location.hash, _messagesTree]);
 
   const {
     conversation,

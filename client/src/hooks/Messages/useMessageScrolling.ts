@@ -1,4 +1,5 @@
 import { useRecoilValue } from 'recoil';
+import { useLocation } from 'react-router-dom';
 import { Constants } from 'librechat-data-provider';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import type { TMessage } from 'librechat-data-provider';
@@ -110,6 +111,7 @@ export default function useMessageScrolling(messagesTree?: TMessage[] | null) {
    * until the messages have rendered.
    */
   const initialScrollConvoRef = useRef<string | null>(null);
+  const location = useLocation();
   useEffect(() => {
     if (!messagesTree || messagesTree.length === 0) {
       return;
@@ -128,8 +130,14 @@ export default function useMessageScrolling(messagesTree?: TMessage[] | null) {
     }
 
     initialScrollConvoRef.current = conversationId;
-    scrollToBottom();
-  }, [conversationId, messagesTree, scrollToBottom]);
+    const focusTargetId =
+      (location.state as { focusMessageId?: string } | null)?.focusMessageId ||
+      (window.location.hash ? window.location.hash.replace('#', '') : null);
+
+    if (!focusTargetId) {
+      scrollToBottom();
+    }
+  }, [conversationId, messagesTree, scrollToBottom, location.state]);
 
   return {
     conversation,

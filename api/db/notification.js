@@ -8,6 +8,10 @@ const notificationSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    conversationId: {
+      type: String,
+      index: true,
+    },
     originalQuestion: {
       type: String,
     },
