@@ -55,24 +55,27 @@ router.post('/notifications', async (req, res) => {
       return res.status(403).json({ message: 'Forbidden: Invalid API key' });
     }
 
-    let { messageId, question, originalQuestion, customMessage, userId, type, threadId } = req.body;
+    let { messageId, question, originalQuestion, customMessage, userId, type, threadId, answer, metadata } = req.body;
+    let resolvedMessage = null;
 
     // Resolve userId from messageId or threadId (threadId = conversationId in messages collection)
     if (messageId) {
-      const message = await Message.findOne({ messageId }).lean();
-      if (!message || !message.user) {
+      resolvedMessage = await Message.findOne({ messageId }).lean();
+      if (!resolvedMessage || !resolvedMessage.user) {
         return res.status(404).json({ message: 'Message not found or missing user', messageId });
       }
-      userId = message.user;
+      userId = resolvedMessage.user;
     } else if (threadId) {
-      const message = await Message.findOne({ conversationId: threadId }).lean();
-      if (!message || !message.user) {
+      resolvedMessage = await Message.findOne({ conversationId: threadId }).lean();
+      if (!resolvedMessage || !resolvedMessage.user) {
         return res.status(404).json({ message: 'No message found for threadId', threadId });
       }
-      userId = message.user;
+      userId = resolvedMessage.user;
     } else if (!userId) {
       return res.status(400).json({ message: 'Missing messageId, threadId, or userId' });
     }
+
+    const conversationId = resolvedMessage?.conversationId || threadId || null;
 
     const user = await User.findById(userId).lean();
     if (!user) {
@@ -83,26 +86,73 @@ router.post('/notifications', async (req, res) => {
     }
 
     const displayQuestion = originalQuestion || question;
-    // const conversationId = message?.conversationId ?? null;
+
+    // 📝 Persist expert answer to Message in MongoDB if this is a question answer
+    if (type !== 'CUSTOM' && messageId) {
+      try {
+        let expertAnswerData = null;
+        if (answer) {
+          expertAnswerData = {
+            question: displayQuestion,
+            answer,
+            metadata: metadata || {},
+            answeredAt: new Date(),
+          };
+        } else {
+          const REVIEW_SYSTEM_URL = process.env.VITE_AJRASAKHA_SERVER_URL || process.env.REVIEW_SYSTEM_URL;
+          const INTERNAL_API_KEY = process.env.INTERNAL_API_KEY;
+          if (REVIEW_SYSTEM_URL && INTERNAL_API_KEY) {
+            const axios = require('axios');
+            const cleanUrl = REVIEW_SYSTEM_URL.replace(/\/$/, '');
+            const answerRes = await axios.get(`${cleanUrl}/answers/message/${messageId}`, {
+              headers: {
+                'Content-Type': 'application/json',
+                'x-internal-api-key': INTERNAL_API_KEY,
+              },
+              timeout: 5000,
+            });
+            if (answerRes.data && answerRes.data.answer) {
+              expertAnswerData = {
+                question: answerRes.data.question || displayQuestion,
+                answer: answerRes.data.answer,
+                metadata: answerRes.data.metadata || {},
+                answeredAt: new Date(),
+              };
+            }
+          }
+        }
+
+        if (expertAnswerData) {
+          await Message.updateMany(
+            { $or: [{ messageId }, { parentMessageId: messageId }] },
+            { $set: { 'metadata.expertAnswer': expertAnswerData } },
+          );
+          logger.info(`Updated Message ${messageId} with expert answer in MongoDB`);
+        }
+      } catch (answerSyncErr) {
+        logger.warn('Failed to sync expert answer to Message in MongoDB:', answerSyncErr.message);
+      }
+    }
 
     // 🔔 Create in-app notification
-   try {
-    const notificationPayload =
-    type === 'CUSTOM'
-      ? {
-          userId,
-          messageId,
-          message: customMessage,
-          type,
-        }
-      : {
-          userId,
-          messageId,
-          originalQuestion: displayQuestion,
-        };
+    try {
+      const notificationPayload =
+        type === 'CUSTOM'
+          ? {
+              userId,
+              conversationId,
+              messageId,
+              message: customMessage,
+              type,
+            }
+          : {
+              userId,
+              conversationId,
+              messageId,
+              originalQuestion: displayQuestion,
+            };
 
-    await Notification.create(notificationPayload);
-
+      await Notification.create(notificationPayload);
     } catch (error) {
       logger.error('Failed to create in-app notification', {
         userId,
@@ -137,11 +187,16 @@ router.post('/notifications', async (req, res) => {
           clientDomain = clientDomain.slice(0, -1);
         }
 
+        let targetUrl = clientDomain;
+        if (conversationId && messageId && type !== 'CUSTOM') {
+          targetUrl = `${clientDomain}/c/${conversationId}#${messageId}`;
+        }
+
         const payload = JSON.stringify({
           title: 'Your answer is ready!',
           body: `Your question "${displayQuestion}" was recently answered.`,
           icon: '/assets/annam-logo.png',
-          url: clientDomain,
+          url: targetUrl,
         });
 
         logger.info(

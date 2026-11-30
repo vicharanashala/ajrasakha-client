@@ -30,6 +30,34 @@ router.get('/:messageId', requireJwtAuth, async (req, res) => {
 
     const data = response.data;
     console.log('Fetched answer from Review System API:', data);
+
+    // Self-healing: persist expert answer to MongoDB Message if available
+    if (data && data.answer) {
+      try {
+        const { Message } = require('~/db/models');
+        Message.updateMany(
+          {
+            $or: [{ messageId }, { parentMessageId: messageId }],
+            'metadata.expertAnswer': { $exists: false },
+          },
+          {
+            $set: {
+              'metadata.expertAnswer': {
+                question: data.question,
+                answer: data.answer,
+                metadata: data.metadata || {},
+                answeredAt: new Date(),
+              },
+            },
+          },
+        ).catch((err) => {
+          logger.warn('Failed to self-heal expert answer in Message:', err.message);
+        });
+      } catch (selfHealErr) {
+        logger.warn('Error during expert answer self-healing:', selfHealErr.message);
+      }
+    }
+
     return res.status(200).json(data);
   } catch (error) {
     console.error('Error fetching answer from Review System API:', error);
