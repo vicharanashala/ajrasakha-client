@@ -177,6 +177,7 @@ jobs:
             IMPORT_VIOLATION_SCORE=${{ secrets.IMPORT_VIOLATION_SCORE }}
             JWT_REFRESH_SECRET=${{ secrets.JWT_REFRESH_SECRET }}
             JWT_SECRET=${{ secrets.JWT_SECRET }}
+            LANGGRAPH_API_URL=${{ secrets.LANGGRAPH_API_URL }}
             LANGGRAPH_API_PORT=${{ secrets.LANGGRAPH_API_PORT }}
             LANGGRAPH_API_HOST=${{ secrets.LANGGRAPH_API_HOST }}
             TAILSCALE_AUTHKEY=${{ secrets.TAILSCALE_AUTHKEY }}
@@ -314,6 +315,7 @@ jobs:
             WEB_WEBHOOK_API_KEY=${{ secrets.WEB_WEBHOOK_API_KEY }}
             PROMPT_FEEDBACK_ENABLED=${{ secrets.PROMPT_FEEDBACK_ENABLED }}
             AGENT_HOST_IP=${{ secrets.AGENT_HOST_IP }}
+            LANGGRAPH_API_URL=${{ secrets.LANGGRAPH_API_URL }}
             TS_PING_TARGET=${{ secrets.TS_PING_TARGET }}
             GCP_PROJECT_ID=${{ secrets.GCP_PROJECT_ID }}
             GCP_BUCKET_NAME=${{ secrets.GCP_BUCKET_NAME }}

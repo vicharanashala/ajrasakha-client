@@ -3,8 +3,13 @@ const axios = require('axios');
 
 const router = express.Router();
 
-const LANGGRAPH_API_HOST = process.env.LANGGRAPH_API_HOST ?? '100.100.108.44';
+const LANGGRAPH_API_HOST = process.env.LANGGRAPH_API_HOST ?? '100.125.133.1';
 const LANGGRAPH_API_PORT = Number(process.env.LANGGRAPH_API_PORT ?? 2026);
+const LANGGRAPH_API_URL =
+  process.env.LANGGRAPH_API_URL?.trim().replace(/\/+$/, '') ||
+  (LANGGRAPH_API_HOST && LANGGRAPH_API_PORT
+    ? `http://${LANGGRAPH_API_HOST}:${LANGGRAPH_API_PORT}`
+    : '');
 
 const PROMPT_FEEDBACK_ENABLED = process.env.PROMPT_FEEDBACK_ENABLED === 'true';
 
@@ -40,14 +45,14 @@ router.get('/requires-feedback/:conversationId', async (req, res) => {
     return res.json({ requiresFeedback: false, enabled: false });
   }
 
-  if (!LANGGRAPH_API_HOST || !LANGGRAPH_API_PORT) {
+  if (!LANGGRAPH_API_URL) {
     return res.status(500).json({
       error: 'LangGraph API is not configured',
-      detail: `LANGGRAPH_API_HOST=${LANGGRAPH_API_HOST}, LANGGRAPH_API_PORT=${LANGGRAPH_API_PORT}`,
+      detail: 'Set LANGGRAPH_API_URL or configure LANGGRAPH_API_HOST and LANGGRAPH_API_PORT',
     });
   }
 
-  const apiUrl = `http://${LANGGRAPH_API_HOST}:${LANGGRAPH_API_PORT}/threads/${conversationId}/state`;
+  const apiUrl = `${LANGGRAPH_API_URL}/threads/${encodeURIComponent(conversationId)}/state`;
 
   try {
     const options = { timeout: 10000 };
