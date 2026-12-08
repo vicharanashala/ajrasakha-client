@@ -1,10 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import type { IFarmerProfile } from 'librechat-data-provider';
 import { useAuthContext } from '~/hooks';
 import { cn } from '~/utils';
-import LocationEditor from './LocationEditor'; // adjust path if it lives elsewhere
 
 // The version suffix drops positions saved by earlier builds, which could sit over the top bar.
 const POSITION_STORAGE_KEY_PREFIX = 'locationMenuPosition:v2';
@@ -33,19 +32,12 @@ function clampPosition(position: Position, width: number, height: number): Posit
   };
 }
 
+// Header pill showing the farmer's fixed location. It is read only, so the location cannot be changed here.
 export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolean }) {
   const { user } = useAuthContext();
   const profile = user?.farmerProfile as IFarmerProfile | undefined;
 
-  const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number; maxHeight: number }>({
-    top: 0,
-    left: 0,
-    maxHeight: 0,
-  });
-
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
 
   // Dragged position of the pill. While null the pill stays in its normal place in the header.
   // The position is saved per user, so accounts sharing a browser keep their own spot.
@@ -63,10 +55,9 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
   // Dragging is only available on small screens, larger screens always use the default place.
   const activePosition = isSmallScreen ? dragPosition : null;
   const dragRef = useRef({ startX: 0, startY: 0, originLeft: 0, originTop: 0, width: 0, height: 0, moved: false });
-  const suppressClickRef = useRef(false);
 
   // Starts a drag from the pill. The drag only counts once the pointer moves past a small threshold.
-  const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!isSmallScreen || event.button !== 0 || !triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
     dragRef.current = {
@@ -78,7 +69,6 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
       height: rect.height,
       moved: false,
     };
-    suppressClickRef.current = false;
     setIsDragging(true);
   };
 
@@ -91,7 +81,6 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
       const dy = event.clientY - drag.startY;
       if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       drag.moved = true;
-      setOpen(false);
       setDragPosition(
         clampPosition({ left: drag.originLeft + dx, top: drag.originTop + dy }, drag.width, drag.height),
       );
@@ -99,7 +88,6 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
     const onUp = () => {
       setIsDragging(false);
       if (!dragRef.current.moved) return;
-      suppressClickRef.current = true;
       setDragPosition((position) => {
         try {
           localStorage.setItem(positionStorageKey, JSON.stringify(position));
@@ -133,7 +121,6 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
 
   // Puts the pill back in its default place in the header.
   const resetPosition = () => {
-    setOpen(false);
     setDragPosition(null);
     try {
       localStorage.removeItem(positionStorageKey);
@@ -142,55 +129,9 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
     }
   };
 
-  // Position the portaled panel next to the trigger. The visible height is used so that on phones
-  // the panel stays above the on-screen keyboard, and it is recalculated when the keyboard moves.
-  useLayoutEffect(() => {
-    if (!open) return;
-    const updatePosition = () => {
-      if (!triggerRef.current) return;
-      const rect = triggerRef.current.getBoundingClientRect();
-      const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
-      const width = Math.min(320, window.innerWidth - 16);
-      const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
-      // Opens upward when the pill sits in the lower half of the screen so the panel stays visible.
-      if (rect.top > visibleHeight / 2) {
-        setPos({ bottom: window.innerHeight - rect.top + 8, left, maxHeight: rect.top - 16 });
-      } else {
-        setPos({ top: rect.bottom + 8, left, maxHeight: visibleHeight - rect.bottom - 16 });
-      }
-    };
-    updatePosition();
-    window.visualViewport?.addEventListener('resize', updatePosition);
-    return () => window.visualViewport?.removeEventListener('resize', updatePosition);
-  }, [open]);
-
-  // Close on outside click / Escape / resize
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (panelRef.current?.contains(t) || triggerRef.current?.contains(t)) return;
-      setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    // Only a width change closes the panel. Opening the phone keyboard changes the height alone.
-    const openedWidth = window.innerWidth;
-    const onResize = () => {
-      if (window.innerWidth !== openedWidth) setOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    window.addEventListener('resize', onResize);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-      window.removeEventListener('resize', onResize);
-    };
-  }, [open]);
-
   if (!profile) return null;
 
-  // Location parts shown in the trigger. The first part is emphasised and the rest are muted.
+  // Location parts shown in the pill. The first part is emphasised and the rest are muted.
   const parts = (
     isSmallScreen
       ? [profile.district, profile.state]
@@ -201,85 +142,53 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
     .filter(Boolean)
     .join(', ');
 
-  const triggerButton = (
-      <button
-        ref={triggerRef}
-        type="button"
-        onPointerDown={handlePointerDown}
-        onClick={() => {
-          if (suppressClickRef.current) {
-            suppressClickRef.current = false;
-            return;
-          }
-          setOpen((o) => !o);
-        }}
-        onDoubleClick={activePosition ? resetPosition : undefined}
-        style={
-          activePosition
-            ? { left: activePosition.left, top: activePosition.top, touchAction: 'none' }
-            : isSmallScreen
-              ? { touchAction: 'none' }
-              : undefined
-        }
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={fullAddress ? `Location: ${fullAddress}. Change location` : 'Set location'}
-        title={
-          fullAddress
-            ? `${fullAddress}${isSmallScreen ? `. Drag to move${activePosition ? ", double tap to reset" : ""}` : ""}`
+  // Read only location pill. On small screens it can still be dragged, and double tapped to reset.
+  const locationPill = (
+    <div
+      ref={triggerRef}
+      role="group"
+      aria-label={fullAddress ? `Location: ${fullAddress}` : undefined}
+      onPointerDown={handlePointerDown}
+      onDoubleClick={activePosition ? resetPosition : undefined}
+      style={
+        activePosition
+          ? { left: activePosition.left, top: activePosition.top, touchAction: 'none' }
+          : isSmallScreen
+            ? { touchAction: 'none' }
             : undefined
-        }
-        className={cn("group flex max-w-[13rem] items-center gap-2 rounded-full border border-border-light bg-surface-primary py-1 pl-1 pr-2.5 text-sm shadow-sm sm:pr-3 transition-colors hover:border-border-medium hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-primary sm:max-w-md", isSmallScreen && "select-none cursor-grab active:cursor-grabbing", activePosition && "fixed z-40", isDragging && "shadow-lg")}
-      >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-green-500 dark:text-green-400">
-          <MapPin className="size-4" aria-hidden="true" />
+      }
+      title={
+        fullAddress
+          ? `${fullAddress} (fixed location)${isSmallScreen ? `. Drag to move${activePosition ? ', double tap to reset' : ''}` : ''}`
+          : undefined
+      }
+      className={cn(
+        'flex max-w-[13rem] items-center gap-2 rounded-full border border-border-light bg-surface-primary py-1 pl-1 pr-2.5 text-sm shadow-sm sm:max-w-md sm:pr-3',
+        isSmallScreen && 'cursor-grab select-none active:cursor-grabbing',
+        activePosition && 'fixed z-40',
+        isDragging && 'shadow-lg',
+      )}
+    >
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-green-500 dark:text-green-400">
+        <MapPin className="size-4" aria-hidden="true" />
+      </span>
+      <span className="flex min-w-0 items-baseline gap-1.5 capitalize">
+        <span className="max-w-full shrink-0 truncate font-semibold text-text-primary sm:max-w-[60%]">
+          {primaryPart}
         </span>
-        <span className="flex min-w-0 items-baseline gap-1.5 capitalize">
-          <span className="max-w-full shrink-0 truncate font-semibold text-text-primary sm:max-w-[60%]">
-            {primaryPart || 'Set location'}
+        {otherParts.length > 0 && (
+          <span className="hidden min-w-0 truncate text-text-secondary sm:inline">
+            {otherParts.join(', ')}
           </span>
-          {otherParts.length > 0 && (
-            <span className="hidden min-w-0 truncate text-text-secondary sm:inline">{otherParts.join(', ')}</span>
-          )}
-        </span>
-        <ChevronDown
-          className={cn(
-            'size-4 shrink-0 text-text-tertiary transition-transform group-hover:text-text-primary',
-            open && 'rotate-180',
-          )}
-          aria-hidden="true"
-        />
-      </button>
+        )}
+      </span>
+    </div>
   );
 
   return (
     <>
       {/* The pill stays in the header until a small screen user drags it elsewhere. */}
-      {activePosition ? createPortal(triggerButton, document.body) : triggerButton}
-
-      {open &&
-        createPortal(
-          <div
-            ref={panelRef}
-            role="dialog"
-            aria-label="Edit location"
-            style={{
-              top: pos.top,
-              bottom: pos.bottom,
-              left: pos.left,
-              maxHeight: pos.maxHeight,
-              width: Math.min(320, window.innerWidth - 16),
-            }}
-            className="fixed z-[110] overflow-y-auto rounded-xl border border-border-light bg-surface-primary p-2 shadow-lg duration-150 animate-in fade-in-0 zoom-in-95"
-          >
-            <LocationEditor
-              profile={profile}
-              onSaved={() => setOpen(false)}
-              onCancel={() => setOpen(false)}
-            />
-          </div>,
-          document.body,
-        )}
+      {activePosition ? createPortal(locationPill, document.body) : locationPill}
     </>
   );
 }

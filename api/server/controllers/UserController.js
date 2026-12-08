@@ -43,6 +43,7 @@ const { deleteUserPrompts } = require('~/models/Prompt');
 const { deleteUserAgents } = require('~/models/Agent');
 const { getLogStores } = require('~/cache');
 const { geocoding } = require('~/server/utils/geocoding');
+const { applyFixedFarmerLocation } = require('~/server/utils/fixedFarmerLocation');
 const LOCATION_KEYS = ['villageName', 'blockName', 'district', 'state'];
 
 const getUserController = async (req, res) => {
@@ -56,6 +57,7 @@ const getUserController = async (req, res) => {
   delete userData.password;
   delete userData.totpSecret;
   delete userData.backupCodes;
+  userData.farmerProfile = applyFixedFarmerLocation(userData.farmerProfile);
   if (appConfig.fileStrategy === FileSources.s3 && userData.avatar) {
     const avatarNeedsRefresh = needsRefresh(userData.avatar, 3600);
     if (!avatarNeedsRefresh) {
@@ -146,9 +148,8 @@ const getUserController = async (req, res) => {
 //   }
 // };
 
-const PLACEHOLDERS = new Set(['', 'other', 'others', 'na', 'n/a', 'none', '-', '--', 'select']);
-const isBlankPlace = (v) => PLACEHOLDERS.has(String(v ?? '').trim().toLowerCase());
-const PLACE_FIELDS = ['state', 'district', 'blockName', 'villageName', 'nearestKVK'];
+// Place fields the client may not change, because every farmer is locked to a fixed location.
+const PLACE_FIELDS = ['state', 'district', 'blockName', 'villageName', 'nearestKVK', 'location'];
 
 const getTermsStatusController = async (req, res) => {
   try {
@@ -198,9 +199,8 @@ const getTermsStatusController = async (req, res) => {
 
     const farmerNeedsUpdate = missingFields.length > 0;
 
-    // Only for users who already completed the profile, so the two prompts never overlap
-    const locationNeedsUpdate =
-      farmerProfileCompleted && PLACE_FIELDS.some((f) => isBlankPlace(user.farmerProfile?.[f]));
+    // The location is fixed for every farmer, so the place update prompt is never needed.
+    const locationNeedsUpdate = false;
 
     res.status(200).json({
       termsAccepted: !!user.termsAccepted,
@@ -212,7 +212,7 @@ const getTermsStatusController = async (req, res) => {
       farmerNeedsUpdate,
       missingFields,
       locationNeedsUpdate,
-      farmerProfile: user.farmerProfile,
+      farmerProfile: applyFixedFarmerLocation(user.farmerProfile),
     });
   } catch (error) {
     logger.error('Error fetching terms acceptance status:', error);
@@ -322,7 +322,8 @@ const updateFarmerLastActiveAtController = async (req, res) => {
 
 const saveFarmerProfileController = async (req, res) => {
   try {
-    const farmerProfile = req.body;
+    const farmerProfile = { ...req.body };
+    PLACE_FIELDS.forEach((field) => delete farmerProfile[field]);
     const updateQuery = { $set: {} };
 
     if (farmerProfile.farmerName !== undefined) {
@@ -666,7 +667,7 @@ const getUserByIdController = async (req, res) => {
     res.status(200).json({
       id: String(user._id),
       name: user.name,
-      farmerProfile: user.farmerProfile ?? null,
+      farmerProfile: applyFixedFarmerLocation(user.farmerProfile) ?? null,
     });
   } catch (error) {
     logger.error('Error fetching user for bot:', error);
