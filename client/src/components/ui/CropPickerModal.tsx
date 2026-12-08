@@ -41,7 +41,7 @@ export function CropPickerModal({
   const [showOther, setShowOther] = useState(false);
   const [otherText, setOtherText] = useState('');
 
-  const { data: crops = [], isLoading, isError } = useCropsClient();
+  const { data: crops = [], isLoading, isError, isFetching, refetch } = useCropsClient();
 
   const allOptions = useMemo(
     () => crops.map((c) => ({ value: c.name, label: c.name, imageUrl: c.imageUrl })),
@@ -109,17 +109,37 @@ export function CropPickerModal({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-          {isLoading && (
+          {isLoading && !showOther && (
             <p className="py-8 text-center text-xs text-text-tertiary sm:text-sm">Loading crops…</p>
           )}
 
-          {!isLoading && isError && (
-            <p className="py-8 text-center text-xs text-red-500 sm:text-sm">
-              Failed to load crops. Please try again.
-            </p>
+          {/* When the crop list cannot be loaded, the farmer can retry or type the crop name. */}
+          {!isLoading && isError && !showOther && (
+            <div role="alert" className="flex flex-col items-center gap-3 px-2 py-8 text-center">
+              <p className="text-xs text-red-600 dark:text-red-400 sm:text-sm">
+                Couldn&apos;t load the crop list. You can type your crop name instead.
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isFetching}
+                  onClick={() => refetch()}
+                >
+                  {isFetching ? 'Retrying…' : 'Try again'}
+                </Button>
+                <Button
+                  type="button"
+                  className="bg-green-600 text-white hover:bg-green-700"
+                  onClick={() => setShowOther(true)}
+                >
+                  Type crop name
+                </Button>
+              </div>
+            </div>
           )}
 
-          {!isLoading && !isError && showOther && (
+          {showOther && (
             <div className="space-y-3 px-2 py-3">
               <Label htmlFor="other-crop-manual">Enter crop name</Label>
               <Input
@@ -206,7 +226,7 @@ export function CropPickerModal({
           )}
         </div>
 
-        {!showOther && (
+        {!showOther && !isError && (
           <div className="shrink-0 border-t border-border-light px-4 py-3">
             <button
               type="button"
