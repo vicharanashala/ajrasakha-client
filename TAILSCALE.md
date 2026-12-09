@@ -74,6 +74,15 @@ into both the staging and production deploy steps.
 
 ## Container Startup (s6-overlay)
 
+On a VM that already routes to the required Tailscale endpoints, override the
+image entrypoint with `node api/server/index.js` and leave `PROXY` empty. Set
+the upstream URLs to addresses reachable from inside the container and use a
+direct MongoDB URI without SOCKS5 proxy parameters.
+
+Set `MINIMAX_TITLE_API_KEY` to use MiniMax M3.1 Flash for conversation titles
+on the default AjraSakha-Agent and AgriParam endpoints. Store the key in your
+deployment's secret configuration.
+
 The container uses `s6-overlay` to manage multiple processes:
 
 - **`tailscale` service** (`/etc/services.d/tailscale/run`): starts the
