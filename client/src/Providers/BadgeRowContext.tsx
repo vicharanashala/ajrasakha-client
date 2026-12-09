@@ -70,7 +70,7 @@ export default function BadgeRowProvider({
       const codeToggleValue = getTimestampedValue(codeToggleKey);
       const webSearchToggleValue = getTimestampedValue(webSearchToggleKey);
       const fileSearchToggleValue = getTimestampedValue(fileSearchToggleKey);
-      const artifactsToggleValue = getTimestampedValue(artifactsToggleKey);
+      // const artifactsToggleValue = getTimestampedValue(artifactsToggleKey);
 
       const initialValues: Record<string, any> = {};
 
@@ -98,13 +98,14 @@ export default function BadgeRowProvider({
         }
       }
 
-      if (artifactsToggleValue !== null) {
-        try {
-          initialValues[AgentCapabilities.artifacts] = JSON.parse(artifactsToggleValue);
-        } catch (e) {
-          console.error('Failed to parse artifacts toggle value:', e);
-        }
-      }
+      // Artifacts toggle disabled for AjraSakha: always start off, ignoring any saved value.
+      // if (artifactsToggleValue !== null) {
+        // try {
+          // initialValues[AgentCapabilities.artifacts] = JSON.parse(artifactsToggleValue);
+        // } catch (e) {
+          // console.error('Failed to parse artifacts toggle value:', e);
+        // }
+      // }
 
       /**
        * Always set values for all tools (use defaults if not in `localStorage`)
