@@ -66,6 +66,30 @@ async function loadCustomConfig(printConfig = true) {
     }
   }
 
+  const endpoints = customConfig?.endpoints?.custom;
+  if (process.env.MINIMAX_TITLE_API_KEY?.trim() && Array.isArray(endpoints)) {
+    const titleEndpoint = 'MiniMax-Titles';
+    const titleModel = 'MiniMax-M3.1-Flash';
+    const titleClients = endpoints.filter(
+      (endpoint) =>
+        ['AjraSakha-Agent', 'AgriParam'].includes(endpoint?.name) &&
+        endpoint.titleEndpoint === 'vLLM-Gemma',
+    );
+    if (titleClients.length && !endpoints.some((endpoint) => endpoint?.name === titleEndpoint)) {
+      endpoints.push({
+        name: titleEndpoint,
+        apiKey: '${MINIMAX_TITLE_API_KEY}',
+        baseURL: 'https://api.minimax.io/v1',
+        models: { default: [titleModel], fetch: false },
+        proxy: false,
+      });
+      for (const endpoint of titleClients) {
+        endpoint.titleEndpoint = titleEndpoint;
+        endpoint.titleModel = titleModel;
+      }
+    }
+  }
+
   const result = configSchema.strict().safeParse(customConfig);
   if (result?.error?.errors?.some((err) => err?.path && err.path?.includes('imageOutputType'))) {
     throw new Error(

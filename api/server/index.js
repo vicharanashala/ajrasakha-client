@@ -174,8 +174,6 @@ globalThis.fetch = async (url, options = {}) => {
 // configured proxy. With PROXY=http://127.0.0.1:1056, that's Tailscale's
 // HTTP proxy, which tunnels HTTPS via the tailnet to AjraSakha-Agent on
 // annam-4. No code-level hijack needed; no SOCKS5 setup at the JS layer.
-console.log('[PROXY] Tailscale HTTP proxy routing active. PROXY=' + (process.env.PROXY || '<unset>') + '. Replaces the SOCKS interceptor (now commented out above).');
-
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
@@ -334,7 +332,11 @@ function checkTailscaleStatus() {
   }
 }
 
-checkTailscaleStatus();
+if (process.env.PROXY?.trim()) {
+  checkTailscaleStatus();
+} else {
+  logger.info('Outbound connections use direct networking');
+}
 
 // Allow PORT=0 to be used for automatic free port assignment
 const port = isNaN(Number(PORT)) ? 3080 : Number(PORT);
