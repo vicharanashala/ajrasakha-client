@@ -18,7 +18,7 @@ import type { BadgeItem } from '~/common';
 import { useChatBadges } from '~/hooks';
 import ToolDialogs from './ToolDialogs';
 import FileSearch from './FileSearch';
-import Artifacts from './Artifacts';
+// import Artifacts from './Artifacts';
 import MCPSelect from './MCPSelect';
 import WebSearch from './WebSearch';
 import { cn } from '~/utils';
@@ -378,7 +378,7 @@ function BadgeRow({
             <WebSearch />
             <CodeInterpreter />
             <FileSearch />
-            <Artifacts />
+            {/* <Artifacts /> */}
             <MCPSelect />
           </>
         )}
