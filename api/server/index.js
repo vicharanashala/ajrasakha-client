@@ -175,6 +175,7 @@ globalThis.fetch = async (url, options = {}) => {
 // HTTP proxy, which tunnels HTTPS via the tailnet to AjraSakha-Agent on
 // annam-4. No code-level hijack needed; no SOCKS5 setup at the JS layer.
 require('dotenv').config();
+
 const fs = require('fs');
 const path = require('path');
 require('module-alias')({ base: path.resolve(__dirname, '..') });
