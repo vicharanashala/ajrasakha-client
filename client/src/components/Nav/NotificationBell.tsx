@@ -72,7 +72,8 @@ function NotificationRow({
   localize: Localize;
   onOpen: (notification: AppNotification) => void;
 }) {
-  const isClickable = notification.type !== 'CUSTOM' && (!!notification.originalQuestion || !!notification.messageId);
+  const isNavigable = notification.type !== 'CUSTOM' && (!!notification.originalQuestion || !!notification.messageId);
+  const isClickable = true; // All notifications can be clicked (alerts mark as read, questions navigate)
   const displayText = notification.message ?? notification.originalQuestion ?? '';
   const isAlert = notification.type === 'CUSTOM';
   const TypeIcon = isAlert ? TriangleAlert : MessageSquareText;
@@ -82,21 +83,17 @@ function NotificationRow({
 
   return (
     <div
-      role={isClickable ? 'button' : undefined}
-      tabIndex={isClickable ? 0 : undefined}
-      onClick={() => isClickable && onOpen(notification)}
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen(notification)}
       onKeyDown={(event) => {
-        if (!isClickable) return;
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           onOpen(notification);
         }
       }}
       className={cn(
-        'group relative flex items-start gap-3 rounded-xl px-3.5 py-3 transition-colors',
-        isClickable
-          ? 'cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-green-600'
-          : 'cursor-default',
+        'group relative flex items-start gap-3 rounded-xl px-3.5 py-3 transition-colors cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-green-600',
         !notification.isVisited ? 'bg-surface-tertiary' : '',
       )}
     >
@@ -109,7 +106,7 @@ function NotificationRow({
       >
         <TypeIcon className="h-4 w-4" aria-hidden="true" />
       </span>
-      <div className={cn('min-w-0 flex-1', isClickable ? 'pr-5' : '')}>
+      <div className={cn('min-w-0 flex-1', isNavigable ? 'pr-5' : '')}>
         <div className="flex items-center gap-1.5">
           <span className={cn('text-[11px] font-bold uppercase tracking-wide', accentTextClass)}>
             {isAlert
@@ -136,7 +133,7 @@ function NotificationRow({
           {formatRelativeTime(notification.createdAt, localize)}
         </span>
       </div>
-      {isClickable && (
+      {isNavigable && (
         <ChevronRight
           className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary opacity-0 transition-opacity group-hover:opacity-100"
           aria-hidden="true"
@@ -183,7 +180,11 @@ function NotificationBell({ collapsed = false }: { collapsed?: boolean }) {
   };
 
   const handleOpenNotification = (notification: AppNotification) => {
-    if (notification.type === 'CUSTOM') return; // Do not navigate if custom
+    // 1. General notifications (CUSTOM): mark as visited, do not redirect to chat
+    if (notification.type === 'CUSTOM') {
+      markAsVisited(notification._id);
+      return;
+    }
 
     markAsVisited(notification._id);
     setOpen(false);
@@ -194,6 +195,27 @@ function NotificationBell({ collapsed = false }: { collapsed?: boolean }) {
       return;
     }
 
+    // 2. Question-related notifications: redirect directly to the question in the chat!
+    if (notification.conversationId) {
+      clearMessagesCache(queryClient, notification.conversationId);
+      queryClient.invalidateQueries([QueryKeys.messages, notification.conversationId]);
+
+      // If user is already on the target conversation, trigger instantaneous focus
+      if (conversation?.conversationId === notification.conversationId) {
+        window.dispatchEvent(
+          new CustomEvent('focus-chat-message', {
+            detail: { messageId: notification.messageId },
+          }),
+        );
+      }
+
+      navigate(`/c/${notification.conversationId}#${notification.messageId}`, {
+        state: { focusMessageId: notification.messageId },
+      });
+      return;
+    }
+
+    // Fallback if conversationId is missing (e.g. standalone answer permalink)
     clearMessagesCache(queryClient, conversation?.conversationId);
     queryClient.invalidateQueries([QueryKeys.messages]);
     navigate(`/answer/${notification.messageId}`);

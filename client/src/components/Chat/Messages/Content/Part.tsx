@@ -11,9 +11,12 @@ import type { TMessageContentParts, TAttachment, Agents } from 'librechat-data-p
 import { useMessageContext, useMessagesOperations } from '~/Providers';
 import {
   PACKAGE_OF_PRACTICES_UI_MESSAGE,
+  isPackageOfPracticesToolName,
   messageContentHasPopTool,
   normalizeMessageContentParts,
 } from '~/utils/packageOfPracticesUiMask';
+import ExpertAnswerCard from '~/components/Answers/ExpertAnswerCard';
+import useGetExpertAnswer from '~/hooks/useGetExpertAnswer';
 import { OpenAIImageGen, EmptyText, Reasoning, ExecuteCode, AgentUpdate, Text } from './Parts';
 import { ErrorMessage } from './MessageContent';
 import RetrievalCall from './RetrievalCall';
@@ -84,24 +87,39 @@ const Part = memo(function Part({
 
   const packageOfPracticesUi = useMemo(() => {
     if (isCreatedByUser || typeof partIndex !== 'number' || !messageId) {
-      return { hideAssistantProse: false as const };
+      return { hideAssistantProse: false as const, storedAnswer: null, parentMessageId: null };
     }
     const messages = getMessages() ?? [];
     const msg = messages.find((m) => m.messageId === messageId);
     if (!msg || msg.isCreatedByUser) {
-      return { hideAssistantProse: false as const };
+      return { hideAssistantProse: false as const, storedAnswer: null, parentMessageId: null };
     }
     const contentRaw = msg.content as Array<TMessageContentParts | undefined> | string | undefined;
     const local = messageContentHasPopTool(contentRaw);
     const ancestor = ancestorChainHasPopTool(messages, msg.parentMessageId ?? undefined);
     if (!local && !ancestor) {
-      return { hideAssistantProse: false as const };
+      return { hideAssistantProse: false as const, storedAnswer: null, parentMessageId: null };
     }
+
+    const storedAnswer =
+      ((msg.metadata as Record<string, any> | undefined)?.expertAnswer as any) ?? null;
+
     return {
       hideAssistantProse: true as const,
       firstTextPartIndex: indexOfFirstTextPart(normalizeMessageContentParts(contentRaw)),
+      storedAnswer,
+      parentMessageId: msg.parentMessageId ?? null,
     };
   }, [contentPartCount, getMessages, isCreatedByUser, messageId, partIndex]);
+
+  const { data: fetchedAnswer } = useGetExpertAnswer({
+    messageId,
+    parentMessageId: packageOfPracticesUi.parentMessageId,
+    initialAnswer: packageOfPracticesUi.storedAnswer,
+    enabled: packageOfPracticesUi.hideAssistantProse,
+  });
+
+  const effectiveAnswer = packageOfPracticesUi.storedAnswer || fetchedAnswer;
 
   if (!part) {
     return null;
@@ -142,17 +160,13 @@ const Part = memo(function Part({
 
     if (packageOfPracticesUi.hideAssistantProse) {
       const fi = packageOfPracticesUi.firstTextPartIndex;
-      if (fi >= 0) {
-        if (partIndex !== fi) {
-          return null;
-        }
+      if (fi >= 0 && partIndex !== fi) {
+        return null;
+      }
+      if (effectiveAnswer) {
         return (
           <Container>
-            <Text
-              text={PACKAGE_OF_PRACTICES_UI_MESSAGE}
-              isCreatedByUser={isCreatedByUser}
-              showCursor={showCursor}
-            />
+            <ExpertAnswerCard answerData={effectiveAnswer} messageId={messageId} />
           </Container>
         );
       }
@@ -194,6 +208,18 @@ const Part = memo(function Part({
 
     if (!toolCall) {
       return null;
+    }
+
+    if (packageOfPracticesUi.hideAssistantProse) {
+      const rawToolName =
+        ('name' in toolCall && typeof toolCall.name === 'string' && toolCall.name) ||
+        ('function' in toolCall &&
+          typeof toolCall.function?.name === 'string' &&
+          toolCall.function.name) ||
+        '';
+      if (isPackageOfPracticesToolName(rawToolName)) {
+        return null;
+      }
     }
 
     const isToolCall =

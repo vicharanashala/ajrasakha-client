@@ -4,6 +4,7 @@ import { useAuthContext } from './AuthContext';
 export interface AppNotification {
   _id: string;
   userId: string;
+  conversationId?: string;
   originalQuestion?: string;
   messageId?: string;
   message?: string;
