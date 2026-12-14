@@ -1,3 +1,5 @@
+const crypto = require('crypto');
+
 const INDIA = { latMin: 6, latMax: 38, lngMin: 68, lngMax: 98 };
 const BLANK = new Set([
   '',
@@ -59,15 +61,59 @@ const buildAttempts = ({ villageName, blockName, district, state }) => {
   return attempts;
 };
 
+const GEOCODE_TIMEOUT_MS = 10000;
+
+// Ola Maps when OLA_MAPS_API_KEY is set, else Google. Both return Google-style results
+// (geometry.location, address_components). Returns { status: 'OK' | 'ZERO_RESULTS', results }.
+const olaGeocode = async (address, key) => {
+  const params = new URLSearchParams({ address, api_key: key });
+  const res = await fetch(`https://api.olamaps.io/places/v1/geocode?${params}`, {
+    headers: { 'X-Request-Id': crypto.randomUUID() },
+    signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS),
+  });
+  const data = await res.json().catch(() => ({}));
+  const status = String(data.status ?? '').toLowerCase();
+  if (status === 'zero_results') return { status: 'ZERO_RESULTS', results: [] };
+  if (!res.ok || status !== 'ok') {
+    const reason = data.reason ?? data.message ?? data.error ?? '';
+    throw Object.assign(new Error(`OLA ${res.status} ${status} ${reason}`.trim()), {
+      status: status || `HTTP_${res.status}`,
+    });
+  }
+  return { status: 'OK', results: data.geocodingResults ?? [] };
+};
+
+const googleGeocode = async (address, key) => {
+  const params = new URLSearchParams({ address, components: 'country:IN', key });
+  const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?${params}`, {
+    signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS),
+  });
+  const data = await res.json();
+  if (data.status === 'ZERO_RESULTS') return { status: 'ZERO_RESULTS', results: [] };
+  if (data.status !== 'OK') {
+    throw Object.assign(new Error(`${data.status} ${data.error_message ?? ''}`), {
+      status: data.status,
+    });
+  }
+  return { status: 'OK', results: data.results ?? [] };
+};
+
+const pickProvider = () => {
+  const olaKey = (process.env.OLA_MAPS_API_KEY ?? '').trim();
+  if (olaKey) return (address) => olaGeocode(address, olaKey);
+  const googleKey = (process.env.GOOGLE_MAPS_API_KEY ?? '').trim();
+  if (googleKey) return (address) => googleGeocode(address, googleKey);
+  throw Object.assign(new Error('Neither OLA_MAPS_API_KEY nor GOOGLE_MAPS_API_KEY is set'), {
+    status: 'NO_KEY',
+  });
+};
+
 /**
  * Returns { latitude, longitude, level, address, partialMatch, stateMismatch } or null.
  * Throws (with .status) on API-level errors such as REQUEST_DENIED or OVER_QUERY_LIMIT.
  */
 const geocodeWithMeta = async (input) => {
-  const key = process.env.GOOGLE_MAPS_API_KEY;
-  if (!key) {
-    throw Object.assign(new Error('GOOGLE_MAPS_API_KEY is not set'), { status: 'NO_KEY' });
-  }
+  const lookup = pickProvider();
 
   const place = {
     villageName: cleanPart(input.villageName),
@@ -78,16 +124,9 @@ const geocodeWithMeta = async (input) => {
 
   for (const { level, parts } of buildAttempts(place)) {
     const address = [...parts, 'India'].join(', ');
-    const params = new URLSearchParams({ address, components: 'country:IN', key });
-    const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?${params}`);
-    const data = await res.json();
+    const data = await lookup(address);
 
     if (data.status === 'ZERO_RESULTS') continue; // try a coarser address
-    if (data.status !== 'OK') {
-      throw Object.assign(new Error(`${data.status} ${data.error_message ?? ''}`), {
-        status: data.status,
-      });
-    }
 
     const top = data.results?.[0];
     if (!top) continue;
