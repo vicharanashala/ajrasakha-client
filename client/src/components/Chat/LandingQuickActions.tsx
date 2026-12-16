@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CloudSun, LayoutGrid, Store } from 'lucide-react';
+import { ArrowRight, Cloud, CloudSun, LayoutGrid, Store } from 'lucide-react';
 import { OGDialog, OGDialogContent, OGDialogTitle } from '@librechat/client';
 import type { TranslationKeys } from '~/hooks';
 import { useLocalize } from '~/hooks';
@@ -16,12 +16,24 @@ interface QuickAction {
   id: string;
   labelKey: TranslationKeys;
   icon: React.ComponentType<{ className?: string }>;
+  /** Large faded icon drawn in the card's bottom right corner as decoration. */
+  backgroundIcon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }
 
 /** Quick actions shown under "What do you want to do?". Each opens its own page. */
 const QUICK_ACTIONS: QuickAction[] = [
-  { id: 'mandi-prices', labelKey: 'com_ui_landing_action_mandi_prices', icon: Store },
-  { id: 'forecast', labelKey: 'com_ui_landing_action_forecast', icon: CloudSun },
+  {
+    id: 'mandi-prices',
+    labelKey: 'com_ui_landing_action_mandi_prices',
+    icon: Store,
+    backgroundIcon: Store,
+  },
+  {
+    id: 'forecast',
+    labelKey: 'com_ui_landing_action_forecast',
+    icon: CloudSun,
+    backgroundIcon: Cloud,
+  },
 ];
 
 /** Landing section with the quick action cards. Each card opens a full screen placeholder
@@ -41,6 +53,7 @@ export default function LandingQuickActions() {
       <div className="grid w-full grid-cols-2 gap-3">
         {QUICK_ACTIONS.map((action, index) => {
           const Icon = action.icon;
+          const BackgroundIcon = action.backgroundIcon;
           return (
             <button
               key={action.id}
@@ -52,7 +65,7 @@ export default function LandingQuickActions() {
               className={cn(
                 getSlideInClass(index),
                 // Right padding leaves room for the hover arrow centred on the right edge.
-                'card-glaze group relative flex min-h-[120px] flex-col items-start justify-between gap-4 rounded-2xl border border-border-light p-4 pr-10 text-start sm:min-h-[140px] sm:p-5 sm:pr-12',
+                'card-glaze group relative isolate flex min-h-[120px] flex-col items-start justify-between gap-4 rounded-2xl border border-border-light p-4 pr-10 text-start sm:min-h-[140px] sm:p-5 sm:pr-12',
                 'bg-surface-chat shadow-[0_2px_6px_0_rgba(0,0,0,0.09)] dark:bg-surface-secondary dark:shadow-[0_2px_8px_0_rgba(0,0,0,0.45)]',
                 // Hover lifts the card slightly and tints its border with the brand green.
                 'transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out',
@@ -68,6 +81,13 @@ export default function LandingQuickActions() {
               <span className="text-base font-semibold text-text-primary sm:text-lg">
                 {localize(action.labelKey)}
               </span>
+              {/* Large faded icon tucked into the bottom right corner, partly cut off by the
+                  card edge. Sits behind the content and drifts a little on hover. */}
+              <BackgroundIcon
+                aria-hidden="true"
+                strokeWidth={1.25}
+                className="pointer-events-none absolute -bottom-6 -right-5 -z-10 size-28 text-text-primary opacity-[0.06] transition-transform duration-500 ease-out group-hover:-translate-x-1 group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0 dark:opacity-[0.07] sm:size-32"
+              />
               {/* Decorative arrow, the whole card is the button. Fades in and slides over on hover. */}
               <ArrowRight
                 aria-hidden="true"
