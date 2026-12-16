@@ -43,14 +43,15 @@ export default function Root() {
   const [showFarmerLocation, setShowFarmerLocation] = useState(false);
   const [showFarmerPlace, setShowFarmerPlace] = useState(false);
   // On mobile the sidebar always starts closed. The closed state is saved so the sidebar's own
-  // first-visit logic does not toggle it open again.
+  // first-visit logic does not toggle it open again. On larger screens it always starts open:
+  // the saved value only reflects whatever a mobile visit last wrote here, so it isn't a
+  // reliable desktop preference to restore.
   const [navVisible, setNavVisible] = useState(() => {
     if (window.matchMedia('(max-width: 768px)').matches) {
       localStorage.setItem('navVisible', JSON.stringify(false));
       return false;
     }
-    const savedNavVisible = localStorage.getItem('navVisible');
-    return savedNavVisible !== null ? JSON.parse(savedNavVisible) : true;
+    return true;
   });
 
   const { isAuthenticated, logout } = useAuthContext();
