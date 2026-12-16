@@ -22,6 +22,7 @@ import {
   useQueryParams,
   useSubmitMessage,
   useFocusChatEffect,
+  TranslationKeys,
 } from '~/hooks';
 import { mainTextareaId, BadgeItem, TAskProps } from '~/common';
 import ModelSelector from '../Menus/Endpoints/ModelSelector';
@@ -52,9 +53,13 @@ const formatListeningDuration = (totalSeconds: number) => {
 
 type InputMode = 'voice' | 'type';
 
-const INPUT_MODE_TABS: ReadonlyArray<{ mode: InputMode; label: string; Icon: typeof Mic }> = [
-  { mode: 'voice', label: 'Voice', Icon: Mic },
-  { mode: 'type', label: 'Text', Icon: Keyboard },
+const INPUT_MODE_TABS: ReadonlyArray<{
+  mode: InputMode;
+  labelKey: TranslationKeys;
+  Icon: typeof Mic;
+}> = [
+  { mode: 'voice', labelKey: 'com_ui_input_mode_voice', Icon: Mic },
+  { mode: 'type', labelKey: 'com_ui_input_mode_text', Icon: Keyboard },
 ];
 
 /**
@@ -148,11 +153,12 @@ const InputModeToggle = memo(
      *  generating, when changing input mode isn't a useful action. */
     hidden?: boolean;
   }) => {
+    const localize = useLocalize();
     const isScrollButtonVisible = useRecoilValue(store.isScrollToBottomVisible) || hidden;
     return (
       <div
         role="tablist"
-        aria-label="Input mode"
+        aria-label={localize('com_ui_input_mode')}
         aria-hidden={isScrollButtonVisible}
         className={cn(
           // Soft green track with a hairline border, matching the brand tint used elsewhere.
@@ -163,8 +169,9 @@ const InputModeToggle = memo(
             : 'scale-100 opacity-100',
         )}
       >
-        {INPUT_MODE_TABS.map(({ mode, label, Icon }) => {
+        {INPUT_MODE_TABS.map(({ mode, labelKey, Icon }) => {
           const isActive = inputMode === mode;
+          const label = localize(labelKey);
           return (
             <button
               key={mode}
@@ -641,7 +648,9 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
         // instead of pushing the conversation off screen. Tightest on phones, where the
         // composer strip is fixed to the bottom and shares the screen with the mode toggle
         // and the notice line below it.
-        isCollapsed ? 'max-h-[52px] lg:max-h-[64px]' : 'max-h-[20vh] sm:max-h-[30vh] md:max-h-[40vh]',
+        isCollapsed
+          ? 'max-h-[52px] lg:max-h-[64px]'
+          : 'max-h-[20vh] sm:max-h-[30vh] md:max-h-[40vh]',
         // Expanded, the input is flush inside the card and lines up with the buttons below it;
         // compact, it keeps the roomier padding that suits a pill.
         isExpandedComposer ? 'px-2.5 sm:px-3' : 'px-5 lg:px-6',
@@ -1009,7 +1018,9 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
                           stop={handleStopGenerating}
                           setShowStopButton={setShowStopButton}
                           className={
-                            isExpandedComposer ? 'size-9 sm:size-10 md:size-10 lg:size-10' : undefined
+                            isExpandedComposer
+                              ? 'size-9 sm:size-10 md:size-10 lg:size-10'
+                              : undefined
                           }
                         />
                       ) : (
@@ -1017,7 +1028,9 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
                           ref={submitButtonRef}
                           control={methods.control}
                           className={
-                            isExpandedComposer ? 'size-9 sm:size-10 md:size-10 lg:size-10' : undefined
+                            isExpandedComposer
+                              ? 'size-9 sm:size-10 md:size-10 lg:size-10'
+                              : undefined
                           }
                           disabled={
                             filesLoading || isSubmitting || disableInputs || isNotAppendable
