@@ -178,7 +178,7 @@ function ChatView({ index = 0 }: { index?: number }) {
                         ? // The only scroller on the landing page. Content starts just below the top
                           // bar and scrolls behind the composer. The bottom padding matches the
                           // composer's measured height so the last card can scroll fully above it.
-                          'flex min-h-0 w-full flex-1 flex-col items-center justify-start overflow-y-auto overflow-x-hidden overscroll-contain pb-[var(--composer-pad,11rem)] pt-3 md:pt-14'
+                          'flex min-h-0 w-full flex-1 flex-col items-center justify-start overflow-y-auto overflow-x-hidden overscroll-contain pb-[var(--composer-pad,11rem)] pt-5 md:pt-16'
                         : 'contents'
                     }
                   >
