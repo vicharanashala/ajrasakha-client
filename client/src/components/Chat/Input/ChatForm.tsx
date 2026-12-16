@@ -95,10 +95,13 @@ const VoiceStopButton = memo(
  *  (fraction of full) while still, so the idle bars look like a sound-wave icon. */
 const EQUALIZER_BARS = [
   { delay: 0, restScale: 0.5 },
-  { delay: 0.3, restScale: 0.9 },
-  { delay: 0.15, restScale: 0.65 },
-  { delay: 0.45, restScale: 0.4 },
+  { delay: 0.55, restScale: 0.9 },
+  { delay: 0.25, restScale: 0.65 },
+  { delay: 0.8, restScale: 0.4 },
 ];
+
+/** One bounce of an equalizer bar, slower than the shared 0.9s sound-bar default. */
+const EQUALIZER_BOUNCE_S = 1.6;
 
 /** Small equalizer shown beside Voice while it is the selected mode. The bars stay still
  *  until the user is speaking, then bounce. */
@@ -114,7 +117,7 @@ function VoiceEqualizer({ isSpeaking }: { isSpeaking: boolean }) {
           )}
           style={
             isSpeaking
-              ? { animationDelay: `${bar.delay}s` }
+              ? { animationDelay: `${bar.delay}s`, animationDuration: `${EQUALIZER_BOUNCE_S}s` }
               : { transform: `scaleY(${bar.restScale})` }
           }
         />
