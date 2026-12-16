@@ -68,7 +68,10 @@ export default function Header() {
   // No fill or rule of its own: the bar floats over the message list and its controls carry
   // their own backgrounds. It used to paint a downward gradient, which read as a drop shadow.
   return (
-    <div className="absolute top-0 z-10 flex h-14 w-full items-center justify-between bg-transparent px-1.5 py-2 font-semibold text-text-primary sm:p-2">
+    // The bar is transparent but sits over the top of the chat area, so it lets clicks pass
+    // through to what is underneath (such as the weather card's refresh button) and only its
+    // own buttons and links take them.
+    <div className="pointer-events-none absolute top-0 z-10 flex h-14 w-full items-center justify-between bg-transparent px-1.5 py-2 font-semibold text-text-primary sm:p-2 [&_[role=button]]:pointer-events-auto [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
       <div className="hide-scrollbar flex w-full items-center justify-between gap-1.5 overflow-x-auto sm:gap-2">
         <div className="mx-1 flex w-full flex-1 items-center">
           {!isSmallScreen && bannerPortal ? createPortal(modelSelectorNodes, bannerPortal) : null}
