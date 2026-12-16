@@ -6,33 +6,6 @@ import { useAuthContext } from '~/hooks';
 import { cn } from '~/utils';
 import LocationEditor from './LocationEditor'; // adjust path if it lives elsewhere
 
-// The version suffix drops positions saved by earlier builds, which could sit over the top bar.
-const POSITION_STORAGE_KEY_PREFIX = 'locationMenuPosition:v2';
-const EDGE_GAP = 8;
-// Lowest top offset while dragging; the pill may now sit over the mobile top bar.
-const MIN_TOP = EDGE_GAP;
-const DRAG_THRESHOLD = 5;
-
-type Position = { left: number; top: number };
-
-// Reads the saved pill position for a user, ignoring missing or invalid values.
-function readSavedPosition(storageKey: string): Position | null {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
-    return typeof saved?.left === 'number' && typeof saved?.top === 'number' ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
-// Keeps the pill fully inside the viewport.
-function clampPosition(position: Position, width: number, height: number): Position {
-  return {
-    left: Math.min(Math.max(EDGE_GAP, position.left), Math.max(EDGE_GAP, window.innerWidth - width - EDGE_GAP)),
-    top: Math.min(Math.max(MIN_TOP, position.top), Math.max(MIN_TOP, window.innerHeight - height - EDGE_GAP)),
-  };
-}
-
 export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolean }) {
   const { user } = useAuthContext();
   const profile = user?.farmerProfile as IFarmerProfile | undefined;
@@ -46,101 +19,6 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-
-  // Dragged position of the pill. While null the pill stays in its normal place in the header.
-  // The position is saved per user, so accounts sharing a browser keep their own spot.
-  const positionStorageKey = `${POSITION_STORAGE_KEY_PREFIX}:${user?.id ?? 'guest'}`;
-  const [dragPosition, setDragPosition] = useState<Position | null>(() =>
-    readSavedPosition(positionStorageKey),
-  );
-
-  // Loads the saved position again when a different user signs in.
-  useEffect(() => {
-    setDragPosition(readSavedPosition(positionStorageKey));
-  }, [positionStorageKey]);
-
-  const [isDragging, setIsDragging] = useState(false);
-  // Dragging is only available on small screens, larger screens always use the default place.
-  const activePosition = isSmallScreen ? dragPosition : null;
-  const dragRef = useRef({ startX: 0, startY: 0, originLeft: 0, originTop: 0, width: 0, height: 0, moved: false });
-  const suppressClickRef = useRef(false);
-
-  // Starts a drag from the pill. The drag only counts once the pointer moves past a small threshold.
-  const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (!isSmallScreen || event.button !== 0 || !triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    dragRef.current = {
-      startX: event.clientX,
-      startY: event.clientY,
-      originLeft: rect.left,
-      originTop: rect.top,
-      width: rect.width,
-      height: rect.height,
-      moved: false,
-    };
-    suppressClickRef.current = false;
-    setIsDragging(true);
-  };
-
-  // Follows the pointer while dragging and saves the final position.
-  useEffect(() => {
-    if (!isDragging) return;
-    const onMove = (event: PointerEvent) => {
-      const drag = dragRef.current;
-      const dx = event.clientX - drag.startX;
-      const dy = event.clientY - drag.startY;
-      if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
-      drag.moved = true;
-      setOpen(false);
-      setDragPosition(
-        clampPosition({ left: drag.originLeft + dx, top: drag.originTop + dy }, drag.width, drag.height),
-      );
-    };
-    const onUp = () => {
-      setIsDragging(false);
-      if (!dragRef.current.moved) return;
-      suppressClickRef.current = true;
-      setDragPosition((position) => {
-        try {
-          localStorage.setItem(positionStorageKey, JSON.stringify(position));
-        } catch {
-          // Storage can be unavailable, the position then lasts for this session only.
-        }
-        return position;
-      });
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-    };
-  }, [isDragging, positionStorageKey]);
-
-  // Keeps a dragged pill on screen when the window is resized.
-  useEffect(() => {
-    if (!activePosition) return;
-    const onResize = () => {
-      const rect = triggerRef.current?.getBoundingClientRect();
-      if (rect) setDragPosition((position) => position && clampPosition(position, rect.width, rect.height));
-    };
-    onResize();
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [activePosition === null]);
-
-  // Puts the pill back in its default place in the header.
-  const resetPosition = () => {
-    setOpen(false);
-    setDragPosition(null);
-    try {
-      localStorage.removeItem(positionStorageKey);
-    } catch {
-      // Nothing to clean up when storage is unavailable.
-    }
-  };
 
   // Position the portaled panel next to the trigger. The visible height is used so that on phones
   // the panel stays above the on-screen keyboard, and it is recalculated when the keyboard moves.
@@ -205,31 +83,12 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
       <button
         ref={triggerRef}
         type="button"
-        onPointerDown={handlePointerDown}
-        onClick={() => {
-          if (suppressClickRef.current) {
-            suppressClickRef.current = false;
-            return;
-          }
-          setOpen((o) => !o);
-        }}
-        onDoubleClick={activePosition ? resetPosition : undefined}
-        style={
-          activePosition
-            ? { left: activePosition.left, top: activePosition.top, touchAction: 'none' }
-            : isSmallScreen
-              ? { touchAction: 'none' }
-              : undefined
-        }
+        onClick={() => setOpen((o) => !o)}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={fullAddress ? `Location: ${fullAddress}. Change location` : 'Set location'}
-        title={
-          fullAddress
-            ? `${fullAddress}${isSmallScreen ? `. Drag to move${activePosition ? ", double tap to reset" : ""}` : ""}`
-            : undefined
-        }
-        className={cn("group flex max-w-[13rem] items-center gap-2 rounded-full border border-border-light bg-surface-primary py-1 pl-1 pr-2.5 text-sm shadow-sm sm:pr-3 transition-colors hover:border-border-medium hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-primary sm:max-w-md", isSmallScreen && "select-none cursor-grab active:cursor-grabbing", activePosition && "fixed z-40", isDragging && "shadow-lg")}
+        title={fullAddress || undefined}
+        className={cn("group flex max-w-[13rem] items-center gap-2 rounded-full border border-border-light bg-surface-primary py-1 pl-1 pr-2.5 text-sm shadow-sm sm:pr-3 transition-colors hover:border-border-medium hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-primary sm:max-w-md")}
       >
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-green-500/10 text-green-500 dark:text-green-400">
           <MapPin className="size-4" aria-hidden="true" />
@@ -254,8 +113,8 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
 
   return (
     <>
-      {/* The pill stays in the header until a small screen user drags it elsewhere. */}
-      {activePosition ? createPortal(triggerButton, document.body) : triggerButton}
+      {/* The pill stays fixed in the header and may sit over the landing weather card. */}
+      {triggerButton}
 
       {open &&
         createPortal(

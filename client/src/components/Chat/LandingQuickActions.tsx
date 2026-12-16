@@ -1,0 +1,94 @@
+import { useState } from 'react';
+import { ArrowRight, CloudSun, LayoutGrid, Store } from 'lucide-react';
+import { OGDialog, OGDialogContent, OGDialogTitle } from '@librechat/client';
+import type { TranslationKeys } from '~/hooks';
+import { useLocalize } from '~/hooks';
+import { cn } from '~/utils';
+import LandingSectionHeading from './LandingSectionHeading';
+
+/** One quick action card on the landing screen. */
+interface QuickAction {
+  id: string;
+  labelKey: TranslationKeys;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+/** Quick actions shown under "What do you want to do?". Each opens its own page. */
+const QUICK_ACTIONS: QuickAction[] = [
+  { id: 'mandi-prices', labelKey: 'com_ui_landing_action_mandi_prices', icon: Store },
+  { id: 'forecast', labelKey: 'com_ui_landing_action_forecast', icon: CloudSun },
+];
+
+/** Landing section with the quick action cards. Each card opens a full screen placeholder
+ *  page until the real Mandi prices and Forecast pages are built. */
+export default function LandingQuickActions() {
+  const localize = useLocalize();
+  // The action whose page is open, or null when no page is open.
+  const [activeAction, setActiveAction] = useState<QuickAction | null>(null);
+
+  return (
+    <section className="flex w-full flex-col gap-3">
+      <LandingSectionHeading
+        icon={LayoutGrid}
+        title={localize('com_ui_landing_quick_actions_title')}
+      />
+      <div className="grid w-full grid-cols-2 gap-3">
+        {QUICK_ACTIONS.map((action) => {
+          const Icon = action.icon;
+          return (
+            <button
+              key={action.id}
+              type="button"
+              onClick={() => setActiveAction(action)}
+              className={cn(
+                // Right padding leaves room for the hover arrow centred on the right edge.
+                'animate-riseIn group relative flex min-h-[120px] flex-col items-start justify-between gap-4 rounded-2xl border border-border-light p-4 pr-10 text-start sm:min-h-[140px] sm:p-5 sm:pr-12',
+                'bg-surface-chat shadow-[0_2px_6px_0_rgba(0,0,0,0.09)] dark:bg-surface-secondary dark:shadow-[0_2px_8px_0_rgba(0,0,0,0.45)]',
+                // Hover lifts the card slightly and tints its border with the brand green.
+                'transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out',
+                'hover:-translate-y-0.5 hover:border-green-500/40 hover:bg-surface-tertiary hover:shadow-lg dark:hover:border-green-400/40',
+                'active:translate-y-0 active:scale-[0.99]',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-medium',
+                'motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+              )}
+            >
+              <span className="flex size-11 items-center justify-center rounded-xl bg-green-500/15 text-green-600 transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 dark:text-green-400 sm:size-12">
+                <Icon className="size-5 sm:size-6" aria-hidden="true" />
+              </span>
+              <span className="text-base font-semibold text-text-primary sm:text-lg">
+                {localize(action.labelKey)}
+              </span>
+              {/* Decorative arrow, the whole card is the button. Fades in and slides over on hover. */}
+              <ArrowRight
+                aria-hidden="true"
+                className="absolute right-4 top-1/2 size-5 -translate-x-1 -translate-y-1/2 text-green-600 opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none dark:text-green-400 sm:right-5 sm:size-6"
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      <OGDialog
+        open={activeAction !== null}
+        onOpenChange={(open) => !open && setActiveAction(null)}
+      >
+        <OGDialogContent className="flex h-[100dvh] max-h-[100dvh] w-screen max-w-none flex-col rounded-none p-4 sm:p-6">
+          {activeAction && (
+            <>
+              <OGDialogTitle className="flex items-center gap-3 pr-10 text-xl font-semibold text-text-primary">
+                <activeAction.icon
+                  className="size-6 text-green-600 dark:text-green-400"
+                  aria-hidden="true"
+                />
+                {localize(activeAction.labelKey)}
+              </OGDialogTitle>
+              <div className="flex flex-1 items-center justify-center text-center text-text-secondary">
+                {localize('com_ui_landing_page_coming_soon')}
+              </div>
+            </>
+          )}
+        </OGDialogContent>
+      </OGDialog>
+    </section>
+  );
+}

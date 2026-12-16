@@ -1,12 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import {
-  BadgeCheck,
   ChevronRight,
   CloudSun,
   HelpCircle,
   IndianRupee,
-  Languages,
-  Mic,
+  MessageCircleQuestion,
   ShieldCheck,
   Sprout,
   Sun,
@@ -16,36 +14,10 @@ import { useAuthContext } from '~/hooks/AuthContext';
 import { useUserTermsQuery } from '~/data-provider';
 import { cn } from '~/utils';
 import { EXAMPLE_QUESTIONS, STATE_EXAMPLE_QUESTION_OVERRIDES } from './exampleQuestions.config';
+import LandingWeatherCard from './LandingWeatherCard';
+import LandingQuickActions from './LandingQuickActions';
+import LandingSectionHeading from './LandingSectionHeading';
 
-
-/** One capability label under the tagline. A small tinted icon dot plus a short caption,
- *  nothing tappable — these describe what AjraSakha offers rather than acting as controls.
- *  The colour lives only on the icon's dot (same soft-tint style as the question cards'
- *  icon tiles below, just circular and smaller); the label text itself stays plain/muted,
- *  with no pill fill or border around it, so the row doesn't read as a set of buttons. */
-function CapabilityChip({
-  icon: Icon,
-  label,
-  accentClass,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  accentClass: string;
-}) {
-  return (
-    <li className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-xs font-normal text-text-secondary sm:gap-2 sm:text-sm">
-      <span
-        className={cn(
-          'flex size-5 shrink-0 items-center justify-center rounded-full sm:size-6',
-          accentClass,
-        )}
-      >
-        <Icon className="size-3 shrink-0 sm:size-3.5" aria-hidden="true" />
-      </span>
-      {label}
-    </li>
-  );
-}
 
 /** Maps a question's `id` (from exampleQuestions.config.ts) to the icon shown on its card.
  *  An id with no entry here still renders fine — it just falls back to HelpCircle. */
@@ -73,14 +45,13 @@ const ICON_ACCENT = {
   hover: 'hover:border-green-500/40 dark:hover:border-green-400/40',
 };
 
-/** Entrance timing for the landing block. The greeting animates per character above this
- *  component, so the tagline starts after it has had a moment and the cards follow in turn. */
-const TAGLINE_ENTRANCE_DELAY_MS = 120;
+/** Entrance timing for the question cards, which rise in one after another below the
+ *  weather card and quick actions. */
 const CARD_ENTRANCE_BASE_DELAY_MS = 260;
 const CARD_ENTRANCE_STEP_MS = 70;
 
-/** Tappable example-question cards shown on the welcome/empty-chat screen, between the
- *  greeting heading and the message input. Tapping one sends that question right away —
+/** Landing screen content: the weather card, quick actions, then tappable example-question
+ *  cards above the message input. Tapping one sends that question right away —
  *  the same as typing it and hitting submit — rather than just populating the input box. */
 export default function ExampleQuestionTiles() {
   const { submitMessage } = useSubmitMessage();
@@ -117,49 +88,19 @@ export default function ExampleQuestionTiles() {
     <div
       className={cn(
         'flex w-full max-w-xl flex-col items-center px-4 md:max-w-3xl',
-        // Spacing widens as the sections get further apart: greeting to tagline, tagline to
-        // cards (below), then cards to the composer. The bottom margin doubles as what lifts
-        // the whole block clear of the composer, since the landing column is bottom-aligned
-        // from sm up. Landing drops its own bottom padding and margin when these render (its
-        // `hasContentBelow` prop), so `mt` here is the entire gap under the greeting — kept
-        // tight so the tagline/chips read as part of the same welcome block, not a separate
-        // section further down the page.
-        'mb-6 mt-2 sm:mb-0 sm:mt-3',
+        // The bottom margin lifts the block clear of the composer on phones.
+        'mb-6 sm:mb-0',
       )}
     >
-      {/* Tagline and capability pills live here rather than in Landing: Landing collapses to
-          `sm:max-h-0` when centerFormOnLanding is on, so anything added there contributes no
-          layout height and its overflow lands on top of these cards. */}
-      <div
-        className="animate-riseIn mb-9 flex flex-col items-center gap-3 sm:mb-9 sm:gap-4"
-        style={{ animationDelay: `${TAGLINE_ENTRANCE_DELAY_MS}ms` }}
-      >
-        <p className="text-balance text-center text-[15px] font-normal leading-snug text-text-secondary sm:max-w-sm sm:text-base">
-          {localize('com_ui_landing_tagline')}
-        </p>
-        {/* Generously spaced rather than clustered tight — reads as one aligned row instead of
-            a floating cluster of tags. `justify-center` (not `justify-between`) plus
-            `flex-wrap`: labels are translated into 59 locales and some run much longer than the
-            English originals (e.g. Malayalam), so on a narrow screen the third item drops to
-            its own centred line instead of overflowing off the edge — `justify-between` would
-            leave that lone wrapped item stranded at the left edge instead of centred. */}
-        <ul className="flex w-full max-w-sm flex-wrap items-center justify-center gap-x-5 gap-y-1.5 sm:max-w-md sm:gap-x-6">
-          <CapabilityChip
-            icon={Languages}
-            label={localize('com_ui_landing_chip_multilingual')}
-            accentClass="bg-green-500/15 text-green-600 dark:text-green-400"
-          />
-          <CapabilityChip
-            icon={BadgeCheck}
-            label={localize('com_ui_landing_chip_expert_verified')}
-            accentClass="bg-blue-500/15 text-blue-600 dark:text-blue-400"
-          />
-          <CapabilityChip
-            icon={Mic}
-            label={localize('com_ui_landing_chip_voice')}
-            accentClass="bg-amber-500/15 text-amber-600 dark:text-amber-400"
-          />
-        </ul>
+      <div className="mb-6 flex w-full flex-col gap-6">
+        <LandingWeatherCard />
+        <LandingQuickActions />
+      </div>
+      <div className="mb-3 w-full">
+        <LandingSectionHeading
+          icon={MessageCircleQuestion}
+          title={localize('com_ui_landing_common_questions')}
+        />
       </div>
       {/* One column while the chat column is narrow, two from md up — four full-width rows
           stacked on a desktop viewport is taller than the landing area can hold. The card
@@ -173,7 +114,7 @@ export default function ExampleQuestionTiles() {
             key={question.id}
             type="button"
             onClick={() => handleSelect(questionText)}
-            // Cards rise in one after another, picking up where the tagline leaves off.
+            // Cards rise in one after another.
             style={{
               animationDelay: `${CARD_ENTRANCE_BASE_DELAY_MS + index * CARD_ENTRANCE_STEP_MS}ms`,
             }}
