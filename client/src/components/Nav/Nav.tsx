@@ -25,6 +25,7 @@ import {
 } from '~/hooks';
 import { useConversationsInfiniteQuery, useTitleGeneration } from '~/data-provider';
 import { Conversations } from '~/components/Conversations';
+import BrandGlow from '~/components/BrandGlow';
 import SearchBar from './SearchBar';
 import NewChat from './NewChat';
 import { cn } from '~/utils';
@@ -351,7 +352,8 @@ const Nav = memo(
               // into the chat area behind it — bg-gray-50/900 alone is only a few shades off
               // the page background (bg-presentation) in both themes, easy to miss at a
               // glance. Same border token the collapsed desktop rail already uses below.
-              'nav fixed left-0 top-0 z-[70] h-full border-r border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900',
+              // `relative isolate overflow-hidden` contains the decorative glow below.
+              'nav fixed relative left-0 top-0 isolate z-[70] h-full overflow-hidden border-r border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900',
               navVisible && 'active',
             )}
             style={{
@@ -360,6 +362,8 @@ const Nav = memo(
               transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
+            {/* Same decorative brand-green glow used behind the chat area. */}
+            <BrandGlow />
             {sidebarContent}
           </div>
           <NavMask navVisible={navVisible} toggleNavVisible={toggleNavVisible} />
@@ -391,11 +395,13 @@ const Nav = memo(
           // shades off bg-presentation in both themes, so the border is
           // what actually guarantees a visible seam, not just the tint.
           className={cn(
-            'nav active h-full border-r border-gray-200 dark:border-gray-800',
+            'nav active isolate h-full overflow-hidden border-r border-gray-200 dark:border-gray-800',
             navVisible ? 'bg-gray-50 dark:bg-gray-900' : 'bg-presentation',
           )}
           style={{ width: desktopWidth, transition: 'width 0.3s cubic-bezier(0.22, 1, 0.36, 1)' }}
         >
+          {/* Same decorative brand-green glow used behind the chat area. */}
+          <BrandGlow />
           {navVisible ? sidebarContent : collapsedContent}
         </div>
       </div>
