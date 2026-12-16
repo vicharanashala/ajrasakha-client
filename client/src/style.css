@@ -3138,6 +3138,52 @@ html {
   }
 }
 
+/* Card glaze: a faint diagonal shine that sweeps across a card once on hover. The transition
+   only runs on the hover state, so the shine snaps back off-card unseen when the pointer
+   leaves instead of sweeping backwards. Limited to devices that can really hover, so a tap
+   on a phone never leaves it stuck halfway. */
+.card-glaze {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-glaze::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+}
+
+.dark .card-glaze::after {
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 65%
+  );
+}
+
+@media (hover: hover) {
+  .card-glaze:hover::after {
+    transform: translateX(120%);
+    transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-glaze::after {
+    display: none;
+  }
+}
+
 /* Landing weather card: subtle ambient motion that matches the current weather condition. */
 @keyframes weatherSpin {
   to {

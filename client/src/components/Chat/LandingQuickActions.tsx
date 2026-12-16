@@ -42,7 +42,7 @@ export default function LandingQuickActions() {
               onClick={() => setActiveAction(action)}
               className={cn(
                 // Right padding leaves room for the hover arrow centred on the right edge.
-                'animate-riseIn group relative flex min-h-[120px] flex-col items-start justify-between gap-4 rounded-2xl border border-border-light p-4 pr-10 text-start sm:min-h-[140px] sm:p-5 sm:pr-12',
+                'animate-riseIn card-glaze group relative flex min-h-[120px] flex-col items-start justify-between gap-4 rounded-2xl border border-border-light p-4 pr-10 text-start sm:min-h-[140px] sm:p-5 sm:pr-12',
                 'bg-surface-chat shadow-[0_2px_6px_0_rgba(0,0,0,0.09)] dark:bg-surface-secondary dark:shadow-[0_2px_8px_0_rgba(0,0,0,0.45)]',
                 // Hover lifts the card slightly and tints its border with the brand green.
                 'transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out',

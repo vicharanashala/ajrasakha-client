@@ -119,7 +119,7 @@ export default function ExampleQuestionTiles() {
               animationDelay: `${CARD_ENTRANCE_BASE_DELAY_MS + index * CARD_ENTRANCE_STEP_MS}ms`,
             }}
             className={cn(
-              'animate-riseIn',
+              'animate-riseIn card-glaze',
               'group flex h-full w-full cursor-pointer items-center text-start',
               'gap-2.5 rounded-xl p-2 pr-2.5 sm:gap-3.5 sm:rounded-2xl sm:p-3 sm:pr-4',
               // Fixed to the height of the longest a card can get (the 3-line clamp below,
