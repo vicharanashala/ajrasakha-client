@@ -53,7 +53,7 @@ const SubmitButton = React.memo(
             // the base carries the active one. Same green as the mic, so the composer's two
             // primary actions match.
             className={cn(
-              'flex size-11 shrink-0 items-center justify-center rounded-full bg-green-600 text-white md:size-[52px]',
+              'flex size-11 shrink-0 items-center justify-center rounded-full bg-green-600 text-white md:size-[52px] lg:size-16',
               // Depth, in two parts: a hairline highlight along the top edge so the circle
               // reads as a raised surface rather than a flat disc, and a drop shadow tinted
               // with the button's own green instead of neutral black, matching the glow the
@@ -77,7 +77,7 @@ const SubmitButton = React.memo(
             type="submit"
           >
             <Send
-              className={cn('size-5', isLaunching && 'animate-sendLaunch')}
+              className={cn('size-5 lg:size-6', isLaunching && 'animate-sendLaunch')}
               aria-hidden="true"
             />
           </button>

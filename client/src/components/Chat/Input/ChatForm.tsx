@@ -481,7 +481,7 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
    *
    * `scrollHeight` includes the textarea's vertical padding, so that has to come off before
    * dividing by the line height — otherwise an empty textarea measures as two lines wherever
-   * the padding is tall enough (this composer uses `py-[10px] md:py-[14px]`, so desktop read
+   * the padding is tall enough (this composer uses `py-[10px] md:py-[14px] lg:py-[20px]`, so desktop read
    * 52/24 = 2 and started out expanded while mobile read 44/24 = 1 and looked right).
    *
    * Re-measured on width changes as well as on edits: the same text wraps differently as the
@@ -585,15 +585,16 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
   const baseClasses = useMemo(
     () =>
       cn(
-        'm-0 w-full min-w-0 flex-1 resize-none bg-transparent py-[10px] placeholder-text-secondary md:py-[14px]',
+        // Taller on large screens so the input has more presence on wide layouts.
+        'm-0 w-full min-w-0 flex-1 resize-none bg-transparent py-[10px] placeholder-text-secondary md:py-[14px] lg:py-[20px]',
         // Capped well short of the viewport so a long draft scrolls inside the composer
         // instead of pushing the conversation off screen. Tightest on phones, where the
         // composer strip is fixed to the bottom and shares the screen with the mode toggle
         // and the notice line below it.
-        isCollapsed ? 'max-h-[52px]' : 'max-h-[20vh] sm:max-h-[30vh] md:max-h-[40vh]',
+        isCollapsed ? 'max-h-[52px] lg:max-h-[64px]' : 'max-h-[20vh] sm:max-h-[30vh] md:max-h-[40vh]',
         // Expanded, the input is flush inside the card and lines up with the buttons below it;
         // compact, it keeps the roomier padding that suits a pill.
-        isExpandedComposer ? 'px-2.5 sm:px-3' : 'px-5',
+        isExpandedComposer ? 'px-2.5 sm:px-3' : 'px-5 lg:px-6',
       ),
     [isCollapsed, isExpandedComposer],
   );
@@ -827,7 +828,7 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
                               'flex shrink-0 items-center justify-center rounded-full text-text-primary',
                               isExpandedComposer
                                 ? 'order-2 size-9 sm:size-10'
-                                : 'size-11 md:size-[52px]',
+                                : 'size-11 md:size-[52px] lg:size-16',
                               'transition-colors duration-200 hover:bg-surface-hover',
                               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-medium',
                               showLeftOptions ? 'bg-surface-hover' : 'bg-surface-secondary',
@@ -836,6 +837,7 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
                             <Plus
                               className={cn(
                                 'size-5 transition-transform duration-200',
+                                !isExpandedComposer && 'lg:size-6',
                                 showLeftOptions && 'rotate-45',
                               )}
                               aria-hidden="true"
@@ -956,7 +958,7 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
                           stop={handleStopGenerating}
                           setShowStopButton={setShowStopButton}
                           className={
-                            isExpandedComposer ? 'size-9 sm:size-10 md:size-10' : undefined
+                            isExpandedComposer ? 'size-9 sm:size-10 md:size-10 lg:size-10' : undefined
                           }
                         />
                       ) : (
@@ -964,7 +966,7 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
                           ref={submitButtonRef}
                           control={methods.control}
                           className={
-                            isExpandedComposer ? 'size-9 sm:size-10 md:size-10' : undefined
+                            isExpandedComposer ? 'size-9 sm:size-10 md:size-10 lg:size-10' : undefined
                           }
                           disabled={
                             filesLoading || isSubmitting || disableInputs || isNotAppendable

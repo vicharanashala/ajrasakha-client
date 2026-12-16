@@ -15,7 +15,7 @@ export default function StopButton({ stop, setShowStopButton, className = '' }) 
           // `bg-text-primary` one: that fill inverts with the theme, so in dark mode it
           // turned into a white disc that read as a different control entirely.
           className={cn(
-            'flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-secondary text-text-primary md:size-[52px]',
+            'flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-secondary text-text-primary md:size-[52px] lg:size-16',
             'transition-colors duration-200 hover:bg-surface-hover',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-medium',
             className,

@@ -156,20 +156,11 @@ function ChatView({ index = 0 }: { index?: number }) {
                   className={cn(
                     'flex flex-col',
                     isLandingPage
-                      ? // The composer is pinned to the bottom of this box, just above the
-                        // in-development notice that renders outside it, while the
-                        // weather card and question cards start just below the header (`md:pt-14`
-                        // clears the absolute desktop header; below md the mobile top bar is in flow). The
-                        // bottom padding is what reserves that space, so the two can't
-                        // overlap — driven by the composer's measured height below, since a
-                        // fixed value is wrong for Voice mode, which is far taller than Text.
-                        // Unlike a live conversation, the composer isn't fixed to the viewport
-                        // on phones here — the notice has to sit below it, not behind it — so
-                        // this applies at every width.
-                        // The cards scroll inside their own box at every width, never this
-                        // one: from `sm` up the composer is absolutely positioned here, and it
-                        // would scroll along with the cards if this box were the scroller.
-                        'relative flex min-h-0 flex-1 flex-col sm:pb-[var(--composer-pad,11rem)]'
+                      ? // The composer floats over the bottom of this box, just above the
+                        // in-development notice that renders outside it, and the cards scroll
+                        // behind it. This box never scrolls itself: the composer is absolutely
+                        // positioned here and would scroll along with the cards if it did.
+                        'relative flex min-h-0 flex-1 flex-col'
                       : // `relative` anchors the composer, which is pulled out of flow below
                         // so the message list can run its full height underneath it.
                         'relative min-h-0 flex-1 overflow-hidden',
@@ -185,11 +176,9 @@ function ChatView({ index = 0 }: { index?: number }) {
                     className={
                       isLandingPage
                         ? // The only scroller on the landing page. Content starts just below the top
-                          // bar and scrolls when it is taller than the space available, without
-                          // chaining the scroll to the page. The bottom edge fades out so cards
-                          // dissolve above the composer, and the bottom padding lets the last card
-                          // scroll fully clear of the fade.
-                          'flex min-h-0 w-full flex-1 flex-col items-center justify-start overflow-y-auto overscroll-contain pb-7 pt-3 md:pt-14 [-webkit-mask-image:linear-gradient(to_bottom,black_calc(100%_-_28px),transparent)] [mask-image:linear-gradient(to_bottom,black_calc(100%_-_28px),transparent)]'
+                          // bar and scrolls behind the composer. The bottom padding matches the
+                          // composer's measured height so the last card can scroll fully above it.
+                          'flex min-h-0 w-full flex-1 flex-col items-center justify-start overflow-y-auto overscroll-contain pb-[var(--composer-pad,11rem)] pt-3 md:pt-14'
                         : 'contents'
                     }
                   >
@@ -206,7 +195,10 @@ function ChatView({ index = 0 }: { index?: number }) {
                     className={cn(
                       'w-full',
                       isLandingPage
-                        ? 'relative mx-auto max-w-3xl shrink-0 transition-all duration-200 sm:absolute sm:inset-x-0 sm:bottom-0 xl:max-w-4xl'
+                        ? // Overlays the cards with a fade from the page background to transparent, so
+                          // cards dissolve as they pass behind it instead of stopping at a hard edge.
+                          // ChatForm centres and caps its own width inside this full-width strip.
+                          'absolute inset-x-0 bottom-0 z-20 pt-8 transition-all duration-200 bg-gradient-to-t from-presentation from-55% via-presentation/85 via-75% to-transparent'
                         : // The composer floats over the message list rather than sitting in
                           // normal flow, so messages can scroll a full screen's worth behind
                           // it instead of stopping at a hard edge above it. Its own backdrop
