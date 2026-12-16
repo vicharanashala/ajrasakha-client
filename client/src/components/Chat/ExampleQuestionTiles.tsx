@@ -93,7 +93,7 @@ export default function ExampleQuestionTiles() {
         'mb-6 sm:mb-0',
       )}
     >
-      <div className="mb-6 flex w-full flex-col gap-6">
+      <div className="mb-10 flex w-full flex-col gap-6 sm:mb-12">
         <LandingWeatherCard />
         <LandingQuickActions />
       </div>
