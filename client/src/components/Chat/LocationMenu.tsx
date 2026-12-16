@@ -6,8 +6,9 @@ import { useAuthContext } from '~/hooks';
 import { cn } from '~/utils';
 import LocationEditor from './LocationEditor'; // adjust path if it lives elsewhere
 
-// The version suffix drops positions saved by earlier builds, which could sit over the top bar.
-const POSITION_STORAGE_KEY_PREFIX = 'locationMenuPosition:v2';
+// The version suffix drops positions saved by earlier builds, so every pill starts top right
+// after a layout change.
+const POSITION_STORAGE_KEY_PREFIX = 'locationMenuPosition:v3';
 const EDGE_GAP = 8;
 // Lowest top offset while dragging; the pill may now sit over the mobile top bar.
 const MIN_TOP = EDGE_GAP;
