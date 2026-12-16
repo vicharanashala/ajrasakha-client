@@ -91,6 +91,38 @@ const VoiceStopButton = memo(
   ),
 );
 
+/** Each equalizer bar's start delay (seconds) while bouncing, and its resting height
+ *  (fraction of full) while still, so the idle bars look like a sound-wave icon. */
+const EQUALIZER_BARS = [
+  { delay: 0, restScale: 0.5 },
+  { delay: 0.3, restScale: 0.9 },
+  { delay: 0.15, restScale: 0.65 },
+  { delay: 0.45, restScale: 0.4 },
+];
+
+/** Small equalizer shown beside Voice while it is the selected mode. The bars stay still
+ *  until the user is speaking, then bounce. */
+function VoiceEqualizer({ isSpeaking }: { isSpeaking: boolean }) {
+  return (
+    <span className="flex h-4 items-center gap-[2px]" aria-hidden="true">
+      {EQUALIZER_BARS.map((bar) => (
+        <span
+          key={bar.delay}
+          className={cn(
+            'h-3.5 w-[2px] origin-center rounded-full bg-green-600 transition-transform duration-300 dark:bg-green-400',
+            isSpeaking && 'animate-sound-bar motion-reduce:animate-none',
+          )}
+          style={
+            isSpeaking
+              ? { animationDelay: `${bar.delay}s` }
+              : { transform: `scaleY(${bar.restScale})` }
+          }
+        />
+      ))}
+    </span>
+  );
+}
+
 /**
  * Segmented Voice/Text switch shown above the composer in both input modes. It yields the
  * spot to the scroll-to-bottom arrow, which floats directly above the composer: while that
@@ -103,9 +135,12 @@ const InputModeToggle = memo(
     inputMode,
     setInputMode,
     hidden = false,
+    isListening = false,
   }: {
     inputMode: InputMode;
     setInputMode: React.Dispatch<React.SetStateAction<InputMode>>;
+    /** Whether the mic is listening right now; the Voice equalizer only bounces while true. */
+    isListening?: boolean;
     /** Hide it for a reason the switch itself can't see — currently while a response is
      *  generating, when changing input mode isn't a useful action. */
     hidden?: boolean;
@@ -117,7 +152,8 @@ const InputModeToggle = memo(
         aria-label="Input mode"
         aria-hidden={isScrollButtonVisible}
         className={cn(
-          'flex shrink-0 items-center gap-0.5 rounded-full bg-surface-secondary p-1',
+          // Soft green track with a hairline border, matching the brand tint used elsewhere.
+          'flex shrink-0 items-center gap-1 rounded-full border border-green-500/15 bg-green-500/10 p-1 dark:border-green-400/15 dark:bg-green-400/10',
           'transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none',
           isScrollButtonVisible
             ? 'pointer-events-none scale-95 opacity-0'
@@ -136,16 +172,27 @@ const InputModeToggle = memo(
               tabIndex={isScrollButtonVisible ? -1 : 0}
               onClick={() => setInputMode(mode)}
               className={cn(
-                'flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium',
-                'transition-colors duration-200 motion-reduce:transition-none',
+                'group/mode flex items-center justify-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium',
+                'transition-[background-color,border-color,color,box-shadow] duration-200 motion-reduce:transition-none',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-medium',
+                // Selected: a raised white pill. Unselected: green text straight on the track.
                 isActive
-                  ? 'bg-surface-tertiary-alt text-green-500 shadow-sm dark:text-green-400'
-                  : 'text-text-secondary hover:text-text-primary',
+                  ? 'border-border-light bg-surface-primary text-text-primary shadow-sm'
+                  : 'border-transparent text-green-600 hover:bg-green-500/10 dark:text-green-400',
               )}
             >
-              <Icon className="size-4 shrink-0" aria-hidden="true" />
+              {/* Keyed on the selection so the pop replays each time this tab is chosen. */}
+              <Icon
+                key={isActive ? 'active' : 'idle'}
+                className={cn(
+                  'size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+                  isActive ? 'animate-iconPop' : 'group-hover/mode:scale-110',
+                )}
+                aria-hidden="true"
+              />
               <span>{label}</span>
+              {/* Bars that start bouncing once the user is speaking. */}
+              {isActive && mode === 'voice' && <VoiceEqualizer isSpeaking={isListening} />}
             </button>
           );
         })}
@@ -794,6 +841,7 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
                       inputMode={inputMode}
                       setInputMode={setInputMode}
                       hidden={isSubmitting}
+                      isListening={isVoiceListening}
                     />
                   </div>
                   <div
@@ -996,6 +1044,7 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
                     inputMode={inputMode}
                     setInputMode={setInputMode}
                     hidden={isSubmitting}
+                    isListening={isVoiceListening}
                   />
                   {/* The actual mic button lives here (not just a decorative icon), so
                     tapping it directly starts/stops recording. While listening, the
