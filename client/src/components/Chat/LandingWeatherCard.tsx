@@ -145,7 +145,7 @@ export default function LandingWeatherCard({
     <section
       aria-label={localize('com_ui_landing_weather_today')}
       className={cn(
-        'animate-riseIn card-glaze relative isolate flex w-full items-stretch gap-4 overflow-hidden rounded-2xl border border-border-light p-4 sm:gap-6 sm:p-6',
+        'animate-slideInLeft card-glaze relative isolate flex w-full items-stretch gap-4 overflow-hidden rounded-2xl border border-border-light p-4 sm:gap-6 sm:p-6',
         'bg-surface-chat shadow-[0_2px_6px_0_rgba(0,0,0,0.09)] dark:bg-surface-secondary dark:shadow-[0_2px_8px_0_rgba(0,0,0,0.45)]',
         className,
       )}

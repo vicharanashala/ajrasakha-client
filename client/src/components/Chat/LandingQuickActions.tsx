@@ -5,6 +5,11 @@ import type { TranslationKeys } from '~/hooks';
 import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
 import LandingSectionHeading from './LandingSectionHeading';
+import {
+  LANDING_ENTRANCE_DELAYS_MS,
+  LANDING_ENTRANCE_STEP_MS,
+  getSlideInClass,
+} from './landingEntrance';
 
 /** One quick action card on the landing screen. */
 interface QuickAction {
@@ -31,18 +36,23 @@ export default function LandingQuickActions() {
       <LandingSectionHeading
         icon={LayoutGrid}
         title={localize('com_ui_landing_quick_actions_title')}
+        entranceDelayMs={LANDING_ENTRANCE_DELAYS_MS.quickActionsHeading}
       />
       <div className="grid w-full grid-cols-2 gap-3">
-        {QUICK_ACTIONS.map((action) => {
+        {QUICK_ACTIONS.map((action, index) => {
           const Icon = action.icon;
           return (
             <button
               key={action.id}
               type="button"
               onClick={() => setActiveAction(action)}
+              style={{
+                animationDelay: `${LANDING_ENTRANCE_DELAYS_MS.quickActions + index * LANDING_ENTRANCE_STEP_MS}ms`,
+              }}
               className={cn(
+                getSlideInClass(index),
                 // Right padding leaves room for the hover arrow centred on the right edge.
-                'animate-riseIn card-glaze group relative flex min-h-[120px] flex-col items-start justify-between gap-4 rounded-2xl border border-border-light p-4 pr-10 text-start sm:min-h-[140px] sm:p-5 sm:pr-12',
+                'card-glaze group relative flex min-h-[120px] flex-col items-start justify-between gap-4 rounded-2xl border border-border-light p-4 pr-10 text-start sm:min-h-[140px] sm:p-5 sm:pr-12',
                 'bg-surface-chat shadow-[0_2px_6px_0_rgba(0,0,0,0.09)] dark:bg-surface-secondary dark:shadow-[0_2px_8px_0_rgba(0,0,0,0.45)]',
                 // Hover lifts the card slightly and tints its border with the brand green.
                 'transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out',

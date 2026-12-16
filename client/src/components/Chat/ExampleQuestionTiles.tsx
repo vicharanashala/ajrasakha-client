@@ -17,6 +17,11 @@ import { EXAMPLE_QUESTIONS, STATE_EXAMPLE_QUESTION_OVERRIDES } from './exampleQu
 import LandingWeatherCard from './LandingWeatherCard';
 import LandingQuickActions from './LandingQuickActions';
 import LandingSectionHeading from './LandingSectionHeading';
+import {
+  LANDING_ENTRANCE_DELAYS_MS,
+  LANDING_ENTRANCE_STEP_MS,
+  getSlideInClass,
+} from './landingEntrance';
 
 
 /** Maps a question's `id` (from exampleQuestions.config.ts) to the icon shown on its card.
@@ -45,10 +50,6 @@ const ICON_ACCENT = {
   hover: 'hover:border-green-500/40 dark:hover:border-green-400/40',
 };
 
-/** Entrance timing for the question cards, which rise in one after another below the
- *  weather card and quick actions. */
-const CARD_ENTRANCE_BASE_DELAY_MS = 260;
-const CARD_ENTRANCE_STEP_MS = 70;
 
 /** Landing screen content: the weather card, quick actions, then tappable example-question
  *  cards above the message input. Tapping one sends that question right away —
@@ -100,6 +101,7 @@ export default function ExampleQuestionTiles() {
         <LandingSectionHeading
           icon={MessageCircleQuestion}
           title={localize('com_ui_landing_common_questions')}
+          entranceDelayMs={LANDING_ENTRANCE_DELAYS_MS.questionsHeading}
         />
       </div>
       {/* One column while the chat column is narrow, two from md up — four full-width rows
@@ -114,12 +116,13 @@ export default function ExampleQuestionTiles() {
             key={question.id}
             type="button"
             onClick={() => handleSelect(questionText)}
-            // Cards rise in one after another.
+            // Cards slide in one after another, alternating from the left and right.
             style={{
-              animationDelay: `${CARD_ENTRANCE_BASE_DELAY_MS + index * CARD_ENTRANCE_STEP_MS}ms`,
+              animationDelay: `${LANDING_ENTRANCE_DELAYS_MS.questions + index * LANDING_ENTRANCE_STEP_MS}ms`,
             }}
             className={cn(
-              'animate-riseIn card-glaze',
+              getSlideInClass(index),
+              'card-glaze',
               'group flex h-full w-full cursor-pointer items-center text-start',
               'gap-2.5 rounded-xl p-2 pr-2.5 sm:gap-3.5 sm:rounded-2xl sm:p-3 sm:pr-4',
               // Fixed to the height of the longest a card can get (the 3-line clamp below,
