@@ -4,6 +4,7 @@ import { OGDialog, OGDialogContent, OGDialogTitle } from '@librechat/client';
 import type { TranslationKeys } from '~/hooks';
 import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
+import MandiPricesPage from '~/components/Mandi/MandiPricesPage';
 import LandingSectionHeading from './LandingSectionHeading';
 import {
   LANDING_ENTRANCE_DELAYS_MS,
@@ -18,6 +19,8 @@ interface QuickAction {
   icon: React.ComponentType<{ className?: string }>;
   /** Large faded icon drawn in the card's bottom right corner as decoration. */
   backgroundIcon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  /** True while the action's page is not built yet: the card shows a "Coming soon" badge. */
+  comingSoon: boolean;
 }
 
 /** Quick actions shown under "What do you want to do?". Each opens its own page. */
@@ -27,17 +30,19 @@ const QUICK_ACTIONS: QuickAction[] = [
     labelKey: 'com_ui_landing_action_mandi_prices',
     icon: Store,
     backgroundIcon: Store,
+    comingSoon: false,
   },
   {
     id: 'forecast',
     labelKey: 'com_ui_landing_action_forecast',
     icon: CloudSun,
     backgroundIcon: Cloud,
+    comingSoon: true,
   },
 ];
 
-/** Landing section with the quick action cards. Each card opens a full screen placeholder
- *  page until the real Mandi prices and Forecast pages are built. */
+/** Landing section with the quick action cards. Each card opens a full screen page: Mandi
+ *  prices shows nearby mandis and their crop prices; Forecast is a placeholder until it is built. */
 export default function LandingQuickActions() {
   const localize = useLocalize();
   // The action whose page is open, or null when no page is open.
@@ -86,7 +91,9 @@ export default function LandingQuickActions() {
                   {localize(action.labelKey)}
                 </span>
                 {/* Read with the card name; the visible badge floats outside the button. */}
-                <span className="sr-only">{localize('com_ui_landing_coming_soon')}</span>
+                {action.comingSoon && (
+                  <span className="sr-only">{localize('com_ui_landing_coming_soon')}</span>
+                )}
                 {/* Large faded icon tucked into the bottom right corner, partly cut off by the
                   card edge. Sits behind the content and drifts a little on hover. */}
                 <BackgroundIcon
@@ -102,12 +109,14 @@ export default function LandingQuickActions() {
               </button>
               {/* Floating badge over the top right corner, marking the page as not built yet. A ring
                 in the page colour separates it from the card edge, and it lifts with the card. */}
+              {action.comingSoon && (
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-1.5 -top-2.5 z-10 whitespace-nowrap rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold leading-tight text-amber-950 shadow-sm ring-2 ring-presentation transition-transform duration-300 ease-out group-hover/card:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover/card:translate-y-0 sm:text-[11px]"
               >
                 {localize('com_ui_landing_coming_soon')}
               </span>
+              )}
             </div>
           );
         })}
@@ -127,9 +136,13 @@ export default function LandingQuickActions() {
                 />
                 {localize(activeAction.labelKey)}
               </OGDialogTitle>
-              <div className="flex flex-1 items-center justify-center text-center text-text-secondary">
-                {localize('com_ui_landing_page_coming_soon')}
-              </div>
+              {activeAction.id === 'mandi-prices' ? (
+                <MandiPricesPage />
+              ) : (
+                <div className="flex flex-1 items-center justify-center text-center text-text-secondary">
+                  {localize('com_ui_landing_page_coming_soon')}
+                </div>
+              )}
             </>
           )}
         </OGDialogContent>
