@@ -10,12 +10,26 @@ import { BlinkAnimation } from './BlinkAnimation';
 import { Banner } from '../Banners';
 import Footer from './Footer';
 import { useCallback, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from '@headlessui/react';
 import { LangSelector, getNativeLanguageName } from '../Nav/SettingsTabs/General/General';
 import { LanguageOption } from '~/common';
 import Cookies from 'js-cookie';
 import { useRecoilState } from 'recoil';
 import store from '~/store';
+
+/** Entrance motion on render: the demo slides in from the left and the form from the right.
+ *  Both are skipped when the visitor prefers reduced motion. */
+const SLIDE_FROM_LEFT_CLASS =
+  'animate-in fade-in-0 slide-in-from-left-24 fill-mode-both motion-reduce:animate-none';
+const SLIDE_FROM_RIGHT_CLASS =
+  'animate-in fade-in-0 slide-in-from-right-24 fill-mode-both motion-reduce:animate-none';
+/** Timing of the side slides, set inline so it always overrides the animation plugin's short
+ *  default duration. A gentle ease-out (easeOutQuad) spreads the movement over the whole time;
+ *  the form starts a moment after the phone so the two sides do not move in lockstep. */
+const SLIDE_TIMING = { animationDuration: '1000ms', animationTimingFunction: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' };
+const SLIDE_FROM_LEFT_STYLE: CSSProperties = { ...SLIDE_TIMING };
+const SLIDE_FROM_RIGHT_STYLE: CSSProperties = { ...SLIDE_TIMING, animationDelay: '150ms' };
 
 function AuthLayout({
   children,
@@ -43,6 +57,10 @@ function AuthLayout({
   const showCompactDemo = pathname.includes('login');
   /** Registration lays its fields out two per row from sm up, so its card is wider. */
   const isRegisterScreen = pathname.includes('register');
+  /** The slides wait until the startup config has loaded and the form is rendered; until
+   *  then both sides stay hidden, so the motion is seen rather than finished during loading. */
+  const enterFromLeft = isFetching ? 'opacity-0' : SLIDE_FROM_LEFT_CLASS;
+  const enterFromRight = isFetching ? 'opacity-0' : SLIDE_FROM_RIGHT_CLASS;
   /** Line under the headline on login and register, matching the design. */
   const subtitleKey: TranslationKeys | null = pathname.includes('login')
     ? 'com_auth_login_subtitle'
@@ -263,16 +281,23 @@ function AuthLayout({
 
       {/* Children centre themselves with my-auto rather than items-center, so when the form is
           taller than the space the top stays reachable instead of being cut off. */}
-      <main className="flex min-h-0 flex-grow items-start justify-center gap-16 overflow-y-auto px-4 pb-6 pt-2 sm:py-6">
+      <main className="flex min-h-0 flex-grow items-start justify-center gap-16 overflow-y-auto overflow-x-hidden px-4 pb-6 pt-2 sm:py-6">
         {/* Sample conversation beside the form on large screens, entry screens only. */}
         {isEntryScreen && (
-          <div className="my-auto hidden lg:block">
+          <div className={cn('my-auto hidden lg:block', enterFromLeft)} style={SLIDE_FROM_LEFT_STYLE}>
             <AuthDemoChat />
           </div>
         )}
-        <div className={cn('my-auto w-full', isRegisterScreen ? 'sm:max-w-xl' : 'sm:max-w-md')}>
+        <div
+          className={cn(
+            'my-auto w-full',
+            isRegisterScreen ? 'sm:max-w-xl' : 'sm:max-w-md',
+            enterFromRight,
+          )}
+          style={SLIDE_FROM_RIGHT_STYLE}
+        >
           {showCompactDemo && (
-            <div className="mb-4 lg:hidden">
+            <div className={cn('mb-4 lg:hidden', enterFromLeft)} style={SLIDE_FROM_LEFT_STYLE}>
               <AuthDemoChat compact />
             </div>
           )}

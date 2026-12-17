@@ -7,13 +7,16 @@ import type { TLoginUser, TStartupConfig } from 'librechat-data-provider';
 import type { TAuthContext } from '~/common';
 import { useResendVerificationEmail, useGetStartupConfig, useRequestVerificationMutation } from '~/data-provider';
 import { useLocalize } from '~/hooks';
+import { cn } from '~/utils';
 import PasswordToggleButton from './PasswordToggleButton';
 import { AuthNotice, AUTH_NOTICE_ACTION_CLASS } from './ErrorMessage';
 import {
   AuthFieldError,
   AuthLabel,
   AUTH_BUTTON_CLASS,
+  AUTH_FIELD_ENTER_CLASS,
   EMAIL_PLACEHOLDER,
+  authFieldEnterStyle,
   authInputClass,
 } from './AuthField';
 
@@ -155,7 +158,7 @@ const LoginForm: React.FC<TLoginFormProps> = ({ onSubmit, startupConfig, error, 
         method="POST"
         onSubmit={handleSubmit((data) => onSubmit(data))}
       >
-        <div className="mb-4">
+        <div className={cn('mb-4', AUTH_FIELD_ENTER_CLASS)} style={authFieldEnterStyle(0)}>
           <AuthLabel htmlFor="email" Icon={Mail}>
             {useUsernameLogin
               ? localize('com_auth_username').replace(/ \(.*$/, '')
@@ -183,7 +186,7 @@ const LoginForm: React.FC<TLoginFormProps> = ({ onSubmit, startupConfig, error, 
           />
           {renderError('email')}
         </div>
-        <div className="mb-2">
+        <div className={cn('mb-2', AUTH_FIELD_ENTER_CLASS)} style={authFieldEnterStyle(1)}>
           <AuthLabel htmlFor="password" Icon={Lock}>
             {localize('com_auth_password')}
           </AuthLabel>

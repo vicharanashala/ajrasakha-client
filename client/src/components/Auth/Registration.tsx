@@ -10,13 +10,16 @@ import { loginPage } from 'librechat-data-provider';
 import type { TRegisterUser, TError } from 'librechat-data-provider';
 import type { TLoginLayoutContext } from '~/common';
 import { useLocalize, TranslationKeys } from '~/hooks';
+import { cn } from '~/utils';
 import { AuthNotice, ErrorMessage } from './ErrorMessage';
 import PasswordToggleButton from './PasswordToggleButton';
 import {
   AuthFieldError,
   AuthLabel,
   AUTH_BUTTON_CLASS,
+  AUTH_FIELD_ENTER_CLASS,
   EMAIL_PLACEHOLDER,
+  authFieldEnterStyle,
   authInputClass,
 } from './AuthField';
 
@@ -27,6 +30,9 @@ const FIELD_PLACEHOLDERS: Record<string, TranslationKeys> = {
   password: 'com_auth_placeholder_new_password',
   confirm_password: 'com_auth_placeholder_confirm_password',
 };
+
+/** Order the registration fields appear in, used to stagger their entrance. */
+const FIELD_ORDER = ['name', 'username', 'email', 'password', 'confirm_password'];
 
 /** Icon shown beside each registration field's label. */
 const FIELD_ICONS: Record<string, LucideIcon> = {
@@ -103,7 +109,10 @@ const Registration: React.FC = () => {
     const isVisible = isPasswordField && !!visiblePasswords[id];
     const hasError = !!errors[id];
     return (
-      <div className="mb-4">
+      <div
+        className={cn('mb-4', AUTH_FIELD_ENTER_CLASS)}
+        style={authFieldEnterStyle(FIELD_ORDER.indexOf(id))}
+      >
         <AuthLabel htmlFor={id} Icon={FIELD_ICONS[id] ?? User}>
           {localize(label)}
         </AuthLabel>

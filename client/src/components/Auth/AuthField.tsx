@@ -6,6 +6,21 @@ import { cn } from '~/utils';
 /** Example address shown in every auth email field; an address, so it needs no translation. */
 export const EMAIL_PLACEHOLDER = 'abi@email.com';
 
+/** Entrance for each auth field: fades up into place. Skipped under reduced motion. */
+export const AUTH_FIELD_ENTER_CLASS =
+  'animate-in fade-in-0 slide-in-from-bottom-4 fill-mode-both motion-reduce:animate-none';
+
+// Delay for the field at the given position, so fields appear one after another after the
+// form has slid in.
+export function authFieldEnterStyle(index: number): React.CSSProperties {
+  // Timing is set inline so it always overrides the animation plugin's short default duration.
+  return {
+    animationDuration: '750ms',
+    animationTimingFunction: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+    animationDelay: `${650 + index * 110}ms`,
+  };
+}
+
 /** Shared look for submit and social buttons on the auth screens: tall, easy to tap. */
 export const AUTH_BUTTON_CLASS = 'h-14 w-full rounded-[14px] text-base font-semibold';
 
