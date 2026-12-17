@@ -1,5 +1,5 @@
 import { ThemeSelector } from '@librechat/client';
-import { Languages, X } from 'lucide-react';
+import { ChevronDown, Globe, Languages, X } from 'lucide-react';
 import { cn } from '~/utils';
 import { TStartupConfig } from 'librechat-data-provider';
 import { ErrorMessage } from '~/components/Auth/ErrorMessage';
@@ -11,7 +11,7 @@ import { Banner } from '../Banners';
 import Footer from './Footer';
 import { useCallback, useState } from 'react';
 import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from '@headlessui/react';
-import { LangSelector } from '../Nav/SettingsTabs/General/General';
+import { LangSelector, getNativeLanguageName } from '../Nav/SettingsTabs/General/General';
 import { LanguageOption } from '~/common';
 import Cookies from 'js-cookie';
 import { useRecoilState } from 'recoil';
@@ -43,6 +43,12 @@ function AuthLayout({
   const showCompactDemo = pathname.includes('login');
   /** Registration lays its fields out two per row from sm up, so its card is wider. */
   const isRegisterScreen = pathname.includes('register');
+  /** Line under the headline on login and register, matching the design. */
+  const subtitleKey: TranslationKeys | null = pathname.includes('login')
+    ? 'com_auth_login_subtitle'
+    : isRegisterScreen
+      ? 'com_auth_register_subtitle'
+      : null;
 
   const [isLangOpen, setIsLangOpen] = useState(() => {
     return !localStorage.getItem('lang_selected');
@@ -53,6 +59,8 @@ function AuthLayout({
   const [isLangOpenedManually, setIsLangOpenedManually] = useState(false);
 
   const [langcode, setLangcode] = useRecoilState(store.lang);
+  /** Current language in its own script, shown on the language button. */
+  const currentLanguageName = getNativeLanguageName(langcode) ?? localize('com_nav_language');
 
 
 
@@ -219,27 +227,36 @@ function AuthLayout({
               alt={localize('com_ui_logo', { 0: startupConfig?.appTitle ?? 'LibreChat' })}
             />
           </BlinkAnimation>
-          <span className="text-lg font-bold text-text-primary sm:text-xl">AjraSakha</span>
+          <span className="truncate text-lg font-bold text-text-primary sm:text-xl">AjraSakha</span>
           <span className="hidden text-sm text-text-secondary sm:inline">by annam.ai</span>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <ThemeSelector returnThemeOnly />
-          {/* Opens the language dialog this layout already renders on a first visit. */}
+        <div className="flex shrink-0 items-center gap-2">
+          {/* Styles the theme toggle's own button as a round bordered button, so its icon is
+              centred and it matches the language button beside it. */}
+          <div className="flex [&>button]:size-11 [&>button]:justify-center [&>button]:rounded-full [&>button]:border [&>button]:border-border-light [&>button]:p-0">
+            <ThemeSelector returnThemeOnly />
+          </div>
+          {/* Shows the current language and opens the language dialog this layout already
+              renders on a first visit. */}
           <button
             type="button"
             onClick={() => {
               setIsLangOpenedManually(true);
               setIsLangOpen(true);
             }}
-            aria-label={localize('com_nav_language')}
+            aria-label={`${localize('com_nav_language')}: ${currentLanguageName}`}
             title={localize('com_nav_language')}
             className={cn(
-              'flex size-11 items-center justify-center rounded-full border border-border-light text-text-primary transition-colors',
+              'flex h-11 items-center gap-1.5 rounded-full border border-border-light px-3 text-sm font-medium text-text-primary transition-colors',
               'hover:bg-surface-hover',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600',
             )}
           >
-            <Languages className="size-5" aria-hidden="true" />
+            <Globe className="size-4 shrink-0" aria-hidden="true" />
+            <span lang={langcode} className="max-w-[5.5rem] truncate sm:max-w-[8rem]">
+              {currentLanguageName}
+            </span>
+            <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -259,28 +276,30 @@ function AuthLayout({
               <AuthDemoChat compact />
             </div>
           )}
+          {!hasStartupConfigError && !isFetching && header && (
+            <h1
+              className="text-[27px] font-bold leading-[1.1] tracking-tight text-text-primary sm:text-4xl lg:text-[44px]"
+              style={{ userSelect: 'none' }}
+            >
+              {header}
+            </h1>
+          )}
+          {/* The pitch under the headline; phones skip it so the form starts sooner. */}
+          {subtitleKey && (
+            <p className="mt-3 hidden text-lg leading-relaxed text-text-secondary sm:block">
+              {localize(subtitleKey)}
+            </p>
+          )}
           <div
             className={cn(
-              'bg-white px-1 py-2 dark:bg-gray-900',
+              // flex-col so the sign-up line in the children can sit last with order-last.
+              'mt-2 flex flex-col bg-white px-1 py-2 dark:bg-gray-900 sm:mt-6',
               // A real container from sm up, so the form has edges instead of floating on
               // the page. Phones get the form full-width with no frame to pay for.
               'sm:rounded-3xl sm:border sm:border-border-light sm:px-7 sm:py-7 dark:sm:border-white/10',
               'sm:shadow-[0_1px_2px_0_rgba(0,0,0,0.04),0_12px_32px_0_rgba(0,0,0,0.06)] dark:sm:shadow-none',
             )}
           >
-            {!hasStartupConfigError && !isFetching && header && (
-              <h1
-                className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl"
-                style={{ userSelect: 'none' }}
-              >
-                {header}
-              </h1>
-            )}
-            {isEntryScreen && (
-              <p className="mt-1.5 text-balance text-sm text-text-secondary sm:text-base">
-                {localize('com_ui_landing_tagline')}
-              </p>
-            )}
             {children}
             {!pathname.includes('2fa') && isEntryScreen && (
               <SocialLoginRender startupConfig={startupConfig} />

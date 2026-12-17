@@ -8,6 +8,7 @@ import type { TAuthContext } from '~/common';
 import { useResendVerificationEmail, useGetStartupConfig, useRequestVerificationMutation } from '~/data-provider';
 import { useLocalize } from '~/hooks';
 import PasswordToggleButton from './PasswordToggleButton';
+import { AuthNotice, AUTH_NOTICE_ACTION_CLASS } from './ErrorMessage';
 import {
   AuthFieldError,
   AuthLabel,
@@ -108,35 +109,45 @@ const LoginForm: React.FC<TLoginFormProps> = ({ onSubmit, startupConfig, error, 
   return (
     <>
       {showResendLink && (
-        <div className="mt-2 rounded-md border border-green-500 bg-green-500/10 px-3 py-2 text-sm text-gray-600 dark:text-gray-200">
+        <AuthNotice
+          tone="success"
+          icon={Mail}
+          actions={
+            <button
+              type="button"
+              className={AUTH_NOTICE_ACTION_CLASS}
+              onClick={handleResendEmail}
+              disabled={resendLinkMutation.isLoading}
+            >
+              {localize('com_auth_email_resend_link')}
+            </button>
+          }
+        >
           {localize('com_auth_email_verification_resend_prompt')}
-          <button
-            type="button"
-            className="ml-2 text-blue-600 hover:underline"
-            onClick={handleResendEmail}
-            disabled={resendLinkMutation.isLoading}
-          >
-            {localize('com_auth_email_resend_link')}
-          </button>
-        </div>
+        </AuthNotice>
       )}
       {showRequestVerification && (
-        <div className="mt-2 rounded-md border border-yellow-500 bg-yellow-500/10 px-3 py-2 text-sm text-gray-600 dark:text-gray-200">
-          Your account verification is pending.
-          <button
-            type="button"
-            className="ml-2 text-blue-600 hover:underline"
-            onClick={handleRequestVerification}
-            disabled={requestVerificationMutation.isPending}
-          >
-            {requestVerificationMutation.isPending ? 'Requesting...' : 'Request Verification'}
-          </button>
-        </div>
+        <AuthNotice
+          tone="warning"
+          title={localize('com_auth_verification_pending_title')}
+          actions={
+            <button
+              type="button"
+              className={AUTH_NOTICE_ACTION_CLASS}
+              onClick={handleRequestVerification}
+              disabled={requestVerificationMutation.isPending}
+            >
+              {requestVerificationMutation.isPending
+                ? localize('com_auth_requesting_verification')
+                : localize('com_auth_request_verification')}
+            </button>
+          }
+        >
+          {localize('com_auth_verification_pending_desc')}
+        </AuthNotice>
       )}
       {verificationRequestSent && (
-        <div className="mt-2 rounded-md border border-green-500 bg-green-500/10 px-3 py-2 text-sm text-green-600 dark:text-green-400">
-          Verification request sent to administrators.
-        </div>
+        <AuthNotice tone="success">{localize('com_auth_verification_request_sent')}</AuthNotice>
       )}
       <form
         className="mt-6"

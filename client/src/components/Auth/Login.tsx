@@ -3,7 +3,7 @@ import { ErrorTypes, registerPage } from 'librechat-data-provider';
 import { OpenIDIcon, useToastContext } from '@librechat/client';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import type { TLoginLayoutContext } from '~/common';
-import { ErrorMessage } from '~/components/Auth/ErrorMessage';
+import { AuthNotice } from '~/components/Auth/ErrorMessage';
 import SocialButton from '~/components/Auth/SocialButton';
 import { useAuthContext } from '~/hooks/AuthContext';
 import { getLoginError } from '~/utils';
@@ -87,14 +87,23 @@ function Login() {
       </div>
     );
   }
+  // Too many attempts is a wait-and-retry warning; every other login failure is an error.
+  const errorKey = getLoginError(error ?? '');
+  const isRateLimited = errorKey === 'com_auth_error_login_rl';
+  // Pending admin verification already shows its own warning in LoginForm, so no error box too.
+  const isVerificationPending = errorKey === 'com_auth_error_login_admin_verfication';
+
   return (
     <>
-      {error != null && (
-        <ErrorMessage>
+      {error != null && !isVerificationPending && (
+        <AuthNotice
+          tone={isRateLimited ? 'warning' : 'error'}
+          title={localize(isRateLimited ? 'com_auth_error_login_rl_title' : 'com_auth_error_login_title')}
+        >
           {error === 'You are already logged in on one device. Logout to access in this device.'
             ? error
-            : localize(getLoginError(error))}
-        </ErrorMessage>
+            : localize(errorKey)}
+        </AuthNotice>
       )}
       {startupConfig?.emailLoginEnabled === true && (
         <LoginForm
@@ -105,7 +114,8 @@ function Login() {
         />
       )}
       {startupConfig?.registrationEnabled === true && (
-        <p className="my-4 text-center text-sm font-light text-gray-700 dark:text-white">
+        // order-last keeps this line below the "Or" divider and social buttons the layout adds.
+        <p className="order-last my-4 text-center text-sm font-light text-gray-700 dark:text-white">
           {' '}
           {localize('com_auth_no_account')}{' '}
           <a

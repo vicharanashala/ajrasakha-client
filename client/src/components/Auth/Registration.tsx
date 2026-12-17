@@ -10,7 +10,7 @@ import { loginPage } from 'librechat-data-provider';
 import type { TRegisterUser, TError } from 'librechat-data-provider';
 import type { TLoginLayoutContext } from '~/common';
 import { useLocalize, TranslationKeys } from '~/hooks';
-import { ErrorMessage } from './ErrorMessage';
+import { AuthNotice, ErrorMessage } from './ErrorMessage';
 import PasswordToggleButton from './PasswordToggleButton';
 import {
   AuthFieldError,
@@ -138,26 +138,27 @@ const Registration: React.FC = () => {
   return (
     <>
       {errorMessage && (
-        <ErrorMessage>
-          {localize('com_auth_error_create')}{' '}
-          {errorMessage === 'Email already in use'
-            ? localize('com_auth_error_email_in_use')
-            : errorMessage}
+        <ErrorMessage
+          title={
+            errorMessage === 'Email already in use'
+              ? localize('com_auth_error_email_in_use')
+              : localize('com_auth_error_register_title')
+          }
+        >
+          {errorMessage === 'Email already in use' ? localize('com_auth_error_create') : errorMessage}
         </ErrorMessage>
       )}
       {registerUser.isSuccess && countdown > 0 && (
-        <div
-          className="rounded-md border border-green-500 bg-green-500/10 px-3 py-2 text-sm text-gray-600 dark:text-gray-200"
-          role="alert"
-        >
-          {localize(
+        <AuthNotice
+          tone="success"
+          title={localize(
             startupConfig?.emailEnabled
               ? 'com_auth_registration_success_generic'
               : 'com_auth_registration_success_insecure',
-          ) +
-            ' ' +
-            localize('com_auth_email_verification_redirecting', { 0: countdown.toString() })}
-        </div>
+          )}
+        >
+          {localize('com_auth_email_verification_redirecting', { 0: countdown.toString() })}
+        </AuthNotice>
       )}
       {!startupConfigError && !isFetching && (
         <>
@@ -258,7 +259,8 @@ const Registration: React.FC = () => {
             </div>
           </form>
 
-          <p className="my-4 text-center text-sm font-light text-gray-700 dark:text-white">
+          {/* order-last keeps this line below the "Or" divider and social buttons the layout adds. */}
+          <p className="order-last my-4 text-center text-sm font-light text-gray-700 dark:text-white">
             {localize('com_auth_already_have_account')}{' '}
             <a
               href={loginPage()}

@@ -102,6 +102,35 @@ function getEnglishLanguageName(code: string, label: string): string | null {
   return shortName && !label.toLowerCase().includes(shortName.toLowerCase()) ? shortName : null;
 }
 
+/** Native names for codes Intl cannot name correctly (non-standard tags, or mn-IN, which is
+ *  Mongolian in the standard but used for Manipuri in this app). */
+const CUSTOM_NATIVE_LANGUAGE_NAMES: Record<string, string> = {
+  'as2-IN': 'बड़ो',
+  'as3-IN': 'डोगरी',
+  'mn-IN': 'মৈতৈলোন্',
+};
+
+// Returns a language's name in its own script, e.g. "हिन्दी" for hi-IN, for the language button.
+// Returns null when the code cannot be named.
+export function getNativeLanguageName(code: string): string | null {
+  const custom = CUSTOM_NATIVE_LANGUAGE_NAMES[code];
+  if (custom) {
+    return custom;
+  }
+  try {
+    // 'standard' gives "English (United States)" rather than "American English", so the
+    // region can be dropped and only the language name is shown.
+    const name = new Intl.DisplayNames([code], { type: 'language', languageDisplay: 'standard' }).of(
+      code,
+    );
+    // Drop the region, e.g. "English (United States)", and capitalise like the picker does.
+    const shortName = name?.replace(/\s*\(.*\)$/, '');
+    return shortName ? shortName.charAt(0).toLocaleUpperCase(code) + shortName.slice(1) : null;
+  } catch {
+    return null;
+  }
+}
+
 export const LangSelector = ({
   langcode,
   onChange,

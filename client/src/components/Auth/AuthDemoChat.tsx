@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Bell, Keyboard, Mic } from 'lucide-react';
 import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
@@ -18,8 +18,21 @@ const ENTER_CLASS =
 /** Bubble looks copied from the chat's MessageRender, so the demo matches the real app. */
 const USER_BUBBLE_CLASS =
   'self-end max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm text-text-primary bg-[oklch(0.8348_0.1302_160.908)] dark:bg-[oklch(0.4365_0.1044_156.7556)]';
+// The dark fill is gray-800 rather than the chat's gray-900, which matches the demo's screen
+// background and would leave the bubble invisible here.
 const AGENT_BUBBLE_CLASS =
-  'self-start max-w-[90%] rounded-2xl rounded-tl-sm bg-gray-50 px-4 py-2.5 text-sm leading-snug text-text-primary dark:bg-gray-900';
+  'self-start max-w-[90%] rounded-2xl rounded-tl-sm bg-gray-100 px-4 py-2.5 text-sm leading-snug text-text-primary dark:bg-gray-800';
+/** Phone-layout bubbles from the design: solid green question, white answer. */
+const COMPACT_USER_BUBBLE_CLASS =
+  'relative self-end max-w-[84%] rounded-2xl rounded-br-[4px] bg-green-600 px-3 py-2 text-[13px] leading-snug text-white';
+const COMPACT_AGENT_BUBBLE_CLASS =
+  'relative self-start max-w-[88%] rounded-2xl rounded-bl-[4px] bg-white px-3 py-2 text-[13px] leading-snug text-text-primary dark:bg-gray-800';
+/** Resting shape of the phone-layout blob, and the slow morph it plays. */
+const BLOB_SHAPE = '42% 58% 60% 40% / 45% 45% 55% 55%';
+const BLOB_KEYFRAMES = `@keyframes auth-demo-blob {
+  0%, 100% { border-radius: 42% 58% 60% 40% / 45% 45% 55% 55%; }
+  50% { border-radius: 58% 42% 40% 60% / 55% 60% 40% 45%; }
+}`;
 /** Resting heights of the four equalizer bars beside "Voice", as in the chat composer. */
 const EQUALIZER_REST = [0.5, 0.9, 0.65, 0.4];
 const EQUALIZER_DELAYS = [0, 0.55, 0.25, 0.8];
@@ -86,15 +99,18 @@ export default function AuthDemoChat({ compact = false }: { compact?: boolean })
   // With reduced motion the first finished conversation is shown and never changes.
   const current = reducedMotion ? DEMO_STEP_COUNT - 1 : tick % DEMO_STEP_COUNT;
   // Each loop of the timeline plays the next sample pair.
-  const pairIndex = reducedMotion
-    ? 0
-    : Math.floor(tick / DEMO_STEP_COUNT) % AUTH_DEMO_CONVERSATIONS.length;
-  const conversation = AUTH_DEMO_CONVERSATIONS[pairIndex];
+  const pairCount = AUTH_DEMO_CONVERSATIONS.length;
+  const pairIndex = reducedMotion ? 0 : Math.floor(tick / DEMO_STEP_COUNT) % pairCount;
+  // While the next question is being "recorded", the previous pair stays on screen so the
+  // chat is never empty. It is replaced when the new question arrives.
+  const isShowingPrevious = !reducedMotion && current < STEP.QUESTION;
+  const shownPairIndex = isShowingPrevious ? (pairIndex - 1 + pairCount) % pairCount : pairIndex;
+  const conversation = AUTH_DEMO_CONVERSATIONS[shownPairIndex];
   const isListening = current >= STEP.LISTENING && current < STEP.CONVERTING;
   const isConverting = current === STEP.CONVERTING;
-  const showQuestion = current >= STEP.QUESTION;
-  const showTyping = current === STEP.TYPING;
-  const showAnswer = current >= STEP.ANSWER;
+  const showQuestion = isShowingPrevious || current >= STEP.QUESTION;
+  const showTyping = !isShowingPrevious && current === STEP.TYPING;
+  const showAnswer = isShowingPrevious || current >= STEP.ANSWER;
 
   const micCaption = isListening
     ? localize('com_ui_speech_listening', { duration: `00:0${current}` })
@@ -105,7 +121,11 @@ export default function AuthDemoChat({ compact = false }: { compact?: boolean })
   const messages = (
     <>
       {showQuestion && (
-        <div lang={conversation.lang} className={cn(USER_BUBBLE_CLASS, ENTER_CLASS)}>
+        <div
+          key={`question-${shownPairIndex}`}
+          lang={conversation.lang}
+          className={cn(USER_BUBBLE_CLASS, ENTER_CLASS)}
+        >
           {conversation.question}
         </div>
       )}
@@ -121,7 +141,11 @@ export default function AuthDemoChat({ compact = false }: { compact?: boolean })
         </div>
       )}
       {showAnswer && (
-        <div lang={conversation.lang} className={cn(AGENT_BUBBLE_CLASS, ENTER_CLASS)}>
+        <div
+          key={`answer-${shownPairIndex}`}
+          lang={conversation.lang}
+          className={cn(AGENT_BUBBLE_CLASS, ENTER_CLASS)}
+        >
           {conversation.answer}
         </div>
       )}
@@ -129,12 +153,56 @@ export default function AuthDemoChat({ compact = false }: { compact?: boolean })
   );
 
   if (compact) {
+    // Phone layout, as in the design: the latest two messages over a soft, slowly morphing
+    // green blob. With reduced motion the blob keeps its shape.
+    const compactItems: React.ReactNode[] = [];
+    if (showQuestion) {
+      compactItems.push(
+        <div
+          key={`question-${shownPairIndex}`}
+          lang={conversation.lang}
+          className={cn(COMPACT_USER_BUBBLE_CLASS, ENTER_CLASS)}
+        >
+          {conversation.question}
+        </div>,
+      );
+    }
+    if (showTyping) {
+      compactItems.push(
+        <div key="typing" className={cn(COMPACT_AGENT_BUBBLE_CLASS, 'flex gap-1 py-3')}>
+          {[0, 150, 300].map((delay) => (
+            <span
+              key={delay}
+              className="size-1.5 animate-pulse rounded-full bg-green-600 dark:bg-green-400"
+              style={{ animationDelay: `${delay}ms` }}
+            />
+          ))}
+        </div>,
+      );
+    }
+    if (showAnswer) {
+      compactItems.push(
+        <div
+          key={`answer-${shownPairIndex}`}
+          lang={conversation.lang}
+          className={cn(COMPACT_AGENT_BUBBLE_CLASS, ENTER_CLASS)}
+        >
+          {conversation.answer}
+        </div>,
+      );
+    }
+
     return (
-      <div
-        aria-hidden="true"
-        className="flex h-48 flex-col justify-end gap-2 overflow-hidden rounded-3xl border border-border-light bg-surface-primary p-3"
-      >
-        {messages}
+      <div aria-hidden="true" className="relative flex h-40 flex-col justify-end gap-2 p-4">
+        <style>{BLOB_KEYFRAMES}</style>
+        <div
+          className="absolute inset-0 bg-green-600/15 dark:bg-green-400/10"
+          style={{
+            borderRadius: BLOB_SHAPE,
+            animation: reducedMotion ? undefined : 'auth-demo-blob 12s ease-in-out infinite',
+          }}
+        />
+        {compactItems.slice(-2)}
       </div>
     );
   }
