@@ -12,6 +12,49 @@ const WEATHER_REQUEST_TIMEOUT_MS = 10000;
 // Port the weather service listens on. Fixed in code, only the host comes from the environment.
 const WEATHER_SERVICE_PORT = 8085;
 
+// Temporary: while true the endpoint skips the weather service and returns a sample reading, so
+// the card can be built and tested without AGENT_HOST_IP or a saved farm location. Set to
+// false to use the real weather service.
+const USE_DUMMY_WEATHER = true;
+
+// Returns a random number between min and max, rounded to one decimal place.
+const randomBetween = (min, max) => Math.round((min + Math.random() * (max - min)) * 10) / 10;
+
+// Formats a date like the weather service does, e.g. "16 Dec 2026, 10:30 AM IST".
+const formatIndianTime = (date) =>
+  `${date
+    .toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    })
+    .replace(/\b(am|pm)\b/, (period) => period.toUpperCase())} IST`;
+
+// Sample reading returned while USE_DUMMY_WEATHER is on: always 10 °C.
+const DUMMY_TEMPERATURE = 10;
+
+// Builds a sample reading in the same raw shape the weather service sends, so it goes through
+// toWeatherResponse exactly like real data. The condition is "Clear" so the card picks its look
+// from the temperature alone, and the reading time is now so a refresh visibly updates the card.
+function buildDummyWeather() {
+  return {
+    liveTemperature: DUMMY_TEMPERATURE,
+    humidity: Math.round(randomBetween(50, 70)),
+    rainfall: 0,
+    windSpeed: randomBetween(8, 15),
+    weatherCondition: 'Clear',
+    feelsLikeTemperature: DUMMY_TEMPERATURE + 2,
+    source: 'dummy',
+    station_name: 'Sample station (Annam AWS: #0)',
+    station_distance_km: 4.2,
+    recorded_at: formatIndianTime(new Date()),
+  };
+}
+
 // Removes surrounding quotes some .env files keep around values.
 const cleanEnvValue = (value) => (value || '').trim().replace(/^["']|["']$/g, '');
 
@@ -79,6 +122,11 @@ function toWeatherResponse(data) {
 
 // Returns live weather for the signed in farmer's saved location from the weather service.
 router.get('/', requireJwtAuth, async (req, res) => {
+  if (USE_DUMMY_WEATHER) {
+    res.set('Cache-Control', 'no-store');
+    return res.status(200).json(toWeatherResponse(buildDummyWeather()));
+  }
+
   const serviceUrl = getWeatherServiceUrl();
   if (!serviceUrl) {
     logger.error('[weather] AGENT_HOST_IP is not set');
