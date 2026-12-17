@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMediaQuery } from '@librechat/client';
 import {
   AlertCircle,
-  ArrowLeft,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +11,11 @@ import {
   Store,
 } from 'lucide-react';
 import SampleDataNotice from '~/components/Chat/SampleDataNotice';
+import {
+  getPageEntranceStyle,
+  getSlideInClass,
+  usePageEntranceBase,
+} from '~/components/Chat/landingEntrance';
 import type { TranslationKeys } from '~/hooks';
 import { useLocalize } from '~/hooks';
 import useDebounce from '~/hooks/Input/useDebounce';
@@ -65,9 +69,19 @@ function daysSince(date: string | null): number | null {
 // Mandi prices page opened from the landing screen's Mandi prices card: nearby mandis on one
 // side and the chosen mandi's latest crop prices on the other. On phones the two are separate
 // steps: pick a mandi, then see its prices with a back button.
-export default function MandiPricesPage() {
+export default function MandiPricesPage({
+  onBackOverrideChange,
+}: {
+  /** Receives a handler the page header's back button should run instead of closing the page,
+   *  or null when back should close it. Used on phones to return from a mandi to the list. */
+  onBackOverrideChange?: (handler: (() => void) | null) => void;
+} = {}) {
   const localize = useLocalize();
   const isWide = useMediaQuery('(min-width: 768px)');
+  // Opening delay for the slide-ins, so they follow the page sliding in.
+  const entranceBase = usePageEntranceBase();
+  // The page's scroll area on phones, where the list and a mandi's prices take turns.
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const [mandiSearch, setMandiSearch] = useState('');
   const [mandiPage, setMandiPage] = useState(1);
@@ -98,6 +112,19 @@ export default function MandiPricesPage() {
       setSelectedMandi(firstMandi);
     }
   }, [isWide, selectedMandi, firstMandi]);
+
+  // On phones the prices replace the list, so the header back arrow first returns to the list.
+  useEffect(() => {
+    onBackOverrideChange?.(!isWide && selectedMandi ? () => setSelectedMandi(null) : null);
+    return () => onBackOverrideChange?.(null);
+  }, [isWide, selectedMandi, onBackOverrideChange]);
+
+  // On phones, switching between the list and a mandi's prices starts at the top.
+  useEffect(() => {
+    if (!isWide) {
+      scrollRef.current?.scrollTo({ top: 0 });
+    }
+  }, [isWide, selectedMandi?.id]);
 
   // A new search starts again from the first page.
   useEffect(() => setMandiPage(1), [debouncedMandiSearch]);
@@ -131,11 +158,14 @@ export default function MandiPricesPage() {
   const isSample = !!(mandis.data?.isSample || prices.data?.isSample);
 
   return (
-    <>
-    {isSample && <SampleDataNotice className="mt-4 shrink-0" />}
-    <div className="flex min-h-0 flex-1 flex-col gap-4 pt-4 md:flex-row md:gap-6">
+    <div
+      ref={scrollRef}
+      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden pb-4 pt-3 md:flex-row md:gap-6 md:overflow-hidden md:pb-0"
+    >
       {showList && (
-        <aside className="flex min-h-0 flex-col gap-3 md:w-80 md:shrink-0 md:border-e md:border-border-light md:pe-6">
+        <aside
+          style={getPageEntranceStyle(0, entranceBase)}
+          className="animate-slideInLeft flex flex-none flex-col gap-3 md:min-h-0 md:w-80 md:shrink-0 md:border-e md:border-border-light md:pe-6">
           <h2 className="text-base font-semibold text-text-primary">
             {localize('com_ui_mandi_nearby_title')}
           </h2>
@@ -151,7 +181,7 @@ export default function MandiPricesPage() {
             />
           </label>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="md:min-h-0 md:flex-1 md:overflow-y-auto md:overflow-x-hidden">
             {mandis.isLoading ? (
               <ListSkeleton rows={5} />
             ) : mandis.isError ? (
@@ -169,11 +199,15 @@ export default function MandiPricesPage() {
               <StateMessage tone="info" text={localize('com_ui_mandi_no_mandis')} />
             ) : (
               <ul className="flex flex-col gap-2" aria-label={localize('com_ui_mandi_nearby_title')}>
-                {mandis.data?.data.map((mandi) => {
+                {mandis.data?.data.map((mandi, index) => {
                   const isSelected = mandi.id === selectedMandi?.id;
                   const updatedDays = daysSince(mandi.updated_time);
                   return (
-                    <li key={mandi.id}>
+                    <li
+                      key={mandi.id}
+                      style={getPageEntranceStyle(index + 1, entranceBase)}
+                      className="animate-slideInLeft"
+                    >
                       <button
                         type="button"
                         onClick={() => selectMandi(mandi)}
@@ -221,22 +255,17 @@ export default function MandiPricesPage() {
       )}
 
       {showPrices && (
-        <section className="flex min-h-0 flex-1 flex-col gap-3" aria-live="polite">
-          {!isWide && (
-            <button
-              type="button"
-              onClick={() => setSelectedMandi(null)}
-              className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl pe-3 text-sm font-medium text-text-primary hover:bg-surface-hover"
-            >
-              <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-              {localize('com_ui_mandi_back')}
-            </button>
-          )}
-
+        <section
+          style={getPageEntranceStyle(1, entranceBase)}
+          className="animate-slideInRight flex flex-none flex-col gap-3 md:min-h-0 md:flex-1"
+          aria-live="polite"
+        >
           {selectedMandi && (
             <>
-              <div>
-                <h2 className="text-xl font-bold text-text-primary">{toTitleCase(selectedMandi.name)}</h2>
+              {/* The selected mandi, as a small card that carries the sample data badge. */}
+              <div className="relative rounded-2xl border border-border-light bg-surface-primary px-4 py-3">
+                {isSample && <SampleDataNotice />}
+                <h2 className="text-lg font-bold text-text-primary sm:text-xl">{toTitleCase(selectedMandi.name)}</h2>
                 {selectedMandi.distance_km !== null && (
                   <p className="mt-0.5 text-sm text-text-secondary">
                     {localize('com_ui_mandi_distance', { 0: String(selectedMandi.distance_km) })}
@@ -244,8 +273,8 @@ export default function MandiPricesPage() {
                 )}
               </div>
 
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <label className="relative block flex-1">
+              <div className="flex gap-2">
+                <label className="relative block min-w-0 flex-1">
                   <span className="sr-only">{localize('com_ui_mandi_search_crop')}</span>
                   <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
                   <input
@@ -256,12 +285,12 @@ export default function MandiPricesPage() {
                     className={INPUT_CLASS}
                   />
                 </label>
-                <label className="flex items-center gap-2 text-sm text-text-secondary">
-                  <span className="shrink-0">{localize('com_ui_mandi_sort')}</span>
+                <label className="flex shrink-0 items-center gap-2 text-sm text-text-secondary">
+                  <span className="sr-only sm:not-sr-only sm:shrink-0">{localize('com_ui_mandi_sort')}</span>
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value as MandiPriceSort)}
-                    className="h-11 rounded-xl border border-border-medium bg-surface-primary px-3 text-sm text-text-primary focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/15"
+                    className="h-11 max-w-[9.5rem] rounded-xl border border-border-medium bg-surface-primary px-3 text-sm text-text-primary focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/15"
                   >
                     {SORT_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -272,7 +301,7 @@ export default function MandiPricesPage() {
                 </label>
               </div>
 
-              <div className={cn('min-h-0 flex-1 overflow-y-auto', prices.isFetching && !prices.isLoading && 'opacity-70')}>
+              <div className={cn('md:min-h-0 md:flex-1 md:overflow-y-auto md:overflow-x-hidden', prices.isFetching && !prices.isLoading && 'opacity-70')}>
                 {prices.isLoading ? (
                   <ListSkeleton rows={6} grid />
                 ) : prices.isError ? (
@@ -286,9 +315,11 @@ export default function MandiPricesPage() {
                   <StateMessage tone="info" text={localize('com_ui_mandi_no_crops')} />
                 ) : (
                   <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    {prices.data?.data.map((price) => (
+                    {prices.data?.data.map((price, index) => (
                       <PriceCard
                         key={price.product_id}
+                        className={getSlideInClass(index)}
+                        style={getPageEntranceStyle(index, entranceBase)}
                         price={price}
                         ageText={ageLabel(price.age_days ?? daysSince(price.price_date))}
                         oldPriceLabel={localize('com_ui_mandi_old_price')}
@@ -307,7 +338,6 @@ export default function MandiPricesPage() {
         </section>
       )}
     </div>
-    </>
   );
 }
 
@@ -318,15 +348,26 @@ function PriceCard({
   ageText,
   oldPriceLabel,
   rangeText,
+  className,
+  style,
 }: {
   price: MandiPrice;
   ageText: string;
   oldPriceLabel: string;
   rangeText: string;
+  /** Entrance animation class and its delay. */
+  className?: string;
+  style?: React.CSSProperties;
 }) {
   const details = [price.variety, price.grade].filter(Boolean).join(' · ');
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border border-border-light bg-surface-primary p-4">
+    <li
+      style={style}
+      className={cn(
+        'flex flex-col gap-1.5 rounded-2xl border border-border-light bg-surface-primary p-3 sm:gap-2 sm:p-4',
+        className,
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate font-semibold text-text-primary">{toTitleCase(price.crop)}</p>
@@ -340,16 +381,19 @@ function PriceCard({
         )}
       </div>
       <p className="flex items-baseline gap-1.5">
-        <span className="text-2xl font-bold text-text-primary">{formatPrice(price.modal)}</span>
+        <span className="text-xl font-bold text-text-primary sm:text-2xl">{formatPrice(price.modal)}</span>
         <span className="text-sm text-text-secondary">/ {toUnitLabel(price.unit)}</span>
       </p>
-      <p className="text-sm text-text-secondary">{rangeText}</p>
-      {ageText && (
-        <p className="flex items-center gap-1 text-xs text-text-secondary">
-          <CalendarDays className="size-3.5" aria-hidden="true" />
-          {ageText}
-        </p>
-      )}
+      {/* Range and price date share a line, so the card stays short on phones. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="text-sm text-text-secondary">{rangeText}</p>
+        {ageText && (
+          <p className="flex items-center gap-1 text-xs text-text-secondary">
+            <CalendarDays className="size-3.5" aria-hidden="true" />
+            {ageText}
+          </p>
+        )}
+      </div>
     </li>
   );
 }

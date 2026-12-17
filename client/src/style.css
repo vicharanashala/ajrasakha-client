@@ -3178,6 +3178,55 @@ html {
   }
 }
 
+/* Quick action pages (Mandi prices, Forecast) slide in from the right edge like a new screen,
+   and back out to the right when closed. In right-to-left languages they come from the left. */
+:root {
+  --page-slide-from: 100%;
+}
+
+[dir='rtl'] {
+  --page-slide-from: -100%;
+}
+
+@keyframes pageSlideIn {
+  from {
+    transform: translateX(var(--page-slide-from));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes pageSlideOut {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--page-slide-from));
+  }
+}
+
+/* Reduced motion: a plain fade instead of the slide. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes pageSlideIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pageSlideOut {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}
+
 /* Input mode switch: the icon of the newly selected tab pops once. */
 @keyframes iconPop {
   0% {

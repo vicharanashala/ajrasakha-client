@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { ArrowRight, Cloud, CloudSun, LayoutGrid, Store } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Cloud, CloudSun, LayoutGrid, Store } from 'lucide-react';
 import { OGDialog, OGDialogContent, OGDialogTitle } from '@librechat/client';
 import type { TranslationKeys } from '~/hooks';
 import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
+import BrandGlow from '~/components/BrandGlow';
 import MandiPricesPage from '~/components/Mandi/MandiPricesPage';
 import ForecastPage from '~/components/Weather/ForecastPage';
 import LandingSectionHeading from './LandingSectionHeading';
@@ -48,6 +49,31 @@ export default function LandingQuickActions() {
   const localize = useLocalize();
   // The action whose page is open, or null when no page is open.
   const [activeAction, setActiveAction] = useState<QuickAction | null>(null);
+  // Whether the action's page is showing. Kept apart from activeAction so the page keeps its
+  // content while it slides out.
+  const [isPageOpen, setIsPageOpen] = useState(false);
+
+  // Set by a page that handles back itself first, e.g. Mandi prices going from a mandi to the
+  // list on phones. Null means the back arrow closes the page.
+  const backOverrideRef = useRef<(() => void) | null>(null);
+  const setBackOverride = useCallback((handler: (() => void) | null) => {
+    backOverrideRef.current = handler;
+  }, []);
+
+  // Runs the page's own back step if it has one, otherwise closes the page.
+  const handleBack = () => {
+    if (backOverrideRef.current) {
+      backOverrideRef.current();
+      return;
+    }
+    setIsPageOpen(false);
+  };
+
+  // Opens the page for a quick action card.
+  const openAction = (action: QuickAction) => {
+    setActiveAction(action);
+    setIsPageOpen(true);
+  };
 
   return (
     <section className="flex w-full flex-col gap-3">
@@ -72,7 +98,7 @@ export default function LandingQuickActions() {
             >
               <button
                 type="button"
-                onClick={() => setActiveAction(action)}
+                onClick={() => openAction(action)}
                 className={cn(
                   // Right padding leaves room for the hover arrow centred on the right edge.
                   'card-glaze group relative isolate flex h-full min-h-[120px] w-full flex-col items-start justify-between gap-4 rounded-2xl border border-border-light p-4 pr-10 text-start sm:min-h-[140px] sm:p-5 sm:pr-12',
@@ -123,22 +149,40 @@ export default function LandingQuickActions() {
         })}
       </div>
 
-      <OGDialog
-        open={activeAction !== null}
-        onOpenChange={(open) => !open && setActiveAction(null)}
-      >
-        <OGDialogContent className="flex h-[100dvh] max-h-[100dvh] w-screen max-w-none flex-col rounded-none p-4 sm:p-6">
+      <OGDialog open={isPageOpen} onOpenChange={setIsPageOpen}>
+        {/* Full screen page that slides in from the right like a new screen (keyframes in
+            style.css), with the same green glow as the chat screen behind it. */}
+        <OGDialogContent
+          showCloseButton={false}
+          className={cn(
+            'left-0 top-0 isolate flex h-[100dvh] max-h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-3 overflow-hidden rounded-none p-4 pb-0 sm:gap-4 sm:p-6 sm:pb-6',
+            'data-[state=open]:animate-[pageSlideIn_480ms_cubic-bezier(0.32,0.72,0,1)]',
+            'data-[state=closed]:animate-[pageSlideOut_320ms_cubic-bezier(0.4,0,1,1)_forwards]',
+          )}
+        >
+          <BrandGlow />
           {activeAction && (
             <>
-              <OGDialogTitle className="flex items-center gap-3 pr-10 text-xl font-semibold text-text-primary">
-                <activeAction.icon
-                  className="size-6 text-green-600 dark:text-green-400"
-                  aria-hidden="true"
-                />
-                {localize(activeAction.labelKey)}
-              </OGDialogTitle>
+              {/* Header: back button on the left, then the page icon and title. */}
+              <div className="flex items-center gap-2 sm:gap-3">
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  aria-label={localize('com_ui_go_back')}
+                  title={localize('com_ui_go_back')}
+                  className="-ms-2 flex size-11 shrink-0 items-center justify-center rounded-full text-text-primary transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 motion-reduce:transition-none"
+                >
+                  <ArrowLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
+                </button>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-green-500/15 text-green-600 dark:text-green-400">
+                  <activeAction.icon className="size-5" aria-hidden="true" />
+                </span>
+                <OGDialogTitle className="min-w-0 truncate text-xl font-semibold text-text-primary">
+                  {localize(activeAction.labelKey)}
+                </OGDialogTitle>
+              </div>
               {activeAction.id === 'mandi-prices' ? (
-                <MandiPricesPage />
+                <MandiPricesPage onBackOverrideChange={setBackOverride} />
               ) : activeAction.id === 'forecast' ? (
                 <ForecastPage />
               ) : (

@@ -550,13 +550,14 @@ export default function LandingWeatherCard({
   const isNoteVisible = !!weather && (isRefreshing || isCoolingDown);
 
   return (
+    // The wrapper slides in and holds the sample data badge, which floats over the card's
+    // corner; the card itself clips anything outside its edges.
+    <div style={style} className={cn('animate-slideInLeft relative w-full', className)}>
     <section
       aria-label={localize('com_ui_weather_today')}
-      style={style}
       className={cn(
-        'animate-slideInLeft card-glaze relative isolate flex w-full flex-col gap-3 overflow-hidden rounded-2xl border border-border-light p-4 sm:gap-4 sm:p-6',
+        'card-glaze relative isolate flex w-full flex-col gap-3 overflow-hidden rounded-2xl border border-border-light p-4 sm:gap-4 sm:p-6',
         'bg-surface-chat shadow-[0_2px_6px_0_rgba(0,0,0,0.09)] dark:bg-surface-secondary dark:shadow-[0_2px_8px_0_rgba(0,0,0,0.45)]',
-        className,
       )}
     >
       <div
@@ -571,10 +572,7 @@ export default function LandingWeatherCard({
 
       {/* Header: title on the left, location and refresh on the right. */}
       <div className="relative flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <h2 className="truncate text-sm text-text-secondary">{localize('com_ui_weather_today')}</h2>
-          {weather?.isSample && <SampleDataNotice variant="pill" />}
-        </div>
+        <h2 className="text-sm text-text-secondary">{localize('com_ui_weather_today')}</h2>
         <div className="flex min-w-0 items-center gap-1">
           {/* Location and the "Refreshed" note share one cell and cross-fade: the note shows
               while the refresh button rests, the location the rest of the time. */}
@@ -638,5 +636,7 @@ export default function LandingWeatherCard({
         />
       )}
     </section>
+    {weather?.isSample && <SampleDataNotice />}
+    </div>
   );
 }
