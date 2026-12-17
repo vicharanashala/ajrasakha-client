@@ -1,10 +1,11 @@
 import { ThemeSelector } from '@librechat/client';
-import { BadgeCheck, Languages, Mic, X } from 'lucide-react';
+import { Languages, X } from 'lucide-react';
 import { cn } from '~/utils';
 import { TStartupConfig } from 'librechat-data-provider';
 import { ErrorMessage } from '~/components/Auth/ErrorMessage';
 import { TranslationKeys, useLocalize } from '~/hooks';
 import SocialLoginRender from './SocialLoginRender';
+import AuthDemoChat from './AuthDemoChat';
 import { BlinkAnimation } from './BlinkAnimation';
 import { Banner } from '../Banners';
 import Footer from './Footer';
@@ -37,26 +38,11 @@ function AuthLayout({
   /** Login and registration are where someone may not know the product yet; a password-reset
    *  screen does not need the pitch. */
   const isEntryScreen = pathname.includes('login') || pathname.includes('register');
-  /** What the brand panel says the product does. Titles reuse the capability chips from the
-   *  landing screen; each carries a line of its own so the panel explains the product rather
-   *  than listing three words. */
-  const brandPoints = [
-    {
-      Icon: BadgeCheck,
-      titleKey: 'com_ui_landing_chip_expert_verified',
-      descriptionKey: 'com_auth_panel_expert_verified_description',
-    },
-    {
-      Icon: Mic,
-      titleKey: 'com_ui_landing_chip_voice',
-      descriptionKey: 'com_auth_panel_voice_description',
-    },
-    {
-      Icon: Languages,
-      titleKey: 'com_ui_landing_chip_multilingual',
-      descriptionKey: 'com_auth_panel_multilingual_description',
-    },
-  ] as const;
+  /** The sample conversation on a phone sits above the form on login only; registration
+   *  already fills a phone screen. */
+  const showCompactDemo = pathname.includes('login');
+  /** Registration lays its fields out two per row from sm up, so its card is wider. */
+  const isRegisterScreen = pathname.includes('register');
 
   const [isLangOpen, setIsLangOpen] = useState(() => {
     return !localStorage.getItem('lang_selected');
@@ -134,7 +120,9 @@ function AuthLayout({
   };
 
   return (
-    <div className="relative isolate flex min-h-screen flex-col bg-white dark:bg-gray-900 supports-[min-height:100svh]:min-h-svh">
+    // The page itself never scrolls: it is locked to the viewport height and only the main
+    // area below the header scrolls when a small screen cannot fit the form.
+    <div className="relative isolate flex h-screen flex-col overflow-hidden bg-white dark:bg-gray-900 supports-[height:100svh]:h-svh">
       {/* Decorative brand wash falling from the top of the page, matching the one behind the
           chat column, so signing in looks like the same product. First in the DOM and
           negatively stacked so every later sibling paints over it without its own z-index.
@@ -219,130 +207,80 @@ function AuthLayout({
       </div>
       <Banner />
       <DisplayError />
-      {/* Theme and language sit together: both are things a first-time visitor may need to
-          set before they can read the form at all. Pinned to the corner from md up, where
-          there is room for it. On a phone it would sit on top of the footer links, so below
-          md it joins the flex column as its last row instead. */}
-      <div
-        className={cn(
-          'order-last flex items-center justify-start gap-1 px-4 pb-2',
-          'md:absolute md:bottom-0 md:left-0 md:m-2 md:justify-start md:pb-0',
-        )}
-      >
-        <ThemeSelector returnThemeOnly />
-        {/* An icon button rather than the labelled dropdown, so it reads as a pair with the
-            theme toggle beside it. It opens the language dialog this layout already renders
-            on a first visit — a better picker on a phone than a footer dropdown. */}
-        <button
-          type="button"
-          onClick={() => {
-            setIsLangOpenedManually(true);
-            setIsLangOpen(true);
-          }}
-          aria-label={localize('com_nav_language')}
-          title={localize('com_nav_language')}
-          className={cn(
-            // Mirrors ThemeSelector's own button: same padding, radius and hover.
-            'flex items-center rounded-lg p-2 text-text-primary transition-colors',
-            'hover:bg-surface-hover',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
-            'focus-visible:ring-offset-2 dark:focus-visible:ring-0',
-          )}
-        >
-          <Languages className="size-5" aria-hidden="true" />
-        </button>
-      </div>
-
-      <main className="flex flex-grow items-center justify-center px-4 py-6 sm:py-8">
-        <div
-          className={cn(
-            'w-full sm:max-w-md',
-            // From lg the brand panel and the form sit side by side in one frame, so the
-            // wrapper owns the border and shadow and the card drops its own. Below lg this
-            // wrapper is inert and the card is the whole layout.
-            'lg:flex lg:w-full lg:max-w-4xl lg:overflow-hidden lg:rounded-3xl',
-            'lg:border lg:border-border-light dark:lg:border-white/10',
-            'lg:shadow-[0_1px_2px_0_rgba(0,0,0,0.04),0_18px_44px_0_rgba(0,0,0,0.08)] dark:lg:shadow-none',
-          )}
-        >
-          {/* Brand panel — desktop only. Phones get the card alone. The wordmark is pinned
-              to the top and the message owns the centre, so the panel has a reading order
-              rather than being one evenly spaced stack. */}
-          <aside
+      {/* Product header. Theme and language sit beside the name: both are things a
+          first-time visitor may need to set before they can read the form at all. */}
+      <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          {/* Blinks while the startup config loads. */}
+          <BlinkAnimation active={isFetching}>
+            <img
+              src="assets/annam-logo.png"
+              className="size-8 shrink-0 object-contain sm:size-9"
+              alt={localize('com_ui_logo', { 0: startupConfig?.appTitle ?? 'LibreChat' })}
+            />
+          </BlinkAnimation>
+          <span className="text-lg font-bold text-text-primary sm:text-xl">AjraSakha</span>
+          <span className="hidden text-sm text-text-secondary sm:inline">by annam.ai</span>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <ThemeSelector returnThemeOnly />
+          {/* Opens the language dialog this layout already renders on a first visit. */}
+          <button
+            type="button"
+            onClick={() => {
+              setIsLangOpenedManually(true);
+              setIsLangOpen(true);
+            }}
+            aria-label={localize('com_nav_language')}
+            title={localize('com_nav_language')}
             className={cn(
-              'hidden lg:flex lg:w-[44%] lg:shrink-0 lg:flex-col lg:p-10',
-              'lg:bg-[linear-gradient(160deg,#198754,#0f5c3a)] lg:text-white',
+              'flex size-11 items-center justify-center rounded-full border border-border-light text-text-primary transition-colors',
+              'hover:bg-surface-hover',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600',
             )}
           >
-            {/* The wordmark's type is dark green, which all but disappears on this panel,
-                so the whole lockup is knocked out to white. Sized by width, since it is a
-                wide lockup rather than a square mark. */}
-            <img
-              src="assets/annam.png"
-              alt=""
-              aria-hidden="true"
-              className="h-auto w-40 object-contain brightness-0 invert"
-            />
-            {/* Product name under the company lockup. */}
-            <p className="mt-5 text-3xl font-bold tracking-tight">Ajrasakha</p>
-            <div className="flex flex-1 flex-col justify-center gap-7 py-10">
-              <h2 className="max-w-[18rem] text-2xl font-semibold leading-snug">
-                {localize('com_ui_landing_tagline')}
-              </h2>
-              <ul className="flex flex-col gap-5">
-                {brandPoints.map(({ Icon, titleKey, descriptionKey }) => (
-                  <li key={titleKey} className="flex gap-3.5">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
-                      <Icon className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold">{localize(titleKey)}</p>
-                      <p className="mt-1 text-[13px] leading-relaxed text-white/80">
-                        {localize(descriptionKey)}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </aside>
+            <Languages className="size-5" aria-hidden="true" />
+          </button>
+        </div>
+      </header>
 
+      {/* Children centre themselves with my-auto rather than items-center, so when the form is
+          taller than the space the top stays reachable instead of being cut off. */}
+      <main className="flex min-h-0 flex-grow items-start justify-center gap-16 overflow-y-auto px-4 pb-6 pt-2 sm:py-6">
+        {/* Sample conversation beside the form on large screens, entry screens only. */}
+        {isEntryScreen && (
+          <div className="my-auto hidden lg:block">
+            <AuthDemoChat />
+          </div>
+        )}
+        <div className={cn('my-auto w-full', isRegisterScreen ? 'sm:max-w-xl' : 'sm:max-w-md')}>
+          {showCompactDemo && (
+            <div className="mb-4 lg:hidden">
+              <AuthDemoChat compact />
+            </div>
+          )}
           <div
             className={cn(
               'bg-white px-1 py-2 dark:bg-gray-900',
               // A real container from sm up, so the form has edges instead of floating on
               // the page. Phones get the form full-width with no frame to pay for.
-              'sm:rounded-2xl sm:border sm:border-border-light sm:px-7 sm:py-7 dark:sm:border-white/10',
+              'sm:rounded-3xl sm:border sm:border-border-light sm:px-7 sm:py-7 dark:sm:border-white/10',
               'sm:shadow-[0_1px_2px_0_rgba(0,0,0,0.04),0_12px_32px_0_rgba(0,0,0,0.06)] dark:sm:shadow-none',
-              'lg:flex-1 lg:rounded-none lg:border-0 lg:px-10 lg:py-12 lg:shadow-none',
             )}
           >
-            <div className="mb-5 flex flex-col items-center gap-2.5 sm:mb-6 sm:gap-3 lg:items-start">
-              <div className="flex items-center gap-3">
-                {/* Blinks while the startup config loads — the cue the page-top strip used
-                    to carry. */}
-                <BlinkAnimation active={isFetching}>
-                  <img
-                    src="assets/annam-logo.png"
-                    className="size-9 shrink-0 object-contain sm:size-10"
-                    alt={localize('com_ui_logo', { 0: startupConfig?.appTitle ?? 'LibreChat' })}
-                  />
-                </BlinkAnimation>
-                {!hasStartupConfigError && !isFetching && header && (
-                  <h1
-                    className="text-2xl font-semibold text-text-primary sm:text-3xl"
-                    style={{ userSelect: 'none' }}
-                  >
-                    {header}
-                  </h1>
-                )}
-              </div>
-              {isEntryScreen && (
-                <p className="text-balance text-center text-sm text-text-secondary lg:hidden">
-                  {localize('com_ui_landing_tagline')}
-                </p>
-              )}
-            </div>
+            {!hasStartupConfigError && !isFetching && header && (
+              <h1
+                className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl"
+                style={{ userSelect: 'none' }}
+              >
+                {header}
+              </h1>
+            )}
+            {isEntryScreen && (
+              <p className="mt-1.5 text-balance text-sm text-text-secondary sm:text-base">
+                {localize('com_ui_landing_tagline')}
+              </p>
+            )}
             {children}
             {!pathname.includes('2fa') && isEntryScreen && (
               <SocialLoginRender startupConfig={startupConfig} />

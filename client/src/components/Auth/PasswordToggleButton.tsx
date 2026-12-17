@@ -21,7 +21,7 @@ const PasswordToggleButton: React.FC<TPasswordToggleButtonProps> = ({ isVisible,
       aria-label={label}
       aria-pressed={isVisible}
       title={label}
-      className="absolute end-3 top-1/2 z-20 -translate-y-1/2 rounded-md p-1 text-text-secondary transition-colors duration-200 hover:text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+      className="absolute end-1 top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-xl text-text-secondary transition-colors duration-200 hover:text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
     >
       {isVisible ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
     </button>

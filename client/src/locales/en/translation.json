@@ -2181,6 +2181,11 @@
   "com_auth_panel_expert_verified_description": "Advice checked by agricultural experts before it reaches you.",
   "com_auth_panel_multilingual_description": "Ask and get answers in the language you speak.",
   "com_auth_panel_voice_description": "Speak your question instead of typing it.",
+  "com_auth_placeholder_full_name": "Enter your full name",
+  "com_auth_placeholder_username": "Choose a username",
+  "com_auth_placeholder_password": "Enter your password",
+  "com_auth_placeholder_new_password": "At least 8 characters",
+  "com_auth_placeholder_confirm_password": "Re-enter your password",
   "faq": {
     "about_ajrasakha": {
       "title": "About AjraSakha",
