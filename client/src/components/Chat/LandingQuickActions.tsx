@@ -155,9 +155,12 @@ export default function LandingQuickActions() {
         <OGDialogContent
           showCloseButton={false}
           className={cn(
-            'left-0 top-0 isolate flex h-[100dvh] max-h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-3 overflow-hidden rounded-none p-4 pb-0 sm:gap-4 sm:p-6 sm:pb-6',
-            'data-[state=open]:animate-[pageSlideIn_480ms_cubic-bezier(0.32,0.72,0,1)]',
-            'data-[state=closed]:animate-[pageSlideOut_320ms_cubic-bezier(0.4,0,1,1)_forwards]',
+            'left-0 top-0 isolate flex will-change-transform h-[100dvh] max-h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-3 overflow-hidden rounded-none p-4 pb-0 sm:gap-4 sm:p-6 sm:pb-6',
+            // Slow, soft ease so the slide glides in and settles gently. Marked important (!) because
+            // the dialog's own 150ms zoom (animate-in / animate-out) is not dropped by the class merge
+            // and would otherwise override this animation's name and timing.
+            'data-[state=open]:!animate-[pageSlideIn_750ms_cubic-bezier(0.22,1,0.36,1)]',
+            'data-[state=closed]:!animate-[pageSlideOut_550ms_cubic-bezier(0.65,0,0.35,1)_forwards]',
           )}
         >
           <BrandGlow />

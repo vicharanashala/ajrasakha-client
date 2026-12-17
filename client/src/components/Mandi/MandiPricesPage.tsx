@@ -4,6 +4,7 @@ import {
   AlertCircle,
   CalendarDays,
   ChevronLeft,
+  ArrowRight,
   ChevronRight,
   Clock,
   MapPin,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import SampleDataNotice from '~/components/Chat/SampleDataNotice';
 import {
+  CARD_HOVER_CLASS,
   getPageEntranceStyle,
   getSlideInClass,
   usePageEntranceBase,
@@ -42,7 +44,7 @@ const SORT_OPTIONS: { value: MandiPriceSort; labelKey: TranslationKeys }[] = [
 ];
 
 const INPUT_CLASS =
-  'h-11 w-full rounded-xl border border-border-medium bg-surface-primary ps-10 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/15 dark:focus:border-green-400';
+  'h-11 w-full rounded-xl border border-border-medium bg-white/80 dark:bg-white/[0.04] ps-10 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/15 dark:focus:border-green-400';
 
 // Capitalises each word, since the Mandi API sends names in lower case ("pune apmc").
 const toTitleCase = (text: string) => text.replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
@@ -198,7 +200,7 @@ export default function MandiPricesPage({
             ) : mandis.data?.data.length === 0 ? (
               <StateMessage tone="info" text={localize('com_ui_mandi_no_mandis')} />
             ) : (
-              <ul className="flex flex-col gap-2" aria-label={localize('com_ui_mandi_nearby_title')}>
+              <ul className="flex flex-col gap-2 p-1" aria-label={localize('com_ui_mandi_nearby_title')}>
                 {mandis.data?.data.map((mandi, index) => {
                   const isSelected = mandi.id === selectedMandi?.id;
                   const updatedDays = daysSince(mandi.updated_time);
@@ -213,11 +215,12 @@ export default function MandiPricesPage({
                         onClick={() => selectMandi(mandi)}
                         aria-current={isSelected ? 'true' : undefined}
                         className={cn(
-                          'flex w-full items-start gap-3 rounded-2xl border p-3 text-start transition-colors',
+                          'card-glaze group flex w-full items-start gap-3 rounded-2xl border p-3 text-start',
+                          CARD_HOVER_CLASS,
                           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600',
                           isSelected
                             ? 'border-green-600 bg-green-600/10 dark:border-green-400 dark:bg-green-400/10'
-                            : 'border-border-light hover:border-green-600/50 hover:bg-surface-hover',
+                            : 'border-border-light bg-white/60 shadow-[0_1px_3px_0_rgba(0,0,0,0.05)] dark:bg-white/[0.04] hover:border-green-600/50 hover:bg-white/80 dark:hover:bg-white/[0.07]',
                         )}
                       >
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-green-600/10 text-green-600 dark:bg-green-400/10 dark:text-green-400">
@@ -242,7 +245,17 @@ export default function MandiPricesPage({
                             </span>
                           </span>
                         </span>
-                        {!isWide && <ChevronRight className="mt-2.5 size-5 shrink-0 text-text-secondary rtl:rotate-180" aria-hidden="true" />}
+                        {/* Arrow showing the card opens the mandi's prices. Always shown on phones
+                            (no hover there); on wide screens it slides in on hover or focus and
+                            stays on the selected mandi. */}
+                        <ArrowRight
+                          aria-hidden="true"
+                          className={cn(
+                            'size-5 shrink-0 self-center text-green-600 transition-[opacity,transform] duration-300 ease-out rtl:rotate-180 motion-reduce:transition-none dark:text-green-400',
+                            !isSelected &&
+                              'md:-translate-x-1 md:opacity-0 md:group-hover:translate-x-0 md:group-hover:opacity-100 md:group-focus-visible:translate-x-0 md:group-focus-visible:opacity-100',
+                          )}
+                        />
                       </button>
                     </li>
                   );
@@ -263,7 +276,7 @@ export default function MandiPricesPage({
           {selectedMandi && (
             <>
               {/* The selected mandi, as a small card that carries the sample data badge. */}
-              <div className="relative rounded-2xl border border-border-light bg-surface-primary px-4 py-3">
+              <div className="relative rounded-2xl border border-border-light bg-white/60 shadow-[0_1px_3px_0_rgba(0,0,0,0.05)] dark:bg-white/[0.04] px-4 py-3">
                 {isSample && <SampleDataNotice />}
                 <h2 className="text-lg font-bold text-text-primary sm:text-xl">{toTitleCase(selectedMandi.name)}</h2>
                 {selectedMandi.distance_km !== null && (
@@ -290,7 +303,7 @@ export default function MandiPricesPage({
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value as MandiPriceSort)}
-                    className="h-11 max-w-[9.5rem] rounded-xl border border-border-medium bg-surface-primary px-3 text-sm text-text-primary focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/15"
+                    className="h-11 max-w-[9.5rem] rounded-xl border border-border-medium bg-white/80 px-3 text-sm dark:bg-white/[0.04] text-text-primary focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/15"
                   >
                     {SORT_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -314,7 +327,7 @@ export default function MandiPricesPage({
                 ) : prices.data?.data.length === 0 ? (
                   <StateMessage tone="info" text={localize('com_ui_mandi_no_crops')} />
                 ) : (
-                  <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <ul className="grid gap-3 p-1 sm:grid-cols-2 xl:grid-cols-3">
                     {prices.data?.data.map((price, index) => (
                       <PriceCard
                         key={price.product_id}
@@ -364,7 +377,8 @@ function PriceCard({
     <li
       style={style}
       className={cn(
-        'flex flex-col gap-1.5 rounded-2xl border border-border-light bg-surface-primary p-3 sm:gap-2 sm:p-4',
+        'card-glaze flex flex-col gap-1.5 rounded-2xl border border-border-light bg-white/60 shadow-[0_1px_3px_0_rgba(0,0,0,0.05)] dark:bg-white/[0.04] p-3 sm:gap-2 sm:p-4',
+        CARD_HOVER_CLASS,
         className,
       )}
     >

@@ -22,6 +22,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import SampleDataNotice from '~/components/Chat/SampleDataNotice';
 import {
+  CARD_HOVER_CLASS,
   getPageEntranceStyle,
   getSlideInClass,
   usePageEntranceBase,
@@ -174,7 +175,7 @@ export default function ForecastPage() {
         {/* Today. */}
         <div style={getPageEntranceStyle(1, entranceBase)} className="animate-slideInLeft relative">
         <section
-          className="card-glaze flex flex-col gap-4 rounded-3xl border border-border-light bg-surface-chat p-5 shadow-[0_2px_6px_0_rgba(0,0,0,0.09)] dark:bg-surface-secondary sm:p-6">
+          className={cn(CARD_HOVER_CLASS, "card-glaze flex flex-col gap-4 rounded-3xl border border-border-light bg-surface-chat p-5 shadow-[0_2px_6px_0_rgba(0,0,0,0.09)] dark:bg-surface-secondary sm:p-6")}>
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-text-secondary">
@@ -220,7 +221,7 @@ export default function ForecastPage() {
             >
               {localize('com_ui_forecast_next_days')}
             </h2>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-2 p-1">
               {nextDays.map((day, index) => {
                 const { Icon, labelKey } = CONDITIONS[day.conditionCode];
                 const low = day.minTemperature ?? day.maxTemperature;
@@ -231,7 +232,8 @@ export default function ForecastPage() {
                     style={getPageEntranceStyle(index + 3, entranceBase)}
                     className={cn(
                       getSlideInClass(index),
-                      'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-2xl border border-border-light bg-surface-primary p-3 sm:grid-cols-[8rem_minmax(0,1fr)_12rem] sm:p-4',
+                      CARD_HOVER_CLASS,
+                      'card-glaze grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-2xl border border-border-light bg-white/60 shadow-[0_1px_3px_0_rgba(0,0,0,0.05)] dark:bg-white/[0.04] p-3 sm:grid-cols-[8rem_minmax(0,1fr)_12rem] sm:p-4',
                     )}
                   >
                     <div className="min-w-0">
