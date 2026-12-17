@@ -26,6 +26,7 @@ import usePersonalizationAccess from '~/hooks/usePersonalizationAccess';
 import { useLocalize, TranslationKeys } from '~/hooks';
 import { useGetStartupConfig } from '~/data-provider';
 import { cn } from '~/utils';
+import BrandGlow from '~/components/BrandGlow';
 
 type SettingsTab = {
   value: SettingsTabValues;
@@ -176,10 +177,11 @@ export default function Settings({ open, onOpenChange }: TDialogProps) {
           <div className={cn('fixed inset-0 flex w-screen items-center justify-center p-2 sm:p-4')}>
             <DialogPanel
               className={cn(
-                'flex w-full flex-col overflow-hidden rounded-2xl border border-border-light bg-surface-dialog shadow-2xl backdrop-blur-2xl animate-in',
+                'relative isolate flex w-full flex-col overflow-hidden rounded-2xl border border-border-light bg-surface-dialog shadow-2xl backdrop-blur-2xl animate-in',
                 'h-[85vh] md:h-[600px] md:max-h-[85vh] md:w-[720px]',
               )}
             >
+              <BrandGlow withTopWash={false} />
               <DialogTitle
                 className={cn(
                   'flex flex-shrink-0 items-center gap-2 border-b border-border-light py-3 text-left sm:py-4',

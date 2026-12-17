@@ -1,6 +1,7 @@
 import { OGDialog, OGDialogContent, useToastContext } from '@librechat/client';
 import { useAcceptSecondTermsMutation } from '~/data-provider';
 import { useLocalize } from '~/hooks';
+import BrandGlow from '~/components/BrandGlow';
 
 /**
  * Acceptance dialog shown during onboarding after the terms. In `readOnly` mode it renders
@@ -55,8 +56,9 @@ const ImportantNoticeModal = ({
       <OGDialogContent
         showCloseButton={readOnly}
         onInteractOutside={readOnly ? undefined : (e) => e.preventDefault()}
-        className="notice-modal-shell flex w-11/12 max-w-2xl flex-col overflow-y-hidden p-4 sm:w-3/4 sm:p-6 md:w-2/3 lg:w-1/2"
+        className="notice-modal-shell isolate flex w-11/12 max-w-2xl flex-col overflow-y-hidden p-4 sm:w-3/4 sm:p-6 md:w-2/3 lg:w-1/2"
       >
+        <BrandGlow withTopWash={false} />
         <section
           tabIndex={0}
           className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-border-light bg-surface-secondary p-4 sm:p-6 dark:bg-white/[0.04]"

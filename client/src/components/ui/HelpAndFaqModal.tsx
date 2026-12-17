@@ -17,6 +17,7 @@ import {
 import { OGDialog, OGDialogContent, OGDialogHeader, OGDialogTitle } from '@librechat/client';
 import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
+import BrandGlow from '~/components/BrandGlow';
 
 interface FAQItem {
   question: string;
@@ -143,8 +144,9 @@ export default function HelpAndFaqModal({
     <OGDialog open={open} onOpenChange={onOpenChange}>
       <OGDialogContent
         showCloseButton={readOnly}
-        className="flex h-[90vh] w-[95vw] max-w-4xl flex-col gap-0 overflow-hidden p-0 sm:h-[85vh] lg:max-w-5xl xl:max-w-6xl 2xl:max-w-7xl"
+        className="isolate flex h-[90vh] w-[95vw] max-w-4xl flex-col gap-0 overflow-hidden p-0 sm:h-[85vh] lg:max-w-5xl xl:max-w-6xl 2xl:max-w-7xl"
       >
+        <BrandGlow withTopWash={false} />
         <OGDialogHeader className="shrink-0 space-y-3 border-b border-border-light px-4 py-4 text-left sm:px-6">
           {/* The app mark next to the title keeps the help dialog on-brand. */}
           <div className="flex items-center gap-3 pr-10">

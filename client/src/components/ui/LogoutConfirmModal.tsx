@@ -8,6 +8,7 @@ import {
 import { LogOut } from 'lucide-react';
 import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
+import BrandGlow from '~/components/BrandGlow';
 
 /** Shared shape for both actions so the pair reads as one control group, full width when
  *  they stack on a phone and side by side from sm up. */
@@ -40,8 +41,9 @@ const LogoutConfirmModal = ({
       <OGDialogContent
         showCloseButton={false}
         onInteractOutside={(e) => e.preventDefault()}
-        className="w-11/12 max-w-sm gap-0 overflow-hidden p-0 text-center"
+        className="isolate w-11/12 max-w-sm gap-0 overflow-hidden p-0 text-center"
       >
+        <BrandGlow withTopWash={false} />
         {/* Soft brand-tinted top area so the dialog feels part of the app, not a system prompt. */}
         <div className="bg-gradient-to-b from-green-500/10 to-transparent px-6 pb-2 pt-8 dark:from-green-400/10">
           <OGDialogHeader className="flex flex-col items-center gap-4 space-y-0 text-center sm:text-center">

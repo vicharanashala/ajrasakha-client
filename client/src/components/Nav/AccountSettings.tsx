@@ -11,6 +11,7 @@ import { useAuthContext } from '~/hooks/AuthContext';
 import { useLocalize } from '~/hooks';
 import Settings from './Settings';
 import HelpAndFaqModal from '../ui/HelpAndFaqModal';
+import BrandGlow from '~/components/BrandGlow';
 
 const USER_ROLE_LABELS: Record<string, string> = {
   FARMER: 'Farmer',
@@ -106,12 +107,14 @@ function AccountSettings({ collapsed = false }: { collapsed?: boolean }) {
         portal
         gutter={8}
         overflowPadding={12}
-        className="popover-ui account-settings-popover rounded-lg"
+        className="popover-ui account-settings-popover relative isolate rounded-lg"
         style={{
           transformOrigin: 'bottom',
           translate: '0 -4px',
         }}
       >
+        {/* Brand green glow, same as the chat area and sidebar. */}
+        <BrandGlow withTopWash={false} />
         <div className="text-token-text-secondary ml-3 mr-2 py-2 text-sm" role="note">
           {user?.email ?? localize('com_nav_user')}
         </div>

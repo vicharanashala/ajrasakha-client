@@ -9,9 +9,18 @@ import { cn } from '~/utils';
  * lower alpha, since the dark green on a near-black surface reads as a colour cast rather than
  * light.
  */
-export default function BrandGlow({ className }: { className?: string }) {
+export default function BrandGlow({
+  className,
+  withTopWash = true,
+}: {
+  className?: string;
+  /** False leaves out the wash from the top and keeps only the faint scattered circles, for
+   *  menus and dialogs. */
+  withTopWash?: boolean;
+}) {
   return (
     <>
+      {withTopWash && (
       <div
         aria-hidden="true"
         className={cn(
@@ -21,6 +30,7 @@ export default function BrandGlow({ className }: { className?: string }) {
           className,
         )}
       />
+      )}
       <div
         aria-hidden="true"
         className={cn(

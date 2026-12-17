@@ -4,6 +4,7 @@ import type { TTermsOfService } from 'librechat-data-provider';
 import MarkdownLite from '~/components/Chat/Messages/Content/MarkdownLite';
 import { useAcceptTermsMutation } from '~/data-provider';
 import { useLocalize } from '~/hooks';
+import BrandGlow from '~/components/BrandGlow';
 
 /**
  * Acceptance dialog shown during onboarding. In `readOnly` mode it renders the same content
@@ -79,8 +80,9 @@ const TermsAndConditionsModal = ({
       <OGDialogContent
         showCloseButton={readOnly}
         onInteractOutside={readOnly ? undefined : (e) => e.preventDefault()}
-        className="terms-modal-shell flex w-11/12 max-w-2xl flex-col overflow-y-hidden p-4 sm:w-3/4 sm:p-6 md:w-2/3 lg:w-1/2"
+        className="terms-modal-shell isolate flex w-11/12 max-w-2xl flex-col overflow-y-hidden p-4 sm:w-3/4 sm:p-6 md:w-2/3 lg:w-1/2"
       >
+        <BrandGlow withTopWash={false} />
         <OGDialogHeader>
           <OGDialogTitle className="text-sm font-bold leading-snug text-text-primary sm:text-lg">
             {title ?? localize('com_ui_terms_and_conditions')}

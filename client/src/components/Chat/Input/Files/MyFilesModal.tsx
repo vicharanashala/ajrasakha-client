@@ -4,6 +4,7 @@ import { OGDialog, OGDialogContent, OGDialogHeader, OGDialogTitle } from '@libre
 import { useGetFiles } from '~/data-provider';
 import FileGrid from './Grid/FileGrid';
 import { useLocalize } from '~/hooks';
+import BrandGlow from '~/components/BrandGlow';
 
 export function MyFilesModal({
   open,
@@ -29,8 +30,9 @@ export function MyFilesModal({
     <OGDialog open={open} onOpenChange={onOpenChange} triggerRef={triggerRef}>
       <OGDialogContent
         title={localize('com_nav_my_files')}
-        className="w-11/12 max-w-lg bg-background text-text-primary shadow-2xl sm:max-w-2xl md:max-w-3xl lg:max-w-4xl"
+        className="isolate w-11/12 max-w-lg bg-background text-text-primary shadow-2xl sm:max-w-2xl md:max-w-3xl lg:max-w-4xl"
       >
+        <BrandGlow withTopWash={false} />
         <OGDialogHeader>
           <OGDialogTitle>{localize('com_nav_my_files')}</OGDialogTitle>
         </OGDialogHeader>
