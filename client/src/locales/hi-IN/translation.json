@@ -2293,5 +2293,22 @@
   "com_ui_weather_updated": "अपडेट किया गया {{0}}",
   "com_ui_weather_view_forecast": "पूर्वानुमान देखें",
   "com_ui_weather_wind": "हवा",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "अपना पूरा नाम लिखें",
+  "com_auth_placeholder_username": "उपयोगकर्ता नाम चुनें",
+  "com_auth_placeholder_password": "अपना पासवर्ड लिखें",
+  "com_auth_placeholder_new_password": "कम से कम 8 वर्ण",
+  "com_auth_placeholder_confirm_password": "पासवर्ड फिर से लिखें",
+  "com_auth_login_headline": "आपका खेती विशेषज्ञ, बस एक सवाल दूर।",
+  "com_auth_login_subtitle": "समझदारी से खेती करें। बेहतर उपज पाएं। अपनी भाषा में बोलकर पूछें और कृषि विशेषज्ञों द्वारा जाँचे गए जवाब पाएँ।",
+  "com_auth_register_subtitle": "अपनी भाषा में बोलकर पूछें और कृषि विशेषज्ञों द्वारा जाँचे गए जवाब पाएँ।",
+  "com_auth_error_login_title": "लॉगिन नहीं हो सका",
+  "com_auth_error_login_rl_title": "बहुत अधिक लॉगिन प्रयास",
+  "com_auth_error_register_title": "आपका खाता नहीं बन सका",
+  "com_auth_verification_pending_title": "आपके खाते का सत्यापन लंबित है।",
+  "com_auth_verification_pending_desc": "एक व्यवस्थापक को आपके खाते को मंज़ूरी देनी होगी।",
+  "com_auth_request_verification": "सत्यापन का अनुरोध करें",
+  "com_auth_requesting_verification": "अनुरोध भेजा जा रहा है…",
+  "com_auth_verification_request_sent": "सत्यापन अनुरोध व्यवस्थापकों को भेज दिया गया है।",
+  "com_auth_or": "या"
 }

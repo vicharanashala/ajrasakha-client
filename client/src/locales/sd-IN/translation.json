@@ -2289,5 +2289,22 @@
   "com_ui_weather_updated": "تازو ٿيو {{0}}",
   "com_ui_weather_view_forecast": "اڳڪٿي ڏسو",
   "com_ui_weather_wind": "واءُ",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "پنهنجو پورو نالو لکو",
+  "com_auth_placeholder_username": "يوزر نيم چونڊيو",
+  "com_auth_placeholder_password": "پنهنجو پاسورڊ لکو",
+  "com_auth_placeholder_new_password": "گهٽ ۾ گهٽ 8 اکر",
+  "com_auth_placeholder_confirm_password": "پاسورڊ ٻيهر لکو",
+  "com_auth_login_headline": "توهان جو زراعت جو ماهر، بس هڪ سوال جي فاصلي تي.",
+  "com_auth_login_subtitle": "ذهين نموني سان پوک ڪريو۔ بهتر واڌايو۔ پنهنجي ٻوليءَ ۾ ڳالهائي پڇو ۽ زرعي ماهرن جا جانچيل جواب حاصل ڪريو.",
+  "com_auth_register_subtitle": "پنهنجي ٻوليءَ ۾ ڳالهائي پڇو ۽ زرعي ماهرن جا جانچيل جواب حاصل ڪريو.",
+  "com_auth_error_login_title": "لاگ ان نه ٿي سگهيو",
+  "com_auth_error_login_rl_title": "گهڻيون لاگ ان ڪوششون",
+  "com_auth_error_register_title": "توهان جو اڪائونٽ نه ٺهي سگهيو",
+  "com_auth_verification_pending_title": "توهان جي اڪائونٽ جي تصديق باقي آهي.",
+  "com_auth_verification_pending_desc": "هڪ منتظم کي توهان جو اڪائونٽ منظور ڪرڻو پوندو.",
+  "com_auth_request_verification": "تصديق جي درخواست ڪريو",
+  "com_auth_requesting_verification": "درخواست موڪلي پئي وڃي…",
+  "com_auth_verification_request_sent": "تصديق جي درخواست منتظمن ڏانهن موڪلي وئي آهي.",
+  "com_auth_or": "يا"
 }

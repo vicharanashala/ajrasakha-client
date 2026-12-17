@@ -2293,5 +2293,22 @@
   "com_ui_weather_updated": "ଅପଡେଟ୍ ହୋଇଛି {{0}}",
   "com_ui_weather_view_forecast": "ପୂର୍ବାନୁମାନ ଦେଖନ୍ତୁ",
   "com_ui_weather_wind": "ପବନ",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "ଆପଣଙ୍କ ପୂରା ନାମ ଲେଖନ୍ତୁ",
+  "com_auth_placeholder_username": "ଏକ ୟୁଜରନେମ୍ ବାଛନ୍ତୁ",
+  "com_auth_placeholder_password": "ଆପଣଙ୍କ ପାସୱାର୍ଡ ଲେଖନ୍ତୁ",
+  "com_auth_placeholder_new_password": "ଅତିକମରେ 8 ବର୍ଣ୍ଣ",
+  "com_auth_placeholder_confirm_password": "ପାସୱାର୍ଡ ପୁଣି ଲେଖନ୍ତୁ",
+  "com_auth_login_headline": "ଆପଣଙ୍କ ଚାଷ ବିଶେଷଜ୍ଞ, ମାତ୍ର ଗୋଟିଏ ପ୍ରଶ୍ନ ଦୂରରେ।",
+  "com_auth_login_subtitle": "ସ୍ମାର୍ଟ ଭାବରେ ଚାଷ କରନ୍ତୁ। ଭଲ ଭାବରେ ବଢାନ୍ତୁ। ନିଜ ଭାଷାରେ କହି ପଚାରନ୍ତୁ ଏବଂ କୃଷି ବିଶେଷଜ୍ଞଙ୍କ ଦ୍ୱାରା ଯାଞ୍ଚ ହୋଇଥିବା ଉତ୍ତର ପାଆନ୍ତୁ।",
+  "com_auth_register_subtitle": "ନିଜ ଭାଷାରେ କହି ପଚାରନ୍ତୁ ଏବଂ କୃଷି ବିଶେଷଜ୍ଞଙ୍କ ଦ୍ୱାରା ଯାଞ୍ଚ ହୋଇଥିବା ଉତ୍ତର ପାଆନ୍ତୁ।",
+  "com_auth_error_login_title": "ଲଗଇନ୍ ହୋଇପାରିଲା ନାହିଁ",
+  "com_auth_error_login_rl_title": "ବହୁତଗୁଡ଼ିଏ ଲଗଇନ୍ ପ୍ରୟାସ",
+  "com_auth_error_register_title": "ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ତିଆରି ହୋଇପାରିଲା ନାହିଁ",
+  "com_auth_verification_pending_title": "ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ଯାଞ୍ଚ ବାକି ଅଛି।",
+  "com_auth_verification_pending_desc": "ଜଣେ ପ୍ରଶାସକ ଆପଣଙ୍କ ଆକାଉଣ୍ଟକୁ ଅନୁମୋଦନ କରିବା ଆବଶ୍ୟକ।",
+  "com_auth_request_verification": "ଯାଞ୍ଚ ପାଇଁ ଅନୁରୋଧ କରନ୍ତୁ",
+  "com_auth_requesting_verification": "ଅନୁରୋଧ ପଠାଯାଉଛି…",
+  "com_auth_verification_request_sent": "ଯାଞ୍ଚ ଅନୁରୋଧ ପ୍ରଶାସକଙ୍କୁ ପଠାଯାଇଛି।",
+  "com_auth_or": "କିମ୍ବା"
 }

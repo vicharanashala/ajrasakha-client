@@ -2289,5 +2289,22 @@
   "com_ui_weather_updated": "আপডেট কৰা হৈছে {{0}}",
   "com_ui_weather_view_forecast": "পূৰ্বাভাস চাওক",
   "com_ui_weather_wind": "বতাহ",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "नोंथांनि आबुं मुं लिर",
+  "com_auth_placeholder_username": "बाहायगिरिनि मुं सायख",
+  "com_auth_placeholder_password": "नोंथांनि पासवार्ड लिर",
+  "com_auth_placeholder_new_password": "खमसेखम 8 हांखो",
+  "com_auth_placeholder_confirm_password": "पासवार्ड फिन लिर",
+  "com_auth_login_headline": "नोंथांनि आबाद बिगियानगिरि, मोनसे सोंथिनि गोजानाव।",
+  "com_auth_login_subtitle": "बुद्धि जानानै आबाद खालाम। गोजौ गोनां बारायहो। नोंथांनि रावआव बुंनानै सों आरो आबाद बिगियानगिरिफोरा नायसिनाय फिननायफोर मोन।",
+  "com_auth_register_subtitle": "नोंथांनि रावआव बुंनानै सों आरो आबाद बिगियानगिरिफोरा नायसिनाय फिननायफोर मोन।",
+  "com_auth_error_login_title": "लगिन जाया",
+  "com_auth_error_login_rl_title": "गोबां लगिन नाजानाय",
+  "com_auth_error_register_title": "नोंथांनि एकाउन्ट बानायनो हायाखै",
+  "com_auth_verification_pending_title": "नोंथांनि एकाउन्टनि थारथि खालामनाया थानाय दं।",
+  "com_auth_verification_pending_desc": "मोनसे एडमिनआ नोंथांनि एकाउन्ट गनायथि होनांगोन।",
+  "com_auth_request_verification": "थारथि खालामनायनि आर्ज़ि खालाम",
+  "com_auth_requesting_verification": "आर्ज़ि दैथाय होदों…",
+  "com_auth_verification_request_sent": "थारथि खालामनायनि आर्ज़िखौ एडमिनफोरनो दैथाय होनाय जादों।",
+  "com_auth_or": "एबा"
 }

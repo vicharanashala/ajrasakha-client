@@ -2293,5 +2293,22 @@
   "com_ui_weather_updated": "నవీకరించబడింది {{0}}",
   "com_ui_weather_view_forecast": "ఫోర్‌కాస్ట్ చూడండి",
   "com_ui_weather_wind": "గాలి",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "మీ పూర్తి పేరు నమోదు చేయండి",
+  "com_auth_placeholder_username": "వినియోగదారు పేరును ఎంచుకోండి",
+  "com_auth_placeholder_password": "మీ పాస్‌వర్డ్ నమోదు చేయండి",
+  "com_auth_placeholder_new_password": "కనీసం 8 అక్షరాలు",
+  "com_auth_placeholder_confirm_password": "పాస్‌వర్డ్‌ను మళ్లీ నమోదు చేయండి",
+  "com_auth_login_headline": "మీ వ్యవసాయ నిపుణుడు, ఒక్క ప్రశ్న దూరంలో.",
+  "com_auth_login_subtitle": "తెలివిగా వ్యవసాయం చేయండి. మెరుగ్గా పండించండి. మీ భాషలో మాట్లాడి అడగండి, వ్యవసాయ నిపుణులు తనిఖీ చేసిన సమాధానాలు పొందండి.",
+  "com_auth_register_subtitle": "మీ భాషలో మాట్లాడి అడగండి, వ్యవసాయ నిపుణులు తనిఖీ చేసిన సమాధానాలు పొందండి.",
+  "com_auth_error_login_title": "లాగిన్ కాలేకపోయింది",
+  "com_auth_error_login_rl_title": "చాలా లాగిన్ ప్రయత్నాలు",
+  "com_auth_error_register_title": "మీ ఖాతాను సృష్టించలేకపోయాము",
+  "com_auth_verification_pending_title": "మీ ఖాతా ధృవీకరణ పెండింగ్‌లో ఉంది.",
+  "com_auth_verification_pending_desc": "నిర్వాహకులు మీ ఖాతాను ఆమోదించాలి.",
+  "com_auth_request_verification": "ధృవీకరణ కోసం అభ్యర్థించండి",
+  "com_auth_requesting_verification": "అభ్యర్థన పంపుతోంది…",
+  "com_auth_verification_request_sent": "ధృవీకరణ అభ్యర్థన నిర్వాహకులకు పంపబడింది.",
+  "com_auth_or": "లేదా"
 }

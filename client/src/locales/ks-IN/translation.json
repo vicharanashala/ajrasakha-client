@@ -2289,5 +2289,22 @@
   "com_ui_weather_updated": "تازه تھیو {{0}}",
   "com_ui_weather_view_forecast": "پیشنگوئی ہیکھیو",
   "com_ui_weather_wind": "واتھ",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "پنُن پوٗرٕ ناو لیٚکھِو",
+  "com_auth_placeholder_username": "یوٗزر ناو ژارِو",
+  "com_auth_placeholder_password": "پنُن پاسوَرڈ لیٚکھِو",
+  "com_auth_placeholder_new_password": "کَم از کَم 8 حُروف",
+  "com_auth_placeholder_confirm_password": "پاسوَرڈ دوبارٕ لیٚکھِو",
+  "com_auth_login_headline": "تُہُنٛد کھیتی ماہِر، بس اَکھ سوال دوٗر۔",
+  "com_auth_login_subtitle": "ذہین طریقہ سان کھیتی کریو۔ بہتر واڈیو۔ پَننِس زَبانِ مَنٛز بوٗلِتھ پرٛژھِو تہٕ زرعی ماہرَو جانٛچمٕتۍ جواب حٲصِل کٔرِو۔",
+  "com_auth_register_subtitle": "پَننِس زَبانِ مَنٛز بوٗلِتھ پرٛژھِو تہٕ زرعی ماہرَو جانٛچمٕتۍ جواب حٲصِل کٔرِو۔",
+  "com_auth_error_login_title": "لاگ اِن ہیوٚک نہٕ سپدِتھ",
+  "com_auth_error_login_rl_title": "بٔڑس تادادَس مَنٛز لاگ اِن کوٗشِش",
+  "com_auth_error_register_title": "تُہُنٛد اکاونٹ ہیوٚک نہٕ بَنِتھ",
+  "com_auth_verification_pending_title": "تُہٕنٛدِس اکاونٹَس ہٕنٛز تصدیق چھےٚ باقی۔",
+  "com_auth_verification_pending_desc": "اَکھ منتظِم گژھِ تُہُنٛد اکاونٹ منظوٗر کَرُن۔",
+  "com_auth_request_verification": "تصدیقٕچ درخاست کٔرِو",
+  "com_auth_requesting_verification": "درخاست چھےٚ سوزنہٕ یِوان…",
+  "com_auth_verification_request_sent": "تصدیقٕچ درخاست آیہٕ منتظمَن سوزنہٕ۔",
+  "com_auth_or": "یا"
 }

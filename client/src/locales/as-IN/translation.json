@@ -2292,5 +2292,22 @@
   "com_ui_weather_updated": "আপডেট কৰা হৈছে {{0}}",
   "com_ui_weather_view_forecast": "পূৰ্বাভাস চাওক",
   "com_ui_weather_wind": "বতাহ",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "আপোনাৰ সম্পূৰ্ণ নাম লিখক",
+  "com_auth_placeholder_username": "এটা ইউজাৰ নেম বাছক",
+  "com_auth_placeholder_password": "আপোনাৰ পাছৱৰ্ড লিখক",
+  "com_auth_placeholder_new_password": "অন্ততঃ ৮ টা আখৰ",
+  "com_auth_placeholder_confirm_password": "পাছৱৰ্ড পুনৰ লিখক",
+  "com_auth_login_headline": "আপোনাৰ কৃষি বিশেষজ্ঞ, মাত্ৰ এটা প্ৰশ্নৰ দূৰত্বত।",
+  "com_auth_login_subtitle": "স্মাৰ্টভাৱে খেতি কৰক। ভালভাৱে বৃদ্ধি পাওক। নিজৰ ভাষাত কৈ সোধক আৰু কৃষি বিশেষজ্ঞই পৰীক্ষা কৰা উত্তৰ পাওক।",
+  "com_auth_register_subtitle": "নিজৰ ভাষাত কৈ সোধক আৰু কৃষি বিশেষজ্ঞই পৰীক্ষা কৰা উত্তৰ পাওক।",
+  "com_auth_error_login_title": "লগইন কৰিব পৰা নগ’ল",
+  "com_auth_error_login_rl_title": "বহুতো লগইনৰ চেষ্টা",
+  "com_auth_error_register_title": "আপোনাৰ একাউণ্ট সৃষ্টি কৰিব পৰা নগ’ল",
+  "com_auth_verification_pending_title": "আপোনাৰ একাউণ্টৰ সত্যাপন বাকী আছে।",
+  "com_auth_verification_pending_desc": "এজন প্ৰশাসকে আপোনাৰ একাউণ্ট অনুমোদন কৰিব লাগিব।",
+  "com_auth_request_verification": "সত্যাপনৰ বাবে অনুৰোধ কৰক",
+  "com_auth_requesting_verification": "অনুৰোধ পঠিওৱা হৈছে…",
+  "com_auth_verification_request_sent": "সত্যাপনৰ অনুৰোধ প্ৰশাসকলৈ পঠিওৱা হ’ল।",
+  "com_auth_or": "অথবা"
 }

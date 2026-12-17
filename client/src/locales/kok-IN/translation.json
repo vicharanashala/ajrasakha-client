@@ -2289,5 +2289,22 @@
   "com_ui_weather_updated": "अपडेट जालें {{0}}",
   "com_ui_weather_view_forecast": "पूर्वानुमान पळयात",
   "com_ui_weather_wind": "वारें",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "तुमचें पुराय नांव बरयात",
+  "com_auth_placeholder_username": "वापरकर्त्याचें नांव वेंचात",
+  "com_auth_placeholder_password": "तुमचो पासवर्ड बरयात",
+  "com_auth_placeholder_new_password": "उण्यांत उणीं 8 अक्षरां",
+  "com_auth_placeholder_confirm_password": "पासवर्ड परत बरयात",
+  "com_auth_login_headline": "तुमचो शेती तज्ज्ञ, फकत एका प्रस्नाचेर.",
+  "com_auth_login_subtitle": "हुशारीन शेती करात. बरे वाडात. तुमच्या भाशेंत उलोवन विचारात आनी कृशी तज्ज्ञांनी तपासिल्लीं जापो मेळयात.",
+  "com_auth_register_subtitle": "तुमच्या भाशेंत उलोवन विचारात आनी कृशी तज्ज्ञांनी तपासिल्लीं जापो मेळयात.",
+  "com_auth_error_login_title": "लॉग इन जावंक शकलें ना",
+  "com_auth_error_login_rl_title": "चड लॉग इन यत्न",
+  "com_auth_error_register_title": "तुमचें खातें तयार जावंक शकलें ना",
+  "com_auth_verification_pending_title": "तुमच्या खात्याची पडताळणी उरल्या.",
+  "com_auth_verification_pending_desc": "प्रशासकान तुमचें खातें मान्य करचें पडटलें.",
+  "com_auth_request_verification": "पडताळणेची विनंती करात",
+  "com_auth_requesting_verification": "विनंती धाडटा…",
+  "com_auth_verification_request_sent": "पडताळणेची विनंती प्रशासकांक धाडल्या.",
+  "com_auth_or": "वा"
 }

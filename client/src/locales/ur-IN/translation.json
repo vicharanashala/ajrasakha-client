@@ -2293,5 +2293,22 @@
   "com_ui_weather_updated": "تازہ کیا گیا {{0}}",
   "com_ui_weather_view_forecast": "پیشن گوئی دیکھیں",
   "com_ui_weather_wind": "ہوا",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "اپنا پورا نام لکھیں",
+  "com_auth_placeholder_username": "صارف نام منتخب کریں",
+  "com_auth_placeholder_password": "اپنا پاس ورڈ لکھیں",
+  "com_auth_placeholder_new_password": "کم از کم 8 حروف",
+  "com_auth_placeholder_confirm_password": "پاس ورڈ دوبارہ لکھیں",
+  "com_auth_login_headline": "آپ کا کھیتی کا ماہر، بس ایک سوال کی دوری پر۔",
+  "com_auth_login_subtitle": "ہوشیاری سے کھیتی کریں۔ بہتر اگائیں۔ اپنی زبان میں بول کر پوچھیں اور زرعی ماہرین کے جانچے ہوئے جواب پائیں۔",
+  "com_auth_register_subtitle": "اپنی زبان میں بول کر پوچھیں اور زرعی ماہرین کے جانچے ہوئے جواب پائیں۔",
+  "com_auth_error_login_title": "لاگ ان نہیں ہو سکا",
+  "com_auth_error_login_rl_title": "بہت زیادہ لاگ ان کی کوششیں",
+  "com_auth_error_register_title": "آپ کا اکاؤنٹ نہیں بن سکا",
+  "com_auth_verification_pending_title": "آپ کے اکاؤنٹ کی تصدیق زیر التوا ہے۔",
+  "com_auth_verification_pending_desc": "ایک منتظم کو آپ کا اکاؤنٹ منظور کرنا ہوگا۔",
+  "com_auth_request_verification": "تصدیق کی درخواست کریں",
+  "com_auth_requesting_verification": "درخواست بھیجی جا رہی ہے…",
+  "com_auth_verification_request_sent": "تصدیق کی درخواست منتظمین کو بھیج دی گئی ہے۔",
+  "com_auth_or": "یا"
 }

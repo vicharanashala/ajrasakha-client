@@ -124,7 +124,7 @@ function SocialLoginRender({
           <>
             <div className="mt-5 flex items-center gap-3 text-sm text-text-secondary">
               <span className="h-px flex-1 bg-border-light" aria-hidden="true" />
-              Or
+              {localize('com_auth_or')}
               <span className="h-px flex-1 bg-border-light" aria-hidden="true" />
             </div>
           </>

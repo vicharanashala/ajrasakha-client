@@ -2289,5 +2289,22 @@
   "com_ui_weather_updated": "আপডেট কৰা হৈছে {{0}}",
   "com_ui_weather_view_forecast": "পূৰ্বাভাস চাওক",
   "com_ui_weather_wind": "বতাহ",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "अपना पूरा नां लिखो",
+  "com_auth_placeholder_username": "यूज़रनेम चुनो",
+  "com_auth_placeholder_password": "अपना पासवर्ड लिखो",
+  "com_auth_placeholder_new_password": "घट्टोघट्ट 8 अक्खर",
+  "com_auth_placeholder_confirm_password": "पासवर्ड फ्ही लिखो",
+  "com_auth_login_headline": "तुंदा खेतीबाड़ी माहिर, बस इक सवाल दूर।",
+  "com_auth_login_subtitle": "समझदारी कन्नै खेती करो। बेहतर उगाओ। अपनी भाशा च बोलियै पुच्छो ते खेतीबाड़ी माहिरें आसेआ जांचे दे जवाब पाओ।",
+  "com_auth_register_subtitle": "अपनी भाशा च बोलियै पुच्छो ते खेतीबाड़ी माहिरें आसेआ जांचे दे जवाब पाओ।",
+  "com_auth_error_login_title": "लॉगिन नेईं होई सकेआ",
+  "com_auth_error_login_rl_title": "मते लॉगिन प्रयास",
+  "com_auth_error_register_title": "तुंदा खाता नेईं बनी सकेआ",
+  "com_auth_verification_pending_title": "तुंदे खाते दी तस्दीक बाकी ऐ।",
+  "com_auth_verification_pending_desc": "इक प्रशासक गी तुंदा खाता मंज़ूर करना पौग।",
+  "com_auth_request_verification": "तस्दीक दी बेनती करो",
+  "com_auth_requesting_verification": "बेनती भेजी जा करदी ऐ…",
+  "com_auth_verification_request_sent": "तस्दीक दी बेनती प्रशासकें गी भेजी दित्ती गेई ऐ।",
+  "com_auth_or": "जां"
 }

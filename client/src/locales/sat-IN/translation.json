@@ -2289,5 +2289,22 @@
   "com_ui_weather_updated": "ᱮᱯᱰᱮᱴ ᱦᱩᱭᱮᱱᱟ {{0}}",
   "com_ui_weather_view_forecast": "ᱥᱮᱪᱮᱫ ᱠᱟᱹᱞᱚᱢ ᱧᱮᱞ ᱢᱮ",
   "com_ui_weather_wind": "ᱦᱚᱭ",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "ᱟᱢᱟᱜ ᱯᱩᱨᱟᱹ ᱧᱩᱛᱩᱢ ᱚᱞ ᱢᱮ",
+  "com_auth_placeholder_username": "ᱵᱮᱵᱷᱟᱨᱤᱭᱟᱹ ᱧᱩᱛᱩᱢ ᱵᱟᱪᱷᱟᱣ ᱢᱮ",
+  "com_auth_placeholder_password": "ᱟᱢᱟᱜ ᱯᱟᱥᱣᱟᱨᱰ ᱚᱞ ᱢᱮ",
+  "com_auth_placeholder_new_password": "ᱠᱚᱢ ᱥᱮ ᱠᱚᱢ ᱘ ᱪᱤᱠᱤ",
+  "com_auth_placeholder_confirm_password": "ᱯᱟᱥᱣᱟᱨᱰ ᱟᱨᱦᱚᱸ ᱚᱞ ᱢᱮ",
+  "com_auth_login_headline": "ᱟᱢᱟᱜ ᱪᱟᱥ ᱵᱤᱜᱭᱟᱱᱤ, ᱢᱤᱫ ᱠᱩᱠᱞᱤ ᱥᱟᱦᱟᱫ ᱨᱮ᱾",
+  "com_auth_login_subtitle": "ᱡᱟᱹᱱ ᱛᱮ ᱪᱟᱥ ᱢᱮ। ᱵᱮᱥ ᱛᱮ ᱦᱟᱨᱟ ᱢᱮ। ᱟᱢᱟᱜ ᱯᱟᱹᱨᱥᱤ ᱛᱮ ᱨᱚᱲ ᱠᱟᱛᱮ ᱠᱩᱠᱞᱤ ᱢᱮ ᱟᱨ ᱪᱟᱥ ᱵᱤᱜᱭᱟᱱᱤ ᱠᱚ ᱧᱮᱞ ᱟᱠᱟᱫ ᱛᱮᱞᱟ ᱧᱟᱢ ᱢᱮ᱾",
+  "com_auth_register_subtitle": "ᱟᱢᱟᱜ ᱯᱟᱹᱨᱥᱤ ᱛᱮ ᱨᱚᱲ ᱠᱟᱛᱮ ᱠᱩᱠᱞᱤ ᱢᱮ ᱟᱨ ᱪᱟᱥ ᱵᱤᱜᱭᱟᱱᱤ ᱠᱚ ᱧᱮᱞ ᱟᱠᱟᱫ ᱛᱮᱞᱟ ᱧᱟᱢ ᱢᱮ᱾",
+  "com_auth_error_login_title": "ᱞᱚᱜᱤᱱ ᱵᱟᱝ ᱦᱩᱭ ᱫᱟᱲᱮᱭᱟᱫᱼᱟ",
+  "com_auth_error_login_rl_title": "ᱟᱹᱰᱤ ᱰᱷᱮᱨ ᱞᱚᱜᱤᱱ ᱪᱮᱥᱴᱟ",
+  "com_auth_error_register_title": "ᱟᱢᱟᱜ ᱮᱠᱟᱣᱩᱱᱴ ᱵᱟᱝ ᱵᱮᱱᱟᱣ ᱫᱟᱲᱮᱭᱟᱫᱼᱟ",
+  "com_auth_verification_pending_title": "ᱟᱢᱟᱜ ᱮᱠᱟᱣᱩᱱᱴ ᱨᱮᱭᱟᱜ ᱥᱟᱹᱵᱤᱛ ᱵᱟᱠᱤ ᱢᱮᱱᱟᱜᱼᱟ᱾",
+  "com_auth_verification_pending_desc": "ᱢᱤᱫ ᱮᱰᱢᱤᱱ ᱫᱚ ᱟᱢᱟᱜ ᱮᱠᱟᱣᱩᱱᱴ ᱢᱟᱱᱡᱩᱨ ᱞᱟᱹᱠᱛᱤᱭᱟ᱾",
+  "com_auth_request_verification": "ᱥᱟᱹᱵᱤᱛ ᱞᱟᱹᱜᱤᱫ ᱟᱨᱡᱤ ᱢᱮ",
+  "com_auth_requesting_verification": "ᱟᱨᱡᱤ ᱠᱩᱞ ᱦᱩᱭᱩᱜ ᱠᱟᱱᱟ…",
+  "com_auth_verification_request_sent": "ᱥᱟᱹᱵᱤᱛ ᱟᱨᱡᱤ ᱮᱰᱢᱤᱱ ᱠᱚ ᱴᱷᱮᱱ ᱠᱩᱞ ᱮᱱᱟ᱾",
+  "com_auth_or": "ᱥᱮ"
 }

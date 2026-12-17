@@ -2293,5 +2293,22 @@
   "com_ui_weather_updated": "अद्यतनित केले {{0}}",
   "com_ui_weather_view_forecast": "अंदाज पहा",
   "com_ui_weather_wind": "वारा",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "तुमचे पूर्ण नाव लिहा",
+  "com_auth_placeholder_username": "वापरकर्तानाव निवडा",
+  "com_auth_placeholder_password": "तुमचा पासवर्ड लिहा",
+  "com_auth_placeholder_new_password": "किमान 8 अक्षरे",
+  "com_auth_placeholder_confirm_password": "पासवर्ड पुन्हा लिहा",
+  "com_auth_login_headline": "तुमचा शेती तज्ज्ञ, फक्त एका प्रश्नाच्या अंतरावर.",
+  "com_auth_login_subtitle": "हुशारीने शेती करा. अधिक चांगले पिकवा. तुमच्या भाषेत बोलून विचारा आणि कृषी तज्ज्ञांनी तपासलेली उत्तरे मिळवा.",
+  "com_auth_register_subtitle": "तुमच्या भाषेत बोलून विचारा आणि कृषी तज्ज्ञांनी तपासलेली उत्तरे मिळवा.",
+  "com_auth_error_login_title": "लॉगिन होऊ शकले नाही",
+  "com_auth_error_login_rl_title": "खूप जास्त लॉगिन प्रयत्न",
+  "com_auth_error_register_title": "तुमचे खाते तयार होऊ शकले नाही",
+  "com_auth_verification_pending_title": "तुमच्या खात्याची पडताळणी प्रलंबित आहे.",
+  "com_auth_verification_pending_desc": "प्रशासकाने तुमचे खाते मंजूर करणे आवश्यक आहे.",
+  "com_auth_request_verification": "पडताळणीची विनंती करा",
+  "com_auth_requesting_verification": "विनंती पाठवत आहे…",
+  "com_auth_verification_request_sent": "पडताळणी विनंती प्रशासकांना पाठवली आहे.",
+  "com_auth_or": "किंवा"
 }

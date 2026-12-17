@@ -2293,5 +2293,22 @@
   "com_ui_weather_updated": "আপডেট করা হয়েছে {{0}}",
   "com_ui_weather_view_forecast": "পূর্বাভাস দেখুন",
   "com_ui_weather_wind": "বাতাস",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "আপনার পুরো নাম লিখুন",
+  "com_auth_placeholder_username": "একটি ইউজারনেম বেছে নিন",
+  "com_auth_placeholder_password": "আপনার পাসওয়ার্ড লিখুন",
+  "com_auth_placeholder_new_password": "কমপক্ষে ৮টি অক্ষর",
+  "com_auth_placeholder_confirm_password": "পাসওয়ার্ডটি আবার লিখুন",
+  "com_auth_login_headline": "আপনার কৃষি বিশেষজ্ঞ, মাত্র একটি প্রশ্নের দূরত্বে।",
+  "com_auth_login_subtitle": "স্মার্টভাবে চাষ করুন। আরও ভালো ফলন পান। নিজের ভাষায় বলে প্রশ্ন করুন এবং কৃষি বিশেষজ্ঞদের যাচাই করা উত্তর পান।",
+  "com_auth_register_subtitle": "নিজের ভাষায় বলে প্রশ্ন করুন এবং কৃষি বিশেষজ্ঞদের যাচাই করা উত্তর পান।",
+  "com_auth_error_login_title": "লগইন করা যায়নি",
+  "com_auth_error_login_rl_title": "অনেকবার লগইনের চেষ্টা",
+  "com_auth_error_register_title": "আপনার অ্যাকাউন্ট তৈরি করা যায়নি",
+  "com_auth_verification_pending_title": "আপনার অ্যাকাউন্টের যাচাই বাকি আছে।",
+  "com_auth_verification_pending_desc": "একজন অ্যাডমিনকে আপনার অ্যাকাউন্ট অনুমোদন করতে হবে।",
+  "com_auth_request_verification": "যাচাইয়ের অনুরোধ করুন",
+  "com_auth_requesting_verification": "অনুরোধ পাঠানো হচ্ছে…",
+  "com_auth_verification_request_sent": "যাচাইয়ের অনুরোধ অ্যাডমিনদের কাছে পাঠানো হয়েছে।",
+  "com_auth_or": "অথবা"
 }

@@ -2293,5 +2293,22 @@
   "com_ui_weather_updated": "புதுப்பிக்கப்பட்டது {{0}}",
   "com_ui_weather_view_forecast": "முன்னறிவிப்பைப் பார்க்கவும்",
   "com_ui_weather_wind": "காற்று",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "உங்கள் முழுப் பெயரை உள்ளிடவும்",
+  "com_auth_placeholder_username": "ஒரு பயனர்பெயரைத் தேர்ந்தெடுக்கவும்",
+  "com_auth_placeholder_password": "உங்கள் கடவுச்சொல்லை உள்ளிடவும்",
+  "com_auth_placeholder_new_password": "குறைந்தது 8 எழுத்துகள்",
+  "com_auth_placeholder_confirm_password": "கடவுச்சொல்லை மீண்டும் உள்ளிடவும்",
+  "com_auth_login_headline": "உங்கள் விவசாய நிபுணர், ஒரு கேள்வி தூரத்தில்.",
+  "com_auth_login_subtitle": "புத்திசாலித்தனமாக விவசாயம் செய்யுங்கள். சிறப்பாக வளருங்கள். உங்கள் மொழியில் பேசிக் கேளுங்கள், வேளாண் நிபுணர்கள் சரிபார்த்த பதில்களைப் பெறுங்கள்.",
+  "com_auth_register_subtitle": "உங்கள் மொழியில் பேசிக் கேளுங்கள், வேளாண் நிபுணர்கள் சரிபார்த்த பதில்களைப் பெறுங்கள்.",
+  "com_auth_error_login_title": "உள்நுழைய முடியவில்லை",
+  "com_auth_error_login_rl_title": "பல உள்நுழைவு முயற்சிகள்",
+  "com_auth_error_register_title": "உங்கள் கணக்கை உருவாக்க முடியவில்லை",
+  "com_auth_verification_pending_title": "உங்கள் கணக்கின் சரிபார்ப்பு நிலுவையில் உள்ளது.",
+  "com_auth_verification_pending_desc": "ஒரு நிர்வாகி உங்கள் கணக்கை அங்கீகரிக்க வேண்டும்.",
+  "com_auth_request_verification": "சரிபார்ப்பைக் கோருங்கள்",
+  "com_auth_requesting_verification": "கோரிக்கை அனுப்பப்படுகிறது…",
+  "com_auth_verification_request_sent": "சரிபார்ப்புக் கோரிக்கை நிர்வாகிகளுக்கு அனுப்பப்பட்டது.",
+  "com_auth_or": "அல்லது"
 }

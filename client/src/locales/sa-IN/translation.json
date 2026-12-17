@@ -2289,5 +2289,22 @@
   "com_ui_weather_updated": "अद्यतनं कृतम् {{0}}",
   "com_ui_weather_view_forecast": "पूर्वानुमानं पश्यतु",
   "com_ui_weather_wind": "वायुः",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "स्वस्य पूर्णं नाम लिखतु",
+  "com_auth_placeholder_username": "उपयोक्तृनाम चिनोतु",
+  "com_auth_placeholder_password": "स्वस्य गुप्तशब्दं लिखतु",
+  "com_auth_placeholder_new_password": "न्यूनातिन्यूनम् ८ अक्षराणि",
+  "com_auth_placeholder_confirm_password": "गुप्तशब्दं पुनः लिखतु",
+  "com_auth_login_headline": "भवतः कृषितज्ज्ञः, केवलम् एकस्य प्रश्नस्य दूरे।",
+  "com_auth_login_subtitle": "बुद्ध्या कृषिं कुरुत। सम्यक् वर्धयत। स्वभाषया वदित्वा पृच्छतु, कृषितज्ज्ञैः परीक्षितानि उत्तराणि प्राप्नोतु।",
+  "com_auth_register_subtitle": "स्वभाषया वदित्वा पृच्छतु, कृषितज्ज्ञैः परीक्षितानि उत्तराणि प्राप्नोतु।",
+  "com_auth_error_login_title": "प्रवेशः न अभवत्",
+  "com_auth_error_login_rl_title": "अतिशयाः प्रवेश-प्रयासाः",
+  "com_auth_error_register_title": "भवतः खाता न निर्मिता",
+  "com_auth_verification_pending_title": "भवतः खातायाः सत्यापनं प्रलम्बितम् अस्ति।",
+  "com_auth_verification_pending_desc": "प्रशासकेन भवतः खाता अनुमोदनीया।",
+  "com_auth_request_verification": "सत्यापनं प्रार्थयतु",
+  "com_auth_requesting_verification": "प्रार्थना प्रेष्यते…",
+  "com_auth_verification_request_sent": "सत्यापन-प्रार्थना प्रशासकेभ्यः प्रेषिता।",
+  "com_auth_or": "अथवा"
 }

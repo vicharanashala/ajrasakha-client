@@ -2293,5 +2293,22 @@
   "com_ui_weather_updated": "അപ്ഡേറ്റ് ചെയ്തു {{0}}",
   "com_ui_weather_view_forecast": "പ്രവചനം കാണുക",
   "com_ui_weather_wind": "കാറ്റ്",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "നിങ്ങളുടെ പൂർണ്ണമായ പേര് നൽകുക",
+  "com_auth_placeholder_username": "ഒരു യൂസർ നെയിം തിരഞ്ഞെടുക്കുക",
+  "com_auth_placeholder_password": "നിങ്ങളുടെ പാസ്‌വേഡ് നൽകുക",
+  "com_auth_placeholder_new_password": "കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ",
+  "com_auth_placeholder_confirm_password": "പാസ്‌വേഡ് വീണ്ടും നൽകുക",
+  "com_auth_login_headline": "നിങ്ങളുടെ കൃഷി വിദഗ്ധൻ, ഒരു ചോദ്യം അകലെ.",
+  "com_auth_login_subtitle": "സ്മാർട്ടായി കൃഷി ചെയ്യുക. മെച്ചപ്പെട്ട വിളവെടുക്കുക. നിങ്ങളുടെ ഭാഷയിൽ സംസാരിച്ച് ചോദിക്കൂ, കൃഷി വിദഗ്ധർ പരിശോധിച്ച ഉത്തരങ്ങൾ നേടൂ.",
+  "com_auth_register_subtitle": "നിങ്ങളുടെ ഭാഷയിൽ സംസാരിച്ച് ചോദിക്കൂ, കൃഷി വിദഗ്ധർ പരിശോധിച്ച ഉത്തരങ്ങൾ നേടൂ.",
+  "com_auth_error_login_title": "ലോഗിൻ ചെയ്യാൻ കഴിഞ്ഞില്ല",
+  "com_auth_error_login_rl_title": "ഒരുപാട് ലോഗിൻ ശ്രമങ്ങൾ",
+  "com_auth_error_register_title": "നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല",
+  "com_auth_verification_pending_title": "നിങ്ങളുടെ അക്കൗണ്ടിന്റെ സ്ഥിരീകരണം ബാക്കിയുണ്ട്.",
+  "com_auth_verification_pending_desc": "ഒരു അഡ്മിനിസ്ട്രേറ്റർ നിങ്ങളുടെ അക്കൗണ്ട് അംഗീകരിക്കണം.",
+  "com_auth_request_verification": "സ്ഥിരീകരണം അഭ്യർത്ഥിക്കുക",
+  "com_auth_requesting_verification": "അഭ്യർത്ഥന അയയ്ക്കുന്നു…",
+  "com_auth_verification_request_sent": "സ്ഥിരീകരണ അഭ്യർത്ഥന അഡ്മിനിസ്ട്രേറ്റർമാർക്ക് അയച്ചു.",
+  "com_auth_or": "അല്ലെങ്കിൽ"
 }

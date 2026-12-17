@@ -2293,5 +2293,22 @@
   "com_ui_weather_updated": "ನವೀಕರಿಸಲಾಗಿದೆ {{0}}",
   "com_ui_weather_view_forecast": "ಮುನ್ಸೂಚನೆ ನೋಡಿ",
   "com_ui_weather_wind": "ಗಾಳಿ",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+  "com_auth_placeholder_username": "ಬಳಕೆದಾರಹೆಸರನ್ನು ಆರಿಸಿ",
+  "com_auth_placeholder_password": "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ",
+  "com_auth_placeholder_new_password": "ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳು",
+  "com_auth_placeholder_confirm_password": "ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ಮತ್ತೆ ನಮೂದಿಸಿ",
+  "com_auth_login_headline": "ನಿಮ್ಮ ಕೃಷಿ ತಜ್ಞರು, ಕೇವಲ ಒಂದು ಪ್ರಶ್ನೆಯ ದೂರದಲ್ಲಿ.",
+  "com_auth_login_subtitle": "ಬುದ್ಧಿವಂತಿಕೆಯಿಂದ ಬೇಸಾಯ ಮಾಡಿ. ಉತ್ತಮವಾಗಿ ಬೆಳೆಯಿರಿ. ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ ಕೇಳಿ ಮತ್ತು ಕೃಷಿ ತಜ್ಞರು ಪರಿಶೀಲಿಸಿದ ಉತ್ತರಗಳನ್ನು ಪಡೆಯಿರಿ.",
+  "com_auth_register_subtitle": "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ ಕೇಳಿ ಮತ್ತು ಕೃಷಿ ತಜ್ಞರು ಪರಿಶೀಲಿಸಿದ ಉತ್ತರಗಳನ್ನು ಪಡೆಯಿರಿ.",
+  "com_auth_error_login_title": "ಲಾಗಿನ್ ಆಗಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+  "com_auth_error_login_rl_title": "ಹಲವಾರು ಲಾಗಿನ್ ಪ್ರಯತ್ನಗಳು",
+  "com_auth_error_register_title": "ನಿಮ್ಮ ಖಾತೆಯನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+  "com_auth_verification_pending_title": "ನಿಮ್ಮ ಖಾತೆಯ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ.",
+  "com_auth_verification_pending_desc": "ನಿರ್ವಾಹಕರು ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅನುಮೋದಿಸಬೇಕು.",
+  "com_auth_request_verification": "ಪರಿಶೀಲನೆಗೆ ವಿನಂತಿಸಿ",
+  "com_auth_requesting_verification": "ವಿನಂತಿ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…",
+  "com_auth_verification_request_sent": "ಪರಿಶೀಲನೆ ವಿನಂತಿಯನ್ನು ನಿರ್ವಾಹಕರಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+  "com_auth_or": "ಅಥವಾ"
 }

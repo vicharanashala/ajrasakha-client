@@ -2287,5 +2287,22 @@
   "com_ui_weather_updated": "अपडेट भेल {{0}}",
   "com_ui_weather_view_forecast": "पूर्वानुमान देखू",
   "com_ui_weather_wind": "हवा",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "अपन पूरा नाम लिखू",
+  "com_auth_placeholder_username": "उपयोगकर्ता नाम चुनू",
+  "com_auth_placeholder_password": "अपन पासवर्ड लिखू",
+  "com_auth_placeholder_new_password": "कम सँ कम 8 अक्षर",
+  "com_auth_placeholder_confirm_password": "पासवर्ड फेर सँ लिखू",
+  "com_auth_login_headline": "अहाँक खेतीक विशेषज्ञ, बस एकटा प्रश्नक दूरी पर।",
+  "com_auth_login_subtitle": "बुद्धिमानी सँ खेती करू। नीक जेकाँ उपजाउ। अपन भाषा मे बाजि क’ पूछू आ कृषि विशेषज्ञ द्वारा जाँचल उत्तर पाउ।",
+  "com_auth_register_subtitle": "अपन भाषा मे बाजि क’ पूछू आ कृषि विशेषज्ञ द्वारा जाँचल उत्तर पाउ।",
+  "com_auth_error_login_title": "लॉगिन नहि भ’ सकल",
+  "com_auth_error_login_rl_title": "बहुत रास लॉगिन प्रयास",
+  "com_auth_error_register_title": "अहाँक खाता नहि बनि सकल",
+  "com_auth_verification_pending_title": "अहाँक खाताक सत्यापन लंबित अछि।",
+  "com_auth_verification_pending_desc": "एकटा व्यवस्थापक केँ अहाँक खाता स्वीकृत करय पड़त।",
+  "com_auth_request_verification": "सत्यापनक अनुरोध करू",
+  "com_auth_requesting_verification": "अनुरोध पठाओल जा रहल अछि…",
+  "com_auth_verification_request_sent": "सत्यापनक अनुरोध व्यवस्थापक केँ पठाओल गेल।",
+  "com_auth_or": "वा"
 }

@@ -2292,5 +2292,22 @@
   "com_ui_weather_updated": "अपडेट गरियो {{0}}",
   "com_ui_weather_view_forecast": "पूर्वानुमान हेर्नुहोस्",
   "com_ui_weather_wind": "हावा",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "आफ्नो पूरा नाम लेख्नुहोस्",
+  "com_auth_placeholder_username": "प्रयोगकर्ता नाम छान्नुहोस्",
+  "com_auth_placeholder_password": "आफ्नो पासवर्ड लेख्नुहोस्",
+  "com_auth_placeholder_new_password": "कम्तिमा ८ वर्ण",
+  "com_auth_placeholder_confirm_password": "पासवर्ड फेरि लेख्नुहोस्",
+  "com_auth_login_headline": "तपाईंको खेती विशेषज्ञ, बस एउटा प्रश्नको दूरीमा।",
+  "com_auth_login_subtitle": "स्मार्ट तरिकाले खेती गर्नुहोस्। राम्रोसँग उब्जाउनुहोस्। आफ्नै भाषामा बोलेर सोध्नुहोस् र कृषि विशेषज्ञहरूले जाँचेका उत्तर पाउनुहोस्।",
+  "com_auth_register_subtitle": "आफ्नै भाषामा बोलेर सोध्नुहोस् र कृषि विशेषज्ञहरूले जाँचेका उत्तर पाउनुहोस्।",
+  "com_auth_error_login_title": "लगइन गर्न सकिएन",
+  "com_auth_error_login_rl_title": "धेरै लगइन प्रयासहरू",
+  "com_auth_error_register_title": "तपाईंको खाता बनाउन सकिएन",
+  "com_auth_verification_pending_title": "तपाईंको खाताको प्रमाणीकरण बाँकी छ।",
+  "com_auth_verification_pending_desc": "प्रशासकले तपाईंको खाता स्वीकृत गर्नुपर्छ।",
+  "com_auth_request_verification": "प्रमाणीकरणको अनुरोध गर्नुहोस्",
+  "com_auth_requesting_verification": "अनुरोध पठाउँदै…",
+  "com_auth_verification_request_sent": "प्रमाणीकरण अनुरोध प्रशासकहरूलाई पठाइयो।",
+  "com_auth_or": "वा"
 }

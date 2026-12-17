@@ -2289,5 +2289,22 @@
   "com_ui_weather_updated": "Шинэчлэгдсэн {{0}}",
   "com_ui_weather_view_forecast": "Урьдчилсан мэдээг харах",
   "com_ui_weather_wind": "Салхи",
-  "com_ui_weather_wind_value": "{{0}} km/h"
+  "com_ui_weather_wind_value": "{{0}} km/h",
+  "com_auth_placeholder_full_name": "নহাক্কী মপুং ফাবা মিং ইয়ু",
+  "com_auth_placeholder_username": "য়ুজরনেম অমা খনবিয়ু",
+  "com_auth_placeholder_password": "নহাক্কী পাসওয়ার্ড ইয়ু",
+  "com_auth_placeholder_new_password": "খ্বাইদগী য়ামদ্রবদা ক্যারেক্টার 8",
+  "com_auth_placeholder_confirm_password": "পাসওয়ার্ড অমুক হন্না ইয়ু",
+  "com_auth_login_headline": "নহাক্কী লৌমী ওইবা এক্সপর্ট, ৱাহং অমখক্তা।",
+  "com_auth_login_subtitle": "শিংখৎলবা মওংদা লৌ উবিয়ু। হেন্না ফবা থোকহনবিয়ু। নহাক্কী লোলদা ৱা ঙাংদুনা হংবিয়ু অমসুং লৌউ-শিংউগী এক্সপর্টশিংনা য়েংশিনবা পাউখুম ফংবিয়ু।",
+  "com_auth_register_subtitle": "নহাক্কী লোলদা ৱা ঙাংদুনা হংবিয়ু অমসুং লৌউ-শিংউগী এক্সপর্টশিংনা য়েংশিনবা পাউখুম ফংবিয়ু।",
+  "com_auth_error_login_title": "লগইন তৌবা ঙমদ্রে",
+  "com_auth_error_login_rl_title": "লগইন তৌনবা য়াম্না হোৎনখ্রে",
+  "com_auth_error_register_title": "নহাক্কী একাউন্ট শেম্বা ঙমদ্রে",
+  "com_auth_verification_pending_title": "নহাক্কী একাউন্টগী ভেরিফিকেসন পেন্দিং ওই লৈরি।",
+  "com_auth_verification_pending_desc": "এডমিন অমনা নহাক্কী একাউন্ট অয়াবা পীবা মথৌ তাই।",
+  "com_auth_request_verification": "ভেরিফিকেসন হায়জবিয়ু",
+  "com_auth_requesting_verification": "হায়জবা থারি…",
+  "com_auth_verification_request_sent": "ভেরিফিকেসনগী হায়জবা এডমিনশিংদা থাখ্রে।",
+  "com_auth_or": "নত্রগা"
 }
