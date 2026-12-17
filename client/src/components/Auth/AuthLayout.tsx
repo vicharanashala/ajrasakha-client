@@ -162,7 +162,7 @@ function AuthLayout({
             leaveTo="opacity-0 scale-95"
           >
             <div className="fixed inset-0 flex items-center justify-center p-4">
-              <DialogPanel className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10">
+              <DialogPanel className="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 dark:bg-gray-900 dark:ring-white/10">
                 <DialogTitle as="div" className="flex items-start gap-3 border-b border-gray-200 p-5 sm:p-6 dark:border-gray-800">
                   {/* Icon tile keeps the dialog tied to the language button that opens it. */}
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-green-600/10 text-green-600 dark:bg-green-400/10 dark:text-green-400">

@@ -77,6 +77,31 @@ export const ThemeSelector = ({
   );
 };
 
+/** English names for language codes that are not standard tags, so Intl cannot name them. */
+const CUSTOM_LANGUAGE_NAMES: Record<string, string> = {
+  'as2-IN': 'Bodo',
+  'as3-IN': 'Dogri',
+};
+
+// Returns the English name of a language code, shown under its native name in the picker.
+// Returns null when there is no name or it would only repeat the label (e.g. "English").
+function getEnglishLanguageName(code: string, label: string): string | null {
+  if (code === 'auto') {
+    return null;
+  }
+  let name: string | undefined = CUSTOM_LANGUAGE_NAMES[code];
+  if (!name) {
+    try {
+      name = new Intl.DisplayNames(['en'], { type: 'language' }).of(code);
+    } catch {
+      name = undefined;
+    }
+  }
+  // Intl adds the region, e.g. "Hindi (India)"; the picker only needs the language.
+  const shortName = name?.replace(/\s*\(.*\)$/, '');
+  return shortName && !label.toLowerCase().includes(shortName.toLowerCase()) ? shortName : null;
+}
+
 export const LangSelector = ({
   langcode,
   onChange,
@@ -139,7 +164,12 @@ export const LangSelector = ({
     const allOptions = defaultLanguageOptions || languageOptions;
     const term = languageQuery.trim().toLowerCase();
     const visibleOptions = term
-      ? allOptions.filter((o) => o.label.toLowerCase().includes(term))
+      ? allOptions.filter((o) =>
+          // Matches the native name or the English name, so "tamil" finds தமிழ்.
+          [o.label, getEnglishLanguageName(o.value, o.label) ?? ''].some((name) =>
+            name.toLowerCase().includes(term),
+          ),
+        )
       : allOptions;
     return (
       <div>
@@ -158,7 +188,7 @@ export const LangSelector = ({
         <ul
           role="listbox"
           aria-label={localize('com_nav_language')}
-          className="grid max-h-[45vh] grid-cols-1 gap-1 overflow-y-auto pr-1 sm:grid-cols-2"
+          className="grid max-h-[50vh] grid-cols-2 gap-2 overflow-y-auto p-0.5 pr-1 sm:grid-cols-3"
         >
           {visibleOptions.length === 0 && (
             <li className="col-span-full px-3 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
@@ -167,6 +197,7 @@ export const LangSelector = ({
           )}
           {visibleOptions.map((option) => {
             const selected = option.value === langcode;
+            const englishName = getEnglishLanguageName(option.value, option.label);
             return (
               <li key={option.value}>
                 <button
@@ -174,18 +205,20 @@ export const LangSelector = ({
                   role="option"
                   aria-selected={selected}
                   onClick={() => onChange(option.value)}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 ${
+                  className={`relative flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 ${
                     selected
-                      ? 'border-green-600/40 bg-green-600/10 font-medium text-gray-900 dark:text-gray-100'
-                      : 'border-gray-200 text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800'
+                      ? 'border-2 border-green-600 bg-green-600/10 text-gray-900 dark:border-green-400 dark:bg-green-400/10 dark:text-gray-100'
+                      : 'border-gray-200 text-gray-900 hover:border-green-600 dark:border-gray-700 dark:text-gray-100 dark:hover:border-green-400'
                   }`}
                 >
-                  <span className="truncate">{option.label}</span>
+                  <span className="text-lg font-semibold leading-snug">{option.label}</span>
+                  {englishName && (
+                    <span className="text-xs text-gray-500 dark:text-gray-400">{englishName}</span>
+                  )}
                   {selected && (
-                    <Check
-                      className="size-4 shrink-0 text-green-600 dark:text-green-400"
-                      aria-hidden="true"
-                    />
+                    <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-green-600 text-white dark:bg-green-400 dark:text-gray-900">
+                      <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+                    </span>
                   )}
                 </button>
               </li>
