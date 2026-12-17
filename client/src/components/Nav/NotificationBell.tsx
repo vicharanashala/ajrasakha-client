@@ -26,6 +26,7 @@ import { useLocalize, useNewConvo } from '~/hooks';
 import { clearMessagesCache, cn } from '~/utils';
 import useNotifications, { AppNotification } from '~/hooks/useNotifications';
 import store from '~/store';
+import BrandGlow from '~/components/BrandGlow';
 
 type Localize = ReturnType<typeof useLocalizeHook>;
 
@@ -269,8 +270,10 @@ function NotificationBell({ collapsed = false }: { collapsed?: boolean }) {
       <OGDialog open={open} onOpenChange={handleOpenChange} triggerRef={buttonRef}>
         <OGDialogContent
           showCloseButton
-          className="notification-modal-shell flex flex-col gap-0 overflow-hidden p-0 w-11/12 sm:w-[450px] max-w-lg h-[75vh] sm:h-[600px] max-h-[800px]"
+          className="notification-modal-shell isolate flex flex-col gap-0 overflow-hidden p-0 w-11/12 sm:w-[450px] max-w-lg h-[75vh] sm:h-[600px] max-h-[800px]"
         >
+          {/* Faint brand green circles, same as the account menu and its dialogs. */}
+          <BrandGlow withTopWash={false} />
           <OGDialogHeader className="flex shrink-0 flex-row items-center justify-between gap-3 space-y-0 border-b border-border-light py-4 pl-5 pr-14 text-left sm:pl-6">
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-green-600/15 text-green-600 dark:text-green-400">

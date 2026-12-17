@@ -203,7 +203,8 @@ const TwoFactorAuthentication: React.FC = () => {
       <DisableTwoFactorToggle
         enabled={!!user?.twoFactorEnabled}
         onChange={() => setDialogOpen(true)}
-        disabled={isVerifying || isDisabling || isGenerating}
+        // Turned off for now: shown but cannot be used.
+        disabled
         buttonRef={buttonRef}
       />
 

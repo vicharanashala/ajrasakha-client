@@ -30,7 +30,8 @@ function Account() {
         </>
       )}
       <div className="pb-3">
-        <DeleteAccount />
+        {/* Turned off for now: shown but cannot be used. */}
+        <DeleteAccount disabled />
       </div>
     </div>
   );

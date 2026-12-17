@@ -12,7 +12,8 @@ export default function ArchivedChats() {
       <div>{localize('com_nav_archived_chats')}</div>
       <OGDialog open={isOpen} onOpenChange={setIsOpen}>
         <OGDialogTrigger asChild>
-          <Button variant="outline" aria-label="Archived chats">
+          {/* Turned off for now: shown but cannot be used. */}
+          <Button variant="outline" aria-label="Archived chats" disabled>
             {localize('com_ui_manage')}
           </Button>
         </OGDialogTrigger>

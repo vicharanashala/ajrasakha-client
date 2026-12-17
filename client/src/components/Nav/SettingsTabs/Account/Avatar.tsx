@@ -169,7 +169,8 @@ function Avatar() {
       <div className="flex items-center justify-between">
         <span>{localize('com_nav_profile_picture')}</span>
         <OGDialogTrigger asChild>
-          <Button variant="outline">
+          {/* Turned off for now: shown but cannot be used. */}
+          <Button variant="outline" disabled>
             <FileImage className="mr-2 flex w-[22px] items-center" aria-hidden="true" />
             <span>{localize('com_nav_change_picture')}</span>
           </Button>

@@ -329,6 +329,8 @@ function General() {
             localizationKey={config.localizationKey}
             hoverCardText={config.hoverCardText}
             switchId={config.switchId}
+            // Turned off for now: shown but cannot be changed.
+            disabled
           />
         </div>
       ))}

@@ -33,6 +33,8 @@ type SettingsTab = {
   icon: React.JSX.Element;
   label: TranslationKeys;
   content: React.ReactNode;
+  /** Shown in the list but cannot be opened. */
+  disabled?: boolean;
 };
 
 export default function Settings({ open, onOpenChange }: TDialogProps) {
@@ -68,18 +70,21 @@ export default function Settings({ open, onOpenChange }: TDialogProps) {
       icon: <MessageSquare className="icon-sm" aria-hidden="true" />,
       label: 'com_nav_setting_chat',
       content: <Chat />,
+      disabled: true,
     },
     {
       value: SettingsTabValues.COMMANDS,
       icon: <Command className="icon-sm" aria-hidden="true" />,
       label: 'com_nav_commands',
       content: <Commands />,
+      disabled: true,
     },
     {
       value: SettingsTabValues.SPEECH,
       icon: <SpeechIcon className="icon-sm" aria-hidden="true" />,
       label: 'com_nav_setting_speech',
       content: <Speech />,
+      disabled: true,
     },
     ...(hasAnyPersonalizationFeature
       ? [
@@ -93,6 +98,7 @@ export default function Settings({ open, onOpenChange }: TDialogProps) {
                 hasAnyPersonalizationFeature={hasAnyPersonalizationFeature}
               />
             ),
+            disabled: true,
           },
         ]
       : ([] as SettingsTab[])),
@@ -101,6 +107,7 @@ export default function Settings({ open, onOpenChange }: TDialogProps) {
       icon: <DataIcon />,
       label: 'com_nav_setting_data',
       content: <Data />,
+      disabled: true,
     },
     ...(startupConfig?.balance?.enabled
       ? [
@@ -123,7 +130,8 @@ export default function Settings({ open, onOpenChange }: TDialogProps) {
   const activeTabMeta = settingsTabs.find((tab) => tab.value === activeTab) ?? settingsTabs[0];
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    const tabs = settingsTabs.map((tab) => tab.value);
+    // Arrow keys move between the tabs that can be opened.
+    const tabs = settingsTabs.filter((tab) => !tab.disabled).map((tab) => tab.value);
     const currentIndex = tabs.indexOf(activeTab);
 
     switch (event.key) {
@@ -179,6 +187,9 @@ export default function Settings({ open, onOpenChange }: TDialogProps) {
               className={cn(
                 'relative isolate flex w-full flex-col overflow-hidden rounded-2xl border border-border-light bg-surface-dialog shadow-2xl backdrop-blur-2xl animate-in',
                 'h-[85vh] md:h-[600px] md:max-h-[85vh] md:w-[720px]',
+                // Switches on every settings tab turn brand green when on, with a green focus ring.
+                '[&_button[role=switch][data-state=checked]]:bg-green-600 dark:[&_button[role=switch][data-state=checked]]:bg-green-500',
+                '[&_button[role=switch]:focus-visible]:ring-green-600 dark:[&_button[role=switch]:focus-visible]:ring-green-400',
               )}
             >
               <BrandGlow withTopWash={false} />
@@ -237,15 +248,16 @@ export default function Settings({ open, onOpenChange }: TDialogProps) {
                     aria-label={localize('com_nav_settings')}
                     className="min-h-0 flex-1 overflow-y-auto p-2"
                   >
-                    {settingsTabs.map(({ value, icon, label }) => (
+                    {settingsTabs.map(({ value, icon, label, disabled }) => (
                       <button
                         key={value}
                         type="button"
+                        disabled={disabled}
                         onClick={() => {
                           setActiveTab(value);
                           setShowMobileDetail(true);
                         }}
-                        className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-border-xheavy active:bg-surface-tertiary"
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-border-xheavy active:bg-surface-tertiary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:active:bg-transparent"
                       >
                         <span className="flex flex-shrink-0 items-center justify-center text-text-secondary">
                           {icon}
@@ -271,16 +283,20 @@ export default function Settings({ open, onOpenChange }: TDialogProps) {
                     className="flex w-56 flex-shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border-light p-3"
                     onKeyDown={handleKeyDown}
                   >
-                    {settingsTabs.map(({ value, icon, label }) => (
+                    {settingsTabs.map(({ value, icon, label, disabled }) => (
                       <Tabs.Trigger
                         key={value}
+                        disabled={disabled}
                         className={cn(
                           'group relative flex w-full items-center justify-start gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200 ease-in-out',
                           'text-text-secondary hover:bg-gray-500/10 hover:text-text-primary',
                           'dark:hover:bg-gray-400/10',
                           'focus:outline-none focus-visible:ring-2 focus-visible:ring-border-xheavy',
-                          'radix-state-active:bg-gray-500/15 radix-state-active:text-text-primary',
-                          'dark:radix-state-active:bg-gray-400/15 dark:radix-state-active:text-gray-200',
+                          // Selected tab in the brand green, like the rest of the app.
+                          'radix-state-active:bg-green-600/10 radix-state-active:text-green-700',
+                          'dark:radix-state-active:bg-green-400/10 dark:radix-state-active:text-green-400',
+                          // Turned off tabs stay visible but cannot be opened.
+                          'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-text-secondary',
                         )}
                         value={value}
                         ref={(el) => (tabRefs.current[value] = el)}

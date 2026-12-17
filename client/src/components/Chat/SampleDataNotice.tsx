@@ -1,4 +1,4 @@
-import { TestTubeDiagonal } from 'lucide-react';
+import { TestTube } from 'lucide-react';
 import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
 
@@ -18,7 +18,7 @@ export default function SampleDataNotice({ className }: { className?: string }) 
         className,
       )}
     >
-      <TestTubeDiagonal className="size-3 shrink-0" aria-hidden="true" />
+      <TestTube className="size-3 shrink-0" aria-hidden="true" />
       <span aria-hidden="true">{localize('com_ui_sample_data')}</span>
       <span className="sr-only">{notice}</span>
     </span>
