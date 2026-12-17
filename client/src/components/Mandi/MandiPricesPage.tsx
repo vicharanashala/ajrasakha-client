@@ -11,6 +11,7 @@ import {
   Search,
   Store,
 } from 'lucide-react';
+import SampleDataNotice from '~/components/Chat/SampleDataNotice';
 import type { TranslationKeys } from '~/hooks';
 import { useLocalize } from '~/hooks';
 import useDebounce from '~/hooks/Input/useDebounce';
@@ -126,7 +127,12 @@ export default function MandiPricesPage() {
   const showList = isWide || !selectedMandi;
   const showPrices = isWide || !!selectedMandi;
 
+  // Either list coming back as sample data is enough to label the page.
+  const isSample = !!(mandis.data?.isSample || prices.data?.isSample);
+
   return (
+    <>
+    {isSample && <SampleDataNotice className="mt-4 shrink-0" />}
     <div className="flex min-h-0 flex-1 flex-col gap-4 pt-4 md:flex-row md:gap-6">
       {showList && (
         <aside className="flex min-h-0 flex-col gap-3 md:w-80 md:shrink-0 md:border-e md:border-border-light md:pe-6">
@@ -301,6 +307,7 @@ export default function MandiPricesPage() {
         </section>
       )}
     </div>
+    </>
   );
 }
 

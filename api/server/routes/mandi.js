@@ -215,7 +215,8 @@ router.get('/nearby', requireJwtAuth, async (req, res) => {
     const mandis = DUMMY_MANDIS.filter((m) => !term || m.name.includes(term)).map((m) =>
       toMandi({ ...m, updated_time: m.updatedDaysAgo === null ? null : daysAgo(m.updatedDaysAgo) }),
     );
-    return res.status(200).json(paginate(mandis, page, limit));
+    // isSample tells the app to label these mandis as sample data.
+    return res.status(200).json({ ...paginate(mandis, page, limit), isSample: true });
   }
 
   const coordinates = getFarmerCoordinates(req.user);
@@ -266,7 +267,10 @@ router.get('/:mandiId/prices', requireJwtAuth, async (req, res) => {
     const matching = all.filter(
       (p) => !term || p.crop.includes(term) || (p.variety ?? '').toLowerCase().includes(term),
     );
-    return res.status(200).json(paginate(sortPrices(matching, sort).map(toPrice), page, limit));
+    return res.status(200).json({
+      ...paginate(sortPrices(matching, sort).map(toPrice), page, limit),
+      isSample: true,
+    });
   }
 
   const params = { sort, page, limit };

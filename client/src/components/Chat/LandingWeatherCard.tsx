@@ -23,6 +23,7 @@ import { useAuthContext, useLocalize } from '~/hooks';
 import type { TranslationKeys } from '~/hooks';
 import { cn } from '~/utils';
 import store from '~/store';
+import SampleDataNotice from './SampleDataNotice';
 import { AnimatedTemperature, RefreshProgressBar, ShakeOnMount, Shimmer } from './WeatherStatus';
 
 /** Shown in place of a reading the station did not report. */
@@ -570,7 +571,10 @@ export default function LandingWeatherCard({
 
       {/* Header: title on the left, location and refresh on the right. */}
       <div className="relative flex items-center justify-between gap-3">
-        <h2 className="text-sm text-text-secondary">{localize('com_ui_weather_today')}</h2>
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 className="truncate text-sm text-text-secondary">{localize('com_ui_weather_today')}</h2>
+          {weather?.isSample && <SampleDataNotice variant="pill" />}
+        </div>
         <div className="flex min-w-0 items-center gap-1">
           {/* Location and the "Refreshed" note share one cell and cross-fade: the note shows
               while the refresh button rests, the location the rest of the time. */}

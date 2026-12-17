@@ -40,6 +40,8 @@ export interface MandiPagination {
 export interface MandiListResponse<T> {
   data: T[];
   pagination: MandiPagination;
+  /** True when the server sent sample data instead of real mandi data. */
+  isSample?: boolean;
 }
 
 /** Ways the price list can be sorted, as the Mandi API accepts them. */

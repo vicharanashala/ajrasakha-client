@@ -5,6 +5,7 @@ import type { TranslationKeys } from '~/hooks';
 import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
 import MandiPricesPage from '~/components/Mandi/MandiPricesPage';
+import ForecastPage from '~/components/Weather/ForecastPage';
 import LandingSectionHeading from './LandingSectionHeading';
 import {
   LANDING_ENTRANCE_DELAYS_MS,
@@ -37,12 +38,12 @@ const QUICK_ACTIONS: QuickAction[] = [
     labelKey: 'com_ui_landing_action_forecast',
     icon: CloudSun,
     backgroundIcon: Cloud,
-    comingSoon: true,
+    comingSoon: false,
   },
 ];
 
 /** Landing section with the quick action cards. Each card opens a full screen page: Mandi
- *  prices shows nearby mandis and their crop prices; Forecast is a placeholder until it is built. */
+ *  prices shows nearby mandis and their crop prices; Forecast shows the 7 day IMD forecast. */
 export default function LandingQuickActions() {
   const localize = useLocalize();
   // The action whose page is open, or null when no page is open.
@@ -138,6 +139,8 @@ export default function LandingQuickActions() {
               </OGDialogTitle>
               {activeAction.id === 'mandi-prices' ? (
                 <MandiPricesPage />
+              ) : activeAction.id === 'forecast' ? (
+                <ForecastPage />
               ) : (
                 <div className="flex flex-1 items-center justify-center text-center text-text-secondary">
                   {localize('com_ui_landing_page_coming_soon')}

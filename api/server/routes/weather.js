@@ -77,14 +77,15 @@ function getProxyOptions() {
   return { httpAgent: cachedProxyAgent, httpsAgent: cachedProxyAgent, proxy: false };
 }
 
-// Builds the weather service URL from AGENT_HOST_IP and the fixed port, or null when the host is missing.
-function getWeatherServiceUrl() {
+// Builds a weather service URL from AGENT_HOST_IP, the fixed port and the given path (live
+// weather by default), or null when the host is missing.
+function getWeatherServiceUrl(path = '/live') {
   const host = cleanEnvValue(process.env.AGENT_HOST_IP).replace(/\/+$/, '');
   if (!host) {
     return null;
   }
   const base = /^https?:\/\//.test(host) ? host : `http://${host}`;
-  return `${base}:${WEATHER_SERVICE_PORT}/live`;
+  return `${base}:${WEATHER_SERVICE_PORT}${path}`;
 }
 
 // Reads the farmer's saved coordinates. The database stores latitude and longitude, and the
@@ -124,7 +125,8 @@ function toWeatherResponse(data) {
 router.get('/', requireJwtAuth, async (req, res) => {
   if (USE_DUMMY_WEATHER) {
     res.set('Cache-Control', 'no-store');
-    return res.status(200).json(toWeatherResponse(buildDummyWeather()));
+    // isSample tells the app to label this reading as sample data.
+    return res.status(200).json({ ...toWeatherResponse(buildDummyWeather()), isSample: true });
   }
 
   const serviceUrl = getWeatherServiceUrl();
@@ -171,6 +173,138 @@ router.get('/', requireJwtAuth, async (req, res) => {
       message: error.message,
     });
     return res.status(502).json({ message: 'Weather is unavailable right now' });
+  }
+});
+
+
+/* ---------- 7 day forecast (IMD), GET /api/weather/forecast ---------- */
+
+// Temporary: while true the forecast endpoint returns a sample IMD forecast in the same shape,
+// so the forecast page can be built without the forecast service. Set to false to use it.
+const USE_DUMMY_FORECAST = true;
+
+// Area the IMD forecast covers (India); the service rejects points outside it.
+const FORECAST_LAT_RANGE = [6.7, 37.1];
+const FORECAST_LON_RANGE = [68.1167, 97.4167];
+
+// Normalised condition codes the forecast service sends; anything else becomes "unknown".
+const FORECAST_CONDITION_CODES = [
+  'clear', 'partly_cloudy', 'cloudy', 'haze', 'fog', 'rain', 'thunderstorm', 'duststorm',
+  'snow', 'windy', 'hot', 'heat_wave', 'cold_wave', 'unknown',
+];
+
+const toStringOrNull = (value) => (typeof value === 'string' && value ? value : null);
+
+// Keeps only the documented fields of one forecast day.
+const toForecastDay = (day) => ({
+  date: toStringOrNull(day?.date),
+  day: toStringOrNull(day?.day),
+  dayIndex: toNumberOrNull(day?.dayIndex),
+  minTemperature: toNumberOrNull(day?.minTemperature),
+  maxTemperature: toNumberOrNull(day?.maxTemperature),
+  weatherCondition: toStringOrNull(day?.weatherCondition),
+  conditionCode: FORECAST_CONDITION_CODES.includes(day?.conditionCode) ? day.conditionCode : 'unknown',
+  rainPossible: day?.rainPossible === true,
+  sunrise: toStringOrNull(day?.sunrise),
+  sunset: toStringOrNull(day?.sunset),
+});
+
+// Keeps only the documented top level forecast fields.
+const toForecastResponse = (data) => ({
+  source: toStringOrNull(data?.source) ?? 'imd',
+  stationName: toStringOrNull(data?.station_name),
+  stationDistanceKm: toNumberOrNull(data?.station_distance_km),
+  issuedFor: toStringOrNull(data?.issued_for),
+  daysAvailable: toNumberOrNull(data?.days_available) ?? 0,
+  isCached: data?.is_cached === true,
+  warnings: Array.isArray(data?.warnings) ? data.warnings.filter((w) => typeof w === 'string') : [],
+  forecast: Array.isArray(data?.forecast) ? data.forecast.map(toForecastDay) : [],
+});
+
+// Sample days: [conditionCode, IMD text, min °C, max °C, rain possible].
+const DUMMY_FORECAST_DAYS = [
+  ['partly_cloudy', 'Partly cloudy sky with possibility of rain or Thunderstorm', 23, 32, true],
+  ['haze', 'Partly cloudy sky with haze', 22, 33, false],
+  ['clear', 'Mainly clear sky', 21, 33, false],
+  ['thunderstorm', 'Generally cloudy sky with Thunderstorm', 22, 29, true],
+  ['rain', 'Generally cloudy sky with light rain', 22, 28, true],
+  ['cloudy', 'Generally cloudy sky', 23, 30, false],
+];
+
+// Builds a sample 6 day IMD forecast starting today (India time), like IMD often sends.
+function buildDummyForecast() {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const forecast = DUMMY_FORECAST_DAYS.map(([conditionCode, text, min, max, rain], index) => {
+    const date = new Date(Date.now() + index * dayMs);
+    return {
+      date: date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }),
+      day: date.toLocaleDateString('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }),
+      dayIndex: index,
+      minTemperature: min,
+      maxTemperature: max,
+      weatherCondition: text,
+      conditionCode,
+      rainPossible: rain,
+      sunrise: index === 0 ? '06:16' : null,
+      sunset: index === 0 ? '17:43' : null,
+    };
+  });
+  return {
+    source: 'imd',
+    station_name: 'Sample station',
+    station_distance_km: 7.44,
+    issued_for: forecast[0].date,
+    days_available: forecast.length,
+    is_cached: false,
+    warnings: [`partial_forecast:${forecast.length}_of_7_days`],
+    forecast,
+  };
+}
+
+// Returns up to 7 days of IMD forecast for the signed in farmer's saved location.
+router.get('/forecast', requireJwtAuth, async (req, res) => {
+  // No browser caching, for the same reason as live weather: it must follow location changes.
+  res.set('Cache-Control', 'no-store');
+  if (USE_DUMMY_FORECAST) {
+    return res.status(200).json({ ...toForecastResponse(buildDummyForecast()), isSample: true });
+  }
+
+  const serviceUrl = getWeatherServiceUrl('/weather-forecast');
+  if (!serviceUrl) {
+    logger.error('[weather] AGENT_HOST_IP is not set');
+    return res.status(500).json({ message: 'Weather service is not configured' });
+  }
+
+  const coordinates = getFarmerCoordinates(req.user);
+  if (!coordinates) {
+    return res.status(404).json({ message: 'Farmer location is not set' });
+  }
+  const { lat, long } = coordinates;
+  const isInIndia =
+    lat >= FORECAST_LAT_RANGE[0] && lat <= FORECAST_LAT_RANGE[1] &&
+    long >= FORECAST_LON_RANGE[0] && long <= FORECAST_LON_RANGE[1];
+  if (!isInIndia) {
+    return res.status(400).json({ message: 'Forecast is only available for locations in India' });
+  }
+
+  const requestUrl = `${serviceUrl}?${new URLSearchParams({ lat: String(lat), lon: String(long) })}`;
+  try {
+    const { data } = await axios.get(requestUrl, {
+      headers: { accept: 'application/json' },
+      timeout: WEATHER_REQUEST_TIMEOUT_MS,
+      ...getProxyOptions(),
+    });
+    return res.status(200).json(toForecastResponse(data));
+  } catch (error) {
+    // Upstream details stay in the server log only.
+    logger.error(`[weather] Failed to fetch forecast from ${requestUrl}`, {
+      viaProxy: !!cachedProxyAgent,
+      code: error.code,
+      status: error.response?.status,
+      data: error.response?.data,
+      message: error.message,
+    });
+    return res.status(502).json({ message: 'Forecast is unavailable right now' });
   }
 });
 
