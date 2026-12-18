@@ -1,14 +1,10 @@
 const express = require('express');
 const axios = require('axios');
+const { HttpsProxyAgent } = require('https-proxy-agent');
 const { logger } = require('@librechat/data-schemas');
 const { requireJwtAuth } = require('~/server/middleware');
 
 const router = express.Router();
-
-// Temporary: while true the endpoints skip the Mandi API and return sample data in the same
-// shape, so the mandi page can be built without MANDI_API_URL, MANDI_API_KEY or a saved farm
-// location. Set to false to use the real Mandi API.
-const USE_DUMMY_MANDI = true;
 
 // How long to wait for the Mandi API before giving up.
 const MANDI_REQUEST_TIMEOUT_MS = 10000;
@@ -23,6 +19,23 @@ const MANDI_ID_PATTERN = /^[a-f0-9]{24}$/i;
 
 // Removes surrounding quotes some .env files keep around values.
 const cleanEnvValue = (value) => (value || '').trim().replace(/^["']|["']$/g, '');
+
+// Proxy agent built once from PROXY. Undefined while not created, null when PROXY is empty.
+let cachedProxyAgent;
+
+// Sends the request through PROXY when it is set, as the weather route does: on Cloud Run the
+// Mandi API is only reachable over the Tailscale network, through Tailscale's proxy.
+function getProxyOptions() {
+  if (cachedProxyAgent === undefined) {
+    const proxyUrl = cleanEnvValue(process.env.PROXY);
+    cachedProxyAgent = proxyUrl ? new HttpsProxyAgent(proxyUrl) : null;
+  }
+  if (!cachedProxyAgent) {
+    return {};
+  }
+  // proxy: false stops axios applying its own env proxy handling on top of the agent.
+  return { httpAgent: cachedProxyAgent, httpsAgent: cachedProxyAgent, proxy: false };
+}
 
 // Reads the farmer's saved coordinates, the same way the weather route does.
 function getFarmerCoordinates(user) {
@@ -86,82 +99,7 @@ const toPrice = (price) => ({
   stale: price?.stale === true,
 });
 
-/* ---------- Sample data, used while USE_DUMMY_MANDI is on ---------- */
-
-// Returns the date that many days before today as YYYY-MM-DD, in India time.
-function daysAgo(days) {
-  const date = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-  return date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-}
-
-// Sample mandis, nearest first. The last one has no prices, like a real mandi can.
-const DUMMY_MANDIS = [
-  { id: '6a42036c9596217d979efa01', name: 'thrissur apmc', distance_km: 2.4, updatedDaysAgo: 0 },
-  { id: '6a42036c9596217d979efa02', name: 'chalakudy market', distance_km: 9.8, updatedDaysAgo: 1 },
-  { id: '6a42036c9596217d979efa03', name: 'irinjalakuda market', distance_km: 17.3, updatedDaysAgo: 2 },
-  { id: '6a42036c9596217d979efa04', name: 'kunnamkulam market', distance_km: 21.6, updatedDaysAgo: 5 },
-  { id: '6a42036c9596217d979efa05', name: 'wadakkanchery market', distance_km: 26.1, updatedDaysAgo: null },
-];
-
-// Sample crop prices: [crop, variety, grade, unit, modal, max, min, age in days].
-const DUMMY_PRICE_ROWS = [
-  ['banana', 'nendran', null, 'Rs/quintal', 4200, 4600, 3800, 0],
-  ['banana', 'palayamthodan', null, 'Rs/quintal', 2600, 3000, 2300, 1],
-  ['coconut', 'local', null, 'Rs/nag', 28, 32, 24, 0],
-  ['copra', 'milling', 'fair average quality', 'Rs/quintal', 13800, 14200, 13400, 2],
-  ['paddy', 'jyothi', null, 'Rs/quintal', 2850, 2950, 2750, 1],
-  ['pepper', 'black', 'garbled', 'Rs/quintal', 62000, 64000, 60500, 4],
-  ['ginger', 'green', null, 'Rs/quintal', 5200, 5800, 4700, 0],
-  ['tapioca', 'local', null, 'Rs/quintal', 2400, 2700, 2100, 3],
-  ['amla', 'other', 'local', 'Rs/quintal', 4000, 5000, 3000, 1],
-  ['tomato', 'hybrid', null, 'Rs/quintal', 1800, 2200, 1500, 0],
-  ['bitter gourd', 'local', null, 'Rs/quintal', 3500, 4000, 3000, 6],
-  ['jackfruit', 'local', null, 'Rs/nag', 60, 80, 45, 2],
-];
-
-// Builds the sample price list for one mandi. Prices shift a little per mandi so each looks different.
-function buildDummyPrices(mandiIndex) {
-  const factor = 1 + (mandiIndex - 1) * 0.04;
-  return DUMMY_PRICE_ROWS.map(([crop, variety, grade, unit, modal, max, min, age], i) => ({
-    product_id: `6ae5c1cd3fb31865c9e98${String(100 + mandiIndex * 20 + i).padStart(3, '0')}`,
-    crop,
-    variety,
-    grade,
-    unit,
-    modal: Math.round(modal * factor),
-    max: Math.round(max * factor),
-    min: Math.round(min * factor),
-    price_date: daysAgo(age),
-    age_days: age,
-    stale: age > 3,
-  }));
-}
-
-// Sorts prices the way the Mandi API documents: crop A to Z, by modal price, or newest first.
-function sortPrices(prices, sort) {
-  const sorted = [...prices];
-  if (sort === 'price_high') {
-    sorted.sort((a, b) => (b.modal ?? -Infinity) - (a.modal ?? -Infinity));
-  } else if (sort === 'price_low') {
-    sorted.sort((a, b) => (a.modal ?? Infinity) - (b.modal ?? Infinity));
-  } else if (sort === 'newest') {
-    sorted.sort((a, b) => (a.age_days ?? Infinity) - (b.age_days ?? Infinity));
-  } else {
-    sorted.sort((a, b) => a.crop.localeCompare(b.crop));
-  }
-  return sorted;
-}
-
-// Cuts one page out of a list and returns it with pagination in the Mandi API's shape.
-function paginate(items, page, limit) {
-  const total = items.length;
-  return {
-    data: items.slice((page - 1) * limit, page * limit),
-    pagination: { total, page, limit, total_pages: Math.ceil(total / limit) },
-  };
-}
-
-/* ---------- Real Mandi API ---------- */
+/* ---------- Mandi API ---------- */
 
 // Calls the Mandi API with the key from the environment. Returns { status, data }.
 // Throws a tagged error when the API is not configured, so the route can answer 500.
@@ -177,6 +115,7 @@ async function callMandiApi(path, params) {
     params,
     headers: { accept: 'application/json', 'X-API-Key': apiKey },
     timeout: MANDI_REQUEST_TIMEOUT_MS,
+    ...getProxyOptions(),
   });
 }
 
@@ -200,9 +139,25 @@ function sendMandiError(res, error, label) {
   return res.status(502).json({ message: 'Mandi prices are unavailable right now' });
 }
 
+// Most pages of MAX_LIMIT mandis to read from the Mandi API for one request.
+const MAX_MANDI_PAGES = 5;
+
+// Returns every nearby mandi that has at least one price, nearest first. A mandi without a
+// price has no updated_time. The Mandi API cannot filter these out, so all its pages are read.
+async function fetchMandisWithPrices(params) {
+  const mandis = [];
+  let totalPages = 1;
+  for (let page = 1; page <= Math.min(totalPages, MAX_MANDI_PAGES); page++) {
+    const { data } = await callMandiApi('/v1/mandis/nearby', { ...params, page, limit: MAX_LIMIT });
+    mandis.push(...(Array.isArray(data?.data) ? data.data.map(toMandi) : []));
+    totalPages = toNumberOrNull(data?.pagination?.total_pages) ?? 1;
+  }
+  return mandis.filter((mandi) => mandi.updated_time);
+}
+
 /* ---------- Routes ---------- */
 
-// Lists mandis near the signed in farmer's saved location, nearest first.
+// Lists mandis with prices near the signed in farmer's saved location, nearest first.
 // Query: search, page, limit, radius_km (all optional).
 router.get('/nearby', requireJwtAuth, async (req, res) => {
   const page = toPositiveInt(req.query.page, 1);
@@ -210,20 +165,11 @@ router.get('/nearby', requireJwtAuth, async (req, res) => {
   const search = toSearchTerm(req.query.search);
   res.set('Cache-Control', 'no-store');
 
-  if (USE_DUMMY_MANDI) {
-    const term = search.toLowerCase();
-    const mandis = DUMMY_MANDIS.filter((m) => !term || m.name.includes(term)).map((m) =>
-      toMandi({ ...m, updated_time: m.updatedDaysAgo === null ? null : daysAgo(m.updatedDaysAgo) }),
-    );
-    // isSample tells the app to label these mandis as sample data.
-    return res.status(200).json({ ...paginate(mandis, page, limit), isSample: true });
-  }
-
   const coordinates = getFarmerCoordinates(req.user);
   if (!coordinates) {
     return res.status(404).json({ message: 'Farmer location is not set' });
   }
-  const params = { lat: coordinates.lat, lng: coordinates.lng, page, limit };
+  const params = { lat: coordinates.lat, lng: coordinates.lng };
   const radius = toPositiveInt(req.query.radius_km, 0, MAX_RADIUS_KM);
   if (radius) {
     params.radius_km = radius;
@@ -233,10 +179,15 @@ router.get('/nearby', requireJwtAuth, async (req, res) => {
   }
 
   try {
-    const { data } = await callMandiApi('/v1/mandis/nearby', params);
+    const mandis = await fetchMandisWithPrices(params);
     return res.status(200).json({
-      data: Array.isArray(data?.data) ? data.data.map(toMandi) : [],
-      pagination: toPagination(data?.pagination, limit),
+      data: mandis.slice((page - 1) * limit, page * limit),
+      pagination: {
+        total: mandis.length,
+        page,
+        limit,
+        total_pages: Math.ceil(mandis.length / limit),
+      },
     });
   } catch (error) {
     return sendMandiError(res, error, 'nearby mandis');
@@ -255,23 +206,6 @@ router.get('/:mandiId/prices', requireJwtAuth, async (req, res) => {
   const search = toSearchTerm(req.query.search);
   const sort = PRICE_SORTS.includes(req.query.sort) ? req.query.sort : 'crop';
   res.set('Cache-Control', 'no-store');
-
-  if (USE_DUMMY_MANDI) {
-    const mandiIndex = DUMMY_MANDIS.findIndex((m) => m.id === mandiId);
-    if (mandiIndex === -1) {
-      return res.status(404).json({ message: 'Mandi not found' });
-    }
-    // A mandi with no recent trade has no prices, as the real API can return.
-    const all = DUMMY_MANDIS[mandiIndex].updatedDaysAgo === null ? [] : buildDummyPrices(mandiIndex);
-    const term = search.toLowerCase();
-    const matching = all.filter(
-      (p) => !term || p.crop.includes(term) || (p.variety ?? '').toLowerCase().includes(term),
-    );
-    return res.status(200).json({
-      ...paginate(sortPrices(matching, sort).map(toPrice), page, limit),
-      isSample: true,
-    });
-  }
 
   const params = { sort, page, limit };
   if (search) {

@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useRef, useEffect } from 'react';
-import { useRecoilValue } from 'recoil';
+import { useRecoilValue, useSetRecoilState } from 'recoil';
 import { useToastContext } from '@librechat/client';
 import { PermissionTypes, Permissions, apiBaseUrl } from 'librechat-data-provider';
 import MermaidErrorBoundary from '~/components/Messages/Content/MermaidErrorBoundary';
@@ -10,6 +10,8 @@ import { useFileDownload } from '~/data-provider';
 import { useCodeBlockContext } from '~/Providers';
 import { handleDoubleClick } from '~/utils';
 import { useLocalize } from '~/hooks';
+import { quickActionFromHref } from '~/utils/quickActionLink';
+import { openQuickActionState } from '~/store/quickAction';
 import store from '~/store';
 
 type TCodeProps = {
@@ -92,6 +94,8 @@ export const a: React.ElementType = memo(({ href, children }: TAnchorProps) => {
   const user = useRecoilValue(store.user);
   const { showToast } = useToastContext();
   const localize = useLocalize();
+  const setOpenAction = useSetRecoilState(openQuickActionState);
+  const quickAction = quickActionFromHref(href);
 
   const {
     file_id = '',
@@ -112,6 +116,18 @@ export const a: React.ElementType = memo(({ href, children }: TAnchorProps) => {
 
   const { refetch: downloadFile } = useFileDownload(user?.id ?? '', file_id);
   const props: { target?: string; onClick?: React.MouseEventHandler } = { target: '_new' };
+
+  if (quickAction) {
+    return (
+      <button
+        type="button"
+        className="font-semibold text-green-600 underline underline-offset-2 dark:text-green-400"
+        onClick={() => setOpenAction(quickAction)}
+      >
+        {children}
+      </button>
+    );
+  }
 
   if (!file_id || !filename) {
     return (

@@ -23,6 +23,7 @@ import {
 import ConversationStarters from './Input/ConversationStarters';
 import { useGetMessagesByConvoId } from '~/data-provider';
 import ExampleQuestionTiles from './ExampleQuestionTiles';
+import QuickActionPage from './QuickActionPage';
 import MessagesView from './Messages/MessagesView';
 import FeedbackReminderPanel from './Messages/FeedbackReminderPanel';
 import Presentation from './Presentation';
@@ -149,6 +150,7 @@ function ChatView({ index = 0 }: { index?: number }) {
       <ChatContext.Provider value={chatHelpers}>
         <AddedChatContext.Provider value={addedChatHelpers}>
           <Presentation>
+            <QuickActionPage />
             <div className="relative flex min-h-0 w-full flex-1 flex-col">
               {!isLoading && <Header />}
               <>
@@ -182,13 +184,13 @@ function ChatView({ index = 0 }: { index?: number }) {
                         : 'contents'
                     }
                   >
-                  {content}
-                  {/* Kept as a sibling of Landing rather than nested inside it: Landing's own
+                    {content}
+                    {/* Kept as a sibling of Landing rather than nested inside it: Landing's own
                       wrapper collapses to `max-h-0` on larger screens when centerFormOnLanding
                       is on, and content nested inside that box would render past its zero
                       height and get visually covered by ChatForm below. As a sibling, its
                       layout height is unaffected by that collapse. */}
-                  {showExampleQuestions && <ExampleQuestionTiles />}
+                    {showExampleQuestions && <ExampleQuestionTiles />}
                   </div>
                   <div
                     ref={composerRef}
@@ -198,7 +200,7 @@ function ChatView({ index = 0 }: { index?: number }) {
                         ? // Overlays the cards with a fade from the page background to transparent, so
                           // cards dissolve as they pass behind it instead of stopping at a hard edge.
                           // ChatForm centres and caps its own width inside this full-width strip.
-                          'absolute inset-x-0 bottom-0 z-20 pt-8 transition-all duration-200 bg-gradient-to-t from-presentation from-55% via-presentation/85 via-75% to-transparent'
+                          'via-presentation/85 absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-presentation from-55% via-75% to-transparent pt-8 transition-all duration-200'
                         : // The composer floats over the message list rather than sitting in
                           // normal flow, so messages can scroll a full screen's worth behind
                           // it instead of stopping at a hard edge above it. Its own backdrop
@@ -211,7 +213,7 @@ function ChatView({ index = 0 }: { index?: number }) {
                           // where the sidebar means viewport-width positioning would be wrong.
                           cn(
                             'fixed inset-x-0 bottom-0 z-20 pt-6',
-                            'bg-gradient-to-t from-presentation via-presentation/85 to-transparent',
+                            'via-presentation/85 bg-gradient-to-t from-presentation to-transparent',
                             'sm:absolute sm:pt-8',
                           ),
                     )}

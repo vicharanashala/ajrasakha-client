@@ -23,6 +23,7 @@ import {
 import useUpdateTagsInConvo from '~/hooks/Conversations/useUpdateTagsInConvo';
 import { updateConversationTag } from '~/utils/conversationTags';
 import { useConversationTagsQuery } from './queries';
+import { resetLocationQueries } from '~/utils/locationQueries';
 
 export const useUpdateConversationMutation = (
   id: string,
@@ -1128,6 +1129,8 @@ export const useSaveFarmerProfileMutation = (
   const queryClient = useQueryClient();
   return useMutation((profile: t.IFarmerProfile) => dataService.saveFarmerProfile(profile), {
     onSuccess: (data, variables, context) => {
+      // Weather and mandi data belong to the saved location, so load them again after a save.
+      resetLocationQueries(queryClient);
       queryClient.setQueryData<t.TUserTermsResponse>([QueryKeys.userTerms], (prev) => {
         if (!prev) return prev;
         let newMissingFields = prev.missingFields || [];

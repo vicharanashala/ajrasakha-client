@@ -22,6 +22,8 @@ import type {
 import type { TResData, TFinalResData, ConvoGenerator } from '~/common';
 import type { InfiniteData } from '@tanstack/react-query';
 import type { SetterOrUpdater, Resetter } from 'recoil';
+import { quickActionFromText } from '~/utils/quickActionLink';
+import { openQuickActionState } from '~/store/quickAction';
 import type { ConversationCursorData } from '~/utils';
 import {
   logger,
@@ -372,7 +374,11 @@ export default function useEventHandlers({
       if (isRegenerate) {
         setMessages([...messages, initialResponse]);
       } else {
-        setMessages([...messages, withExampleQuestionFlag(userMessage, submission), initialResponse]);
+        setMessages([
+          ...messages,
+          withExampleQuestionFlag(userMessage, submission),
+          initialResponse,
+        ]);
       }
 
       const { conversationId, parentMessageId } = userMessage;
@@ -444,6 +450,8 @@ export default function useEventHandlers({
       applyAgentTemplate,
     ],
   );
+
+  const setOpenQuickAction = useSetRecoilState(openQuickActionState);
 
   const finalHandler = useCallback(
     (data: TFinalResData, submission: EventSubmission) => {
@@ -543,6 +551,14 @@ export default function useEventHandlers({
         } else if (requestMessage != null && responseMessage != null) {
           finalMessages = [...messages, requestMessage, responseMessage];
         }
+        // A weather or mandi reply opens its page. Only here, so old chats never reopen it.
+        const quickAction = quickActionFromText(
+          getAllContentText(responseMessage) || responseMessage?.text,
+        );
+        if (quickAction) {
+          setOpenQuickAction(quickAction);
+        }
+
         if (finalMessages.length > 0) {
           setFinalMessages(conversation.conversationId, finalMessages);
         } else if (
