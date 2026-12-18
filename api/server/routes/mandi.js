@@ -139,9 +139,25 @@ function sendMandiError(res, error, label) {
   return res.status(502).json({ message: 'Mandi prices are unavailable right now' });
 }
 
+// Most pages of MAX_LIMIT mandis to read from the Mandi API for one request.
+const MAX_MANDI_PAGES = 5;
+
+// Returns every nearby mandi that has at least one price, nearest first. A mandi without a
+// price has no updated_time. The Mandi API cannot filter these out, so all its pages are read.
+async function fetchMandisWithPrices(params) {
+  const mandis = [];
+  let totalPages = 1;
+  for (let page = 1; page <= Math.min(totalPages, MAX_MANDI_PAGES); page++) {
+    const { data } = await callMandiApi('/v1/mandis/nearby', { ...params, page, limit: MAX_LIMIT });
+    mandis.push(...(Array.isArray(data?.data) ? data.data.map(toMandi) : []));
+    totalPages = toNumberOrNull(data?.pagination?.total_pages) ?? 1;
+  }
+  return mandis.filter((mandi) => mandi.updated_time);
+}
+
 /* ---------- Routes ---------- */
 
-// Lists mandis near the signed in farmer's saved location, nearest first.
+// Lists mandis with prices near the signed in farmer's saved location, nearest first.
 // Query: search, page, limit, radius_km (all optional).
 router.get('/nearby', requireJwtAuth, async (req, res) => {
   const page = toPositiveInt(req.query.page, 1);
@@ -153,7 +169,7 @@ router.get('/nearby', requireJwtAuth, async (req, res) => {
   if (!coordinates) {
     return res.status(404).json({ message: 'Farmer location is not set' });
   }
-  const params = { lat: coordinates.lat, lng: coordinates.lng, page, limit };
+  const params = { lat: coordinates.lat, lng: coordinates.lng };
   const radius = toPositiveInt(req.query.radius_km, 0, MAX_RADIUS_KM);
   if (radius) {
     params.radius_km = radius;
@@ -163,10 +179,15 @@ router.get('/nearby', requireJwtAuth, async (req, res) => {
   }
 
   try {
-    const { data } = await callMandiApi('/v1/mandis/nearby', params);
+    const mandis = await fetchMandisWithPrices(params);
     return res.status(200).json({
-      data: Array.isArray(data?.data) ? data.data.map(toMandi) : [],
-      pagination: toPagination(data?.pagination, limit),
+      data: mandis.slice((page - 1) * limit, page * limit),
+      pagination: {
+        total: mandis.length,
+        page,
+        limit,
+        total_pages: Math.ceil(mandis.length / limit),
+      },
     });
   } catch (error) {
     return sendMandiError(res, error, 'nearby mandis');

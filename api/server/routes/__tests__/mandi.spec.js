@@ -44,6 +44,25 @@ describe('mandi routes', () => {
     expect(options.headers['X-API-Key']).toBe('secret');
   });
 
+  it('leaves out mandis without prices and pages what is left', async () => {
+    const mandi = (name, updated_time) => ({ id: MANDI_ID, name, distance_km: 1, updated_time });
+    axios.get
+      .mockResolvedValueOnce({
+        data: {
+          data: [mandi('a', '2026-12-17'), mandi('b', null)],
+          pagination: { total_pages: 2 },
+        },
+      })
+      .mockResolvedValueOnce({
+        data: { data: [mandi('c', '2026-12-16')], pagination: { total_pages: 2 } },
+      });
+
+    const res = await request(app).get('/api/mandi/nearby?page=2&limit=1');
+
+    expect(res.body.data.map((m) => m.name)).toEqual(['c']);
+    expect(res.body.pagination).toEqual({ total: 2, page: 2, limit: 1, total_pages: 2 });
+  });
+
   it('asks for the farm location when none is saved', async () => {
     mockUser = {};
     const res = await request(app).get('/api/mandi/nearby');
