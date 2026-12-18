@@ -6,6 +6,7 @@ const { logger } = require('@librechat/data-schemas');
 const { genAzureEndpoint, logAxiosError } = require('@librechat/api');
 const { STTProviders, extractEnvVariable } = require('librechat-data-provider');
 const { saveAudioBuffer } = require('./audioStorage');
+const { transcribeBodhan } = require('./bodhan');
 const { getAppConfig } = require('~/server/services/Config');
 
 /**
@@ -320,6 +321,19 @@ class STTService {
     }
 
     try {
+      if (sttSchema.model?.startsWith('indic-transcribe')) {
+        const request = {
+          audioBuffer,
+          model: sttSchema.model,
+          language: getValidatedLanguageCode(language),
+        };
+        const text = await transcribeBodhan(url, request, options);
+        if (!text) {
+          throw new Error('Missing data in response from the STT API');
+        }
+        return text;
+      }
+
       const response = await axios.post(url, data, options);
 
       if (response.status !== 200) {

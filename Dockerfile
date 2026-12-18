@@ -7,6 +7,8 @@ FROM node:20-alpine AS node
 RUN apk add --no-cache jemalloc
 RUN apk add --no-cache python3 py3-pip uv
 RUN apk add --no-cache bash curl sudo
+# ffmpeg converts voice recordings for speech-to-text
+RUN apk add --no-cache ffmpeg
 # Install Tailscale for mesh networking
 RUN apk update && apk add tailscale
 # Create essential runtime directories for the Tailscale daemon
