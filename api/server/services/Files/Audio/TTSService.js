@@ -1,8 +1,10 @@
 const axios = require('axios');
+const { Readable } = require('stream');
 const { logger } = require('@librechat/data-schemas');
 const { genAzureEndpoint, logAxiosError } = require('@librechat/api');
 const { extractEnvVariable, TTSProviders } = require('librechat-data-provider');
 const { getRandomVoiceId, createChunkProcessor, splitTextIntoChunks } = require('./streamAudio');
+const { synthesizeBodhan } = require('./bodhan');
 const { getAppConfig } = require('~/server/services/Config');
 
 /**
@@ -291,6 +293,10 @@ class TTSService {
     }
 
     try {
+      if (data.model?.startsWith('indic-speak')) {
+        const audio = await synthesizeBodhan(url, data, options);
+        return { data: stream ? Readable.from([audio]) : audio };
+      }
       return await axios.post(url, data, options);
     } catch (error) {
       logAxiosError({ message: `TTS request failed for provider ${provider}:`, error });

@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { v4 } from 'uuid';
-import { useSetRecoilState } from 'recoil';
+import { useRecoilValue, useSetRecoilState } from 'recoil';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -22,6 +22,9 @@ import type {
 import type { TResData, TFinalResData, ConvoGenerator } from '~/common';
 import type { InfiniteData } from '@tanstack/react-query';
 import type { SetterOrUpdater, Resetter } from 'recoil';
+import { quickActionFromText } from '~/utils/quickActionLink';
+import { openQuickActionState, quickActionLocaleState } from '~/store/quickAction';
+import { localeFromText } from '~/utils/pageLanguage';
 import type { ConversationCursorData } from '~/utils';
 import {
   logger,
@@ -372,7 +375,11 @@ export default function useEventHandlers({
       if (isRegenerate) {
         setMessages([...messages, initialResponse]);
       } else {
-        setMessages([...messages, withExampleQuestionFlag(userMessage, submission), initialResponse]);
+        setMessages([
+          ...messages,
+          withExampleQuestionFlag(userMessage, submission),
+          initialResponse,
+        ]);
       }
 
       const { conversationId, parentMessageId } = userMessage;
@@ -444,6 +451,10 @@ export default function useEventHandlers({
       applyAgentTemplate,
     ],
   );
+
+  const setOpenQuickAction = useSetRecoilState(openQuickActionState);
+  const setQuickActionLocale = useSetRecoilState(quickActionLocaleState);
+  const appLocale = useRecoilValue(store.lang);
 
   const finalHandler = useCallback(
     (data: TFinalResData, submission: EventSubmission) => {
@@ -543,6 +554,14 @@ export default function useEventHandlers({
         } else if (requestMessage != null && responseMessage != null) {
           finalMessages = [...messages, requestMessage, responseMessage];
         }
+        // A weather or mandi reply opens its page. Only here, so old chats never reopen it.
+        const replyText = getAllContentText(responseMessage) || responseMessage?.text;
+        const quickAction = quickActionFromText(replyText);
+        if (quickAction) {
+          setQuickActionLocale(localeFromText(replyText, appLocale));
+          setOpenQuickAction(quickAction);
+        }
+
         if (finalMessages.length > 0) {
           setFinalMessages(conversation.conversationId, finalMessages);
         } else if (
