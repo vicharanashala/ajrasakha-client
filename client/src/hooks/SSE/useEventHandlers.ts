@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { v4 } from 'uuid';
-import { useSetRecoilState } from 'recoil';
+import { useRecoilValue, useSetRecoilState } from 'recoil';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -23,7 +23,8 @@ import type { TResData, TFinalResData, ConvoGenerator } from '~/common';
 import type { InfiniteData } from '@tanstack/react-query';
 import type { SetterOrUpdater, Resetter } from 'recoil';
 import { quickActionFromText } from '~/utils/quickActionLink';
-import { openQuickActionState } from '~/store/quickAction';
+import { openQuickActionState, quickActionLocaleState } from '~/store/quickAction';
+import { localeFromText } from '~/utils/pageLanguage';
 import type { ConversationCursorData } from '~/utils';
 import {
   logger,
@@ -452,6 +453,8 @@ export default function useEventHandlers({
   );
 
   const setOpenQuickAction = useSetRecoilState(openQuickActionState);
+  const setQuickActionLocale = useSetRecoilState(quickActionLocaleState);
+  const appLocale = useRecoilValue(store.lang);
 
   const finalHandler = useCallback(
     (data: TFinalResData, submission: EventSubmission) => {
@@ -552,10 +555,10 @@ export default function useEventHandlers({
           finalMessages = [...messages, requestMessage, responseMessage];
         }
         // A weather or mandi reply opens its page. Only here, so old chats never reopen it.
-        const quickAction = quickActionFromText(
-          getAllContentText(responseMessage) || responseMessage?.text,
-        );
+        const replyText = getAllContentText(responseMessage) || responseMessage?.text;
+        const quickAction = quickActionFromText(replyText);
         if (quickAction) {
+          setQuickActionLocale(localeFromText(replyText, appLocale));
           setOpenQuickAction(quickAction);
         }
 
