@@ -19,6 +19,7 @@ import AddMultiConvo from './AddMultiConvo';
 import { useAuthContext, useHasAccess } from '~/hooks';
 import { cn } from '~/utils';
 import LocationMenu from './LocationMenu';
+import BrandLockup from './BrandLockup';
 
 const defaultInterface = getConfigDefaults().interface;
 
@@ -75,6 +76,8 @@ export default function Header() {
       <div className="hide-scrollbar flex w-full items-center justify-between gap-1.5 overflow-x-auto sm:gap-2">
         <div className="mx-1 flex w-full flex-1 items-center">
           {!isSmallScreen && bannerPortal ? createPortal(modelSelectorNodes, bannerPortal) : null}
+          {/* Phones show it in MobileNav instead. */}
+          <BrandLockup className="bg-presentation/80 me-3 hidden shrink-0 -translate-y-3 rounded-full py-1 pl-1.5 pr-4 backdrop-blur-sm md:flex" />
 
           {!(navVisible && isSmallScreen) && (
             <div

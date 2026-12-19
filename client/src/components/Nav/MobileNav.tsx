@@ -2,6 +2,7 @@ import React from 'react';
 import { useRecoilValue } from 'recoil';
 import type { Dispatch, SetStateAction } from 'react';
 import { useLocalize } from '~/hooks';
+import BrandLockup from '~/components/Chat/BrandLockup';
 import store from '~/store';
 
 export default function MobileNav({
@@ -16,7 +17,7 @@ export default function MobileNav({
   const { title = 'New Chat' } = conversation || {};
 
   return (
-    <div className="sticky top-0 z-10 flex min-h-[40px] items-center justify-center bg-transparent pl-1 dark:text-white md:hidden">
+    <div className="sticky top-0 z-10 flex min-h-[60px] items-center justify-center bg-transparent pl-1 dark:text-white md:hidden">
       <button
         type="button"
         data-testid="mobile-header-new-chat-button"
@@ -51,6 +52,7 @@ export default function MobileNav({
           />
         </svg>
       </button>
+      <BrandLockup className="shrink-0" />
       {/*
         Conversation title in the mobile top bar — intentionally hidden, no
         need to show it on mobile.
@@ -58,7 +60,10 @@ export default function MobileNav({
         {title ?? localize('com_ui_new_chat')}
       </h1>
       */}
-      <div id="mobile-nav-model-selector-portal" className="flex-1 flex items-center justify-start min-w-0 px-2" />
+      <div
+        id="mobile-nav-model-selector-portal"
+        className="flex min-w-0 flex-1 items-center justify-start px-2"
+      />
       {/*
         Mobile "New Chat" button (outside the sidebar) intentionally disabled —
         keeping only the sidebar's own New Chat button. A same-sized empty
@@ -93,7 +98,6 @@ export default function MobileNav({
         </svg>
       </button>
       */}
-      <div className="m-1 size-10" aria-hidden="true" />
     </div>
   );
 }

@@ -256,7 +256,7 @@ export default function LocationMenu({ isSmallScreen }: { isSmallScreen?: boolea
           : undefined
       }
       className={cn(
-        'group flex max-w-[13rem] items-center gap-2 rounded-full border border-border-light bg-surface-primary py-1 pl-1 pr-2.5 text-sm shadow-sm transition-colors hover:border-border-medium hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-primary sm:min-w-[12rem] sm:max-w-lg sm:pr-3',
+        'group flex max-w-[min(13rem,calc(100vw-12.5rem))] items-center gap-2 rounded-full border border-border-light bg-surface-primary py-1 pl-1 pr-2.5 text-sm shadow-sm transition-colors hover:border-border-medium hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring-primary sm:min-w-[12rem] sm:max-w-lg sm:pr-3',
         isSmallScreen && 'cursor-grab select-none active:cursor-grabbing',
         activePosition && 'fixed z-40',
         isDragging && 'shadow-lg',
