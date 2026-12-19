@@ -316,7 +316,6 @@ function WeatherCardSkeleton({ label }: { label: string }) {
         <Shimmer className="h-4 rounded" />
         <Shimmer className="h-4 rounded" />
         <Shimmer className="h-4 rounded" />
-        <Shimmer className="h-4 rounded" />
       </div>
     </div>
   );
@@ -403,7 +402,7 @@ function WeatherCardBody({ weather, condition, updatedAt, isRefreshing }: Weathe
 
         <div className="w-px shrink-0 bg-border-light" aria-hidden="true" />
 
-        {/* Right side: feels like, humidity, rainfall and wind. */}
+        {/* Right side: feels like, humidity and wind. Rain is shown in the area summary below. */}
         <dl className="flex shrink-0 flex-col justify-center gap-2 sm:gap-2.5">
           <DetailRow
             icon={Thermometer}
@@ -419,17 +418,6 @@ function WeatherCardBody({ weather, condition, updatedAt, isRefreshing }: Weathe
             label={localize('com_ui_weather_humidity')}
             value={
               weather.humidity === null ? MISSING_READING : `${formatNumber(weather.humidity)}%`
-            }
-          />
-          <DetailRow
-            icon={CloudRain}
-            label={localize('com_ui_weather_rainfall')}
-            value={
-              weather.rainfall === null
-                ? MISSING_READING
-                : localize('com_ui_weather_rainfall_value', {
-                    0: formatNumber(weather.rainfall, 1),
-                  })
             }
           />
           <DetailRow

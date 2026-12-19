@@ -36,6 +36,7 @@ import {
 } from '~/hooks/useWeather';
 import type { ForecastConditionCode, ForecastDay } from '~/hooks/useWeather';
 import { cn } from '~/utils';
+import { formatForecastDate } from '~/utils/forecastAdvice';
 import store from '~/store';
 
 /** Icon and label for each forecast condition. */
@@ -59,20 +60,6 @@ const CONDITIONS: Record<ForecastConditionCode, { Icon: LucideIcon; labelKey: Tr
 // Formats a temperature as "32°", or a dash when IMD sent none.
 const formatTemp = (value: number | null) => (value === null ? '—' : `${Math.round(value)}°`);
 
-// Formats a YYYY-MM-DD date in the app language, e.g. weekday "Fri" or "18 Dec". Falls back to
-// Indian English for language codes the browser cannot use.
-function formatDate(date: string | null, lang: string, options: Intl.DateTimeFormatOptions) {
-  if (!date) {
-    return '';
-  }
-  const value = new Date(`${date}T00:00:00`);
-  try {
-    return new Intl.DateTimeFormat(lang, options).format(value);
-  } catch {
-    return new Intl.DateTimeFormat('en-IN', options).format(value);
-  }
-}
-
 // Forecast page opened from the landing screen's Forecast card: today's outlook from the
 // nearest IMD station, then the following days with a temperature range bar for each.
 export default function ForecastPage() {
@@ -90,7 +77,7 @@ export default function ForecastPage() {
     if (day.dayIndex === 1) {
       return localize('com_ui_forecast_tomorrow');
     }
-    return formatDate(day.date, lang, { weekday: 'long' }) || day.day || '';
+    return formatForecastDate(day.date, lang, { weekday: 'long' }) || day.day || '';
   };
 
   if (isLoading) {
@@ -155,7 +142,7 @@ export default function ForecastPage() {
               })
             : localize('com_ui_forecast_source')}
           {data?.issuedFor && (
-            <span>· {localize('com_ui_forecast_issued', { 0: formatDate(data.issuedFor, lang, { day: 'numeric', month: 'short' }) })}</span>
+            <span>· {localize('com_ui_forecast_issued', { 0: formatForecastDate(data.issuedFor, lang, { day: 'numeric', month: 'short' }) })}</span>
           )}
         </p>
 
@@ -179,7 +166,7 @@ export default function ForecastPage() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-text-secondary">
-                {dayName(today)} · {formatDate(today.date, lang, { day: 'numeric', month: 'short' })}
+                {dayName(today)} · {formatForecastDate(today.date, lang, { day: 'numeric', month: 'short' })}
               </p>
               <p className="mt-1 text-4xl font-bold text-text-primary sm:text-5xl">
                 {formatTemp(today.maxTemperature)}
@@ -238,7 +225,7 @@ export default function ForecastPage() {
                   >
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-text-primary">{dayName(day)}</p>
-                      <p className="text-xs text-text-secondary">{formatDate(day.date, lang, { day: 'numeric', month: 'short' })}</p>
+                      <p className="text-xs text-text-secondary">{formatForecastDate(day.date, lang, { day: 'numeric', month: 'short' })}</p>
                     </div>
                     <div className="flex min-w-0 items-center gap-2 sm:order-none">
                       <Icon className="size-6 shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />

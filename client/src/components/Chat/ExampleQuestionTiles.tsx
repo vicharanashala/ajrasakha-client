@@ -1,8 +1,10 @@
 import { cn } from '~/utils';
 import LandingWeatherCard from './LandingWeatherCard';
 import LandingQuickActions from './LandingQuickActions';
+import LandingAreaGlance from './LandingAreaGlance';
 
-/** Landing screen content above the message input: the weather card, then the quick actions.
+/** Landing screen content above the message input: the weather card, the quick actions, then
+ *  the area summary (next rain, nearest mandi, crop price and a forecast tip).
  *  The common questions section was removed on request; its question list still lives in
  *  exampleQuestions.config.ts if it is brought back. */
 export default function ExampleQuestionTiles() {
@@ -17,6 +19,7 @@ export default function ExampleQuestionTiles() {
       <div className="flex w-full flex-col gap-6">
         <LandingWeatherCard />
         <LandingQuickActions />
+        <LandingAreaGlance />
       </div>
     </div>
   );

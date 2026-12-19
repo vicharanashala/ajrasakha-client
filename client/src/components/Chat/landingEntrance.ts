@@ -6,6 +6,8 @@ export const LANDING_ENTRANCE_DELAYS_MS = {
   weather: 0,
   quickActionsHeading: 80,
   quickActions: 140,
+  areaGlanceHeading: 240,
+  areaGlance: 300,
   questionsHeading: 280,
   questions: 340,
 } as const;

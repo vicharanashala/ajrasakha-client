@@ -21,6 +21,7 @@ import {
 import type { TranslationKeys } from '~/hooks';
 import { useLocalize } from '~/hooks';
 import { useMandiTranslation } from '~/hooks/useMandiTranslation';
+import { formatPrice, toTitleCase, toUnitLabel } from '~/utils/mandiFormat';
 import useDebounce from '~/hooks/Input/useDebounce';
 import {
   isMandiLocationMissing,
@@ -46,16 +47,6 @@ const SORT_OPTIONS: { value: MandiPriceSort; labelKey: TranslationKeys }[] = [
 
 const INPUT_CLASS =
   'h-11 w-full rounded-xl border border-border-medium bg-white/80 dark:bg-white/[0.04] ps-10 pe-3 text-sm text-text-primary placeholder:text-text-secondary focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/15 dark:focus:border-green-400';
-
-// Capitalises each word, since the Mandi API sends names in lower case ("pune apmc").
-const toTitleCase = (text: string) => text.replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
-
-// Formats a price in Indian digit grouping, e.g. 13,800. Shows a dash when there is no price.
-const formatPrice = (value: number | null) =>
-  value === null ? '—' : `₹${value.toLocaleString('en-IN')}`;
-
-// Turns "Rs/quintal" into "quintal" for "₹4,200 / quintal"; other units are shown as sent.
-const toUnitLabel = (unit: string) => unit.replace(/^Rs\s*\/\s*/i, '');
 
 // Days between a YYYY-MM-DD date and today, or null when the date is missing.
 function daysSince(date: string | null): number | null {
