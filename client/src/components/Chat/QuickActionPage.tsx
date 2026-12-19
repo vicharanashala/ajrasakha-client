@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRecoilState } from 'recoil';
+import { useRecoilState, useRecoilValue } from 'recoil';
 import { ArrowLeft } from 'lucide-react';
 import { OGDialog, OGDialogContent, OGDialogTitle } from '@librechat/client';
 import { useLocalize } from '~/hooks';
@@ -7,7 +7,8 @@ import { cn } from '~/utils';
 import BrandGlow from '~/components/BrandGlow';
 import MandiPricesPage from '~/components/Mandi/MandiPricesPage';
 import ForecastPage from '~/components/Weather/ForecastPage';
-import { openQuickActionState } from '~/store/quickAction';
+import { openQuickActionState, quickActionLocaleState } from '~/store/quickAction';
+import store from '~/store';
 import { QUICK_ACTIONS } from './quickActions';
 import type { QuickAction } from './quickActions';
 
@@ -15,6 +16,10 @@ import type { QuickAction } from './quickActions';
 export default function QuickActionPage() {
   const localize = useLocalize();
   const [openId, setOpenId] = useRecoilState(openQuickActionState);
+  const replyLocale = useRecoilValue(quickActionLocaleState);
+  const appLocale = useRecoilValue(store.lang);
+  // The mandi page speaks the language the farmer asked in, else the app's language.
+  const mandiLocale = replyLocale ?? appLocale;
   // Kept after closing so the page keeps its content while it slides out.
   const [activeAction, setActiveAction] = useState<QuickAction | null>(null);
 
@@ -74,11 +79,14 @@ export default function QuickActionPage() {
                 <activeAction.icon className="size-5" aria-hidden="true" />
               </span>
               <OGDialogTitle className="min-w-0 truncate text-xl font-semibold text-text-primary">
-                {localize(activeAction.labelKey)}
+                {localize(
+                  activeAction.labelKey,
+                  activeAction.id === 'mandi-prices' ? { lng: mandiLocale } : undefined,
+                )}
               </OGDialogTitle>
             </div>
             {activeAction.id === 'mandi-prices' ? (
-              <MandiPricesPage onBackOverrideChange={setBackOverride} />
+              <MandiPricesPage locale={mandiLocale} onBackOverrideChange={setBackOverride} />
             ) : activeAction.id === 'forecast' ? (
               <ForecastPage />
             ) : (

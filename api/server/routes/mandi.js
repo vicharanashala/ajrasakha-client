@@ -3,6 +3,7 @@ const axios = require('axios');
 const { HttpsProxyAgent } = require('https-proxy-agent');
 const { logger } = require('@librechat/data-schemas');
 const { requireJwtAuth } = require('~/server/middleware');
+const { LANGUAGES, translateNames } = require('~/server/services/mandiTranslate');
 
 const router = express.Router();
 
@@ -13,6 +14,8 @@ const MANDI_REQUEST_TIMEOUT_MS = 10000;
 const MAX_RADIUS_KM = 100;
 const MAX_LIMIT = 100;
 const DEFAULT_LIMIT = 20;
+// Most names one translation request may carry: a page of mandis and of prices.
+const MAX_TRANSLATE_TEXTS = 200;
 const PRICE_SORTS = ['crop', 'price_high', 'price_low', 'newest'];
 // Mandi ids are 24 character hex ids.
 const MANDI_ID_PATTERN = /^[a-f0-9]{24}$/i;
@@ -221,6 +224,28 @@ router.get('/:mandiId/prices', requireJwtAuth, async (req, res) => {
   } catch (error) {
     return sendMandiError(res, error, `prices for mandi ${mandiId}`);
   }
+});
+
+// One name per line is sent on, so line breaks inside a name are removed.
+const toNameList = (values) =>
+  values
+    .filter((value) => typeof value === 'string')
+    .map((value) => value.replace(/\s+/g, ' ').trim().slice(0, 80))
+    .filter(Boolean);
+
+// Puts the names shown on the mandi page into a language. Body: { language, texts, places },
+// where texts are translated and places (mandi names) are transliterated.
+router.post('/translate', requireJwtAuth, async (req, res) => {
+  const { language, texts = [], places = [] } = req.body ?? {};
+  const isList = (value) => Array.isArray(value) && value.length <= MAX_TRANSLATE_TEXTS;
+  if (!LANGUAGES.has(language) || !isList(texts) || !isList(places)) {
+    return res.status(400).json({ message: 'Invalid translation request' });
+  }
+  const [translated, transliterated] = await Promise.all([
+    translateNames(toNameList(texts), language, 'translate'),
+    translateNames(toNameList(places), language, 'transliterate'),
+  ]);
+  return res.status(200).json({ translations: { ...translated, ...transliterated } });
 });
 
 module.exports = router;

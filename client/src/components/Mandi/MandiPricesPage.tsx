@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMediaQuery } from '@librechat/client';
 import {
   AlertCircle,
@@ -20,6 +20,7 @@ import {
 } from '~/components/Chat/landingEntrance';
 import type { TranslationKeys } from '~/hooks';
 import { useLocalize } from '~/hooks';
+import { useMandiTranslation } from '~/hooks/useMandiTranslation';
 import useDebounce from '~/hooks/Input/useDebounce';
 import {
   isMandiLocationMissing,
@@ -73,12 +74,20 @@ function daysSince(date: string | null): number | null {
 // steps: pick a mandi, then see its prices with a back button.
 export default function MandiPricesPage({
   onBackOverrideChange,
+  locale,
 }: {
+  /** Language of the labels and names, e.g. "hi-IN". */
+  locale: string;
   /** Receives a handler the page header's back button should run instead of closing the page,
    *  or null when back should close it. Used on phones to return from a mandi to the list. */
   onBackOverrideChange?: (handler: (() => void) | null) => void;
-} = {}) {
-  const localize = useLocalize();
+}) {
+  const translate = useLocalize();
+  const localize = useCallback(
+    (key: TranslationKeys, options?: Record<string, string>) =>
+      translate(key, { ...options, lng: locale }) as string,
+    [translate, locale],
+  );
   const isWide = useMediaQuery('(min-width: 768px)');
   // Opening delay for the slide-ins, so they follow the page sliding in.
   const entranceBase = usePageEntranceBase();
@@ -106,6 +115,21 @@ export default function MandiPricesPage({
     page: pricePage,
     limit: PRICES_PER_PAGE,
   });
+
+  // Names arrive in English from the Mandi API. Translate the ones on screen.
+  const t = useMandiTranslation(
+    locale,
+    prices.data?.data.flatMap((price) => [
+      toTitleCase(price.crop),
+      toTitleCase(price.variety ?? ''),
+      toTitleCase(price.grade ?? ''),
+      toUnitLabel(price.unit),
+    ]) ?? [],
+    [
+      ...(mandis.data?.data.map((mandi) => toTitleCase(mandi.name)) ?? []),
+      selectedMandi ? toTitleCase(selectedMandi.name) : '',
+    ],
+  );
 
   // On wide screens both panels show, so the nearest mandi opens straight away.
   const firstMandi = mandis.data?.data[0] ?? null;
@@ -228,7 +252,7 @@ export default function MandiPricesPage({
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold text-text-primary">
-                            {toTitleCase(mandi.name)}
+                            {t(toTitleCase(mandi.name))}
                           </span>
                           <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-text-secondary">
                             {mandi.distance_km !== null && (
@@ -263,7 +287,7 @@ export default function MandiPricesPage({
               </ul>
             )}
           </div>
-          <Pager pagination={mandis.data?.pagination} onChange={setMandiPage} />
+          <Pager locale={locale} pagination={mandis.data?.pagination} onChange={setMandiPage} />
         </aside>
       )}
 
@@ -278,7 +302,7 @@ export default function MandiPricesPage({
               {/* The selected mandi, as a small card that carries the sample data badge. */}
               <div className="relative rounded-2xl border border-border-light bg-white/60 shadow-[0_1px_3px_0_rgba(0,0,0,0.05)] dark:bg-white/[0.04] px-4 py-3">
                 {isSample && <SampleDataNotice />}
-                <h2 className="text-lg font-bold text-text-primary sm:text-xl">{toTitleCase(selectedMandi.name)}</h2>
+                <h2 className="text-lg font-bold text-text-primary sm:text-xl">{t(toTitleCase(selectedMandi.name))}</h2>
                 {selectedMandi.distance_km !== null && (
                   <p className="mt-0.5 text-sm text-text-secondary">
                     {localize('com_ui_mandi_distance', { 0: String(selectedMandi.distance_km) })}
@@ -334,6 +358,7 @@ export default function MandiPricesPage({
                         className={getSlideInClass(index)}
                         style={getPageEntranceStyle(index, entranceBase)}
                         price={price}
+                        t={t}
                         ageText={ageLabel(price.age_days ?? daysSince(price.price_date))}
                         oldPriceLabel={localize('com_ui_mandi_old_price')}
                         rangeText={localize('com_ui_mandi_range', {
@@ -345,7 +370,7 @@ export default function MandiPricesPage({
                   </ul>
                 )}
               </div>
-              <Pager pagination={prices.data?.pagination} onChange={setPricePage} />
+              <Pager locale={locale} pagination={prices.data?.pagination} onChange={setPricePage} />
             </>
           )}
         </section>
@@ -358,6 +383,7 @@ export default function MandiPricesPage({
 // how old the price is. Prices older than 3 days carry an "Old price" badge.
 function PriceCard({
   price,
+  t,
   ageText,
   oldPriceLabel,
   rangeText,
@@ -365,6 +391,7 @@ function PriceCard({
   style,
 }: {
   price: MandiPrice;
+  t: (name: string) => string;
   ageText: string;
   oldPriceLabel: string;
   rangeText: string;
@@ -372,7 +399,10 @@ function PriceCard({
   className?: string;
   style?: React.CSSProperties;
 }) {
-  const details = [price.variety, price.grade].filter(Boolean).join(' · ');
+  const details = [price.variety, price.grade]
+    .filter(Boolean)
+    .map((value) => t(toTitleCase(value ?? '')))
+    .join(' · ');
   return (
     <li
       style={style}
@@ -384,8 +414,8 @@ function PriceCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate font-semibold text-text-primary">{toTitleCase(price.crop)}</p>
-          {details && <p className="truncate text-sm text-text-secondary">{toTitleCase(details)}</p>}
+          <p className="truncate font-semibold text-text-primary">{t(toTitleCase(price.crop))}</p>
+          {details && <p className="truncate text-sm text-text-secondary">{details}</p>}
         </div>
         {price.stale && (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-400/15 dark:text-amber-200">
@@ -396,7 +426,7 @@ function PriceCard({
       </div>
       <p className="flex items-baseline gap-1.5">
         <span className="text-xl font-bold text-text-primary sm:text-2xl">{formatPrice(price.modal)}</span>
-        <span className="text-sm text-text-secondary">/ {toUnitLabel(price.unit)}</span>
+        <span className="text-sm text-text-secondary">/ {t(toUnitLabel(price.unit))}</span>
       </p>
       {/* Range and price date share a line, so the card stays short on phones. */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -414,13 +444,17 @@ function PriceCard({
 
 // Previous / next buttons with "Page 1 of 3". Hidden when everything fits on one page.
 function Pager({
+  locale,
   pagination,
   onChange,
 }: {
+  locale: string;
   pagination?: MandiPagination;
   onChange: (page: number) => void;
 }) {
-  const localize = useLocalize();
+  const translate = useLocalize();
+  const localize = (key: TranslationKeys, options?: Record<string, string>) =>
+    translate(key, { ...options, lng: locale }) as string;
   if (!pagination || pagination.total_pages <= 1) {
     return null;
   }

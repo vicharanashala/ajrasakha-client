@@ -3,7 +3,7 @@ import { ArrowRight, Cloud, CloudSun, LayoutGrid, Store } from 'lucide-react';
 import type { TranslationKeys } from '~/hooks';
 import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
-import { openQuickActionState } from '~/store/quickAction';
+import { openQuickActionState, quickActionLocaleState } from '~/store/quickAction';
 import { QUICK_ACTIONS } from './quickActions';
 import LandingSectionHeading from './LandingSectionHeading';
 import {
@@ -17,6 +17,7 @@ import {
 export default function LandingQuickActions() {
   const localize = useLocalize();
   const setOpenAction = useSetRecoilState(openQuickActionState);
+  const setActionLocale = useSetRecoilState(quickActionLocaleState);
 
   return (
     <section className="flex w-full flex-col gap-3">
@@ -41,7 +42,10 @@ export default function LandingQuickActions() {
             >
               <button
                 type="button"
-                onClick={() => setOpenAction(action.id)}
+                onClick={() => {
+                  setActionLocale(null);
+                  setOpenAction(action.id);
+                }}
                 className={cn(
                   // Right padding leaves room for the hover arrow centred on the right edge.
                   'card-glaze group relative isolate flex h-full min-h-[120px] w-full flex-col items-start justify-between gap-4 rounded-2xl border border-border-light p-4 pr-10 text-start sm:min-h-[140px] sm:p-5 sm:pr-12',

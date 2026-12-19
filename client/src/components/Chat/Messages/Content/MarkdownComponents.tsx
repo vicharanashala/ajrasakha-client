@@ -11,7 +11,8 @@ import { useCodeBlockContext } from '~/Providers';
 import { handleDoubleClick } from '~/utils';
 import { useLocalize } from '~/hooks';
 import { quickActionFromHref } from '~/utils/quickActionLink';
-import { openQuickActionState } from '~/store/quickAction';
+import { openQuickActionState, quickActionLocaleState } from '~/store/quickAction';
+import { localeFromText } from '~/utils/pageLanguage';
 import store from '~/store';
 
 type TCodeProps = {
@@ -95,6 +96,8 @@ export const a: React.ElementType = memo(({ href, children }: TAnchorProps) => {
   const { showToast } = useToastContext();
   const localize = useLocalize();
   const setOpenAction = useSetRecoilState(openQuickActionState);
+  const setActionLocale = useSetRecoilState(quickActionLocaleState);
+  const appLocale = useRecoilValue(store.lang);
   const quickAction = quickActionFromHref(href);
 
   const {
@@ -122,7 +125,12 @@ export const a: React.ElementType = memo(({ href, children }: TAnchorProps) => {
       <button
         type="button"
         className="font-semibold text-green-600 underline underline-offset-2 dark:text-green-400"
-        onClick={() => setOpenAction(quickAction)}
+        onClick={(event) => {
+          // The whole reply, not just the link, shows which language it is in.
+          const reply = event.currentTarget.closest('.markdown') ?? event.currentTarget;
+          setActionLocale(localeFromText(reply.textContent ?? '', appLocale));
+          setOpenAction(quickAction);
+        }}
       >
         {children}
       </button>

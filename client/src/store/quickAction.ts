@@ -6,3 +6,9 @@ export const openQuickActionState = atom<QuickActionId | null>({
   key: 'openQuickAction',
   default: null,
 });
+
+/** Locale of the reply that opened the page, or null to use the app's language. */
+export const quickActionLocaleState = atom<string | null>({
+  key: 'quickActionLocale',
+  default: null,
+});
