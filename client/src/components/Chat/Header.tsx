@@ -85,6 +85,18 @@ export default function Header() {
               )}
             >
               {/* {!bannerPortal && modelSelectorNodes} */}
+              {/* Brand mark shown only while the sidebar is collapsed, since the open
+                  sidebar already shows the same logo and name at its top. */}
+              {!navVisible && !isSmallScreen && (
+                <div className="flex min-w-0 items-center gap-2 duration-200 animate-in fade-in-0">
+                  <img
+                    src="/assets/annam-logo.png"
+                    alt=""
+                    className="size-8 shrink-0 object-contain"
+                  />
+                  <span className="truncate text-lg font-semibold text-text-primary">Ajrasakha</span>
+                </div>
+              )}
               {hasAccessToBookmarks === true && <BookmarkMenu />}
               {isSmallScreen && (
                 <div className="flex w-full flex-1 items-center justify-end gap-1.5">
