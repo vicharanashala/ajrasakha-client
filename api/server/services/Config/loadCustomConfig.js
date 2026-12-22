@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
 const yaml = require('js-yaml');
@@ -14,6 +15,8 @@ const {
 
 const projectRoot = path.resolve(__dirname, '..', '..', '..', '..');
 const defaultConfigPath = path.resolve(projectRoot, 'librechat.yaml');
+// Config committed to this repo and shipped inside the image
+const bundledConfigPath = path.resolve(projectRoot, 'librechat.config.yaml');
 
 let i = 0;
 
@@ -24,8 +27,10 @@ let i = 0;
  * @returns {Promise<TCustomConfig | null>} A promise that resolves to null or the custom config object.
  * */
 async function loadCustomConfig(printConfig = true) {
-  // Use CONFIG_PATH if set, otherwise fallback to defaultConfigPath
-  const configPath = process.env.CONFIG_PATH || defaultConfigPath;
+  // Priority: CONFIG_PATH, then librechat.yaml, then the bundled librechat.config.yaml
+  const configPath =
+    process.env.CONFIG_PATH ||
+    (fs.existsSync(defaultConfigPath) ? defaultConfigPath : bundledConfigPath);
 
   let customConfig;
 

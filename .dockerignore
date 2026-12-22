@@ -10,6 +10,8 @@
 data-node
 meili_data*
 librechat*
+# Ship the Ajrasakha config so deployments get config changes with the image
+!librechat.config.yaml
 Dockerfile*
 docs
 
