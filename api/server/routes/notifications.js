@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { requireJwtAuth } = require('~/server/middleware');
 const Notification = require('~/db/notification');
+const { Message } = require('~/db/models');
 const { logger } = require('@librechat/data-schemas');
 
 router.get('/', requireJwtAuth, async (req, res) => {
@@ -25,6 +26,32 @@ router.get('/', requireJwtAuth, async (req, res) => {
       .skip(skip)
       .limit(parsedLimit)
       .lean();
+
+    // Backward compatibility: resolve conversationId for older notifications that don't have it saved
+    const missingConvoNotifications = notifications.filter(
+      (n) => !n.conversationId && n.messageId && n.type !== 'CUSTOM',
+    );
+    if (missingConvoNotifications.length > 0) {
+      const messageIds = missingConvoNotifications.map((n) => n.messageId);
+      const messages = await Message.find(
+        { messageId: { $in: messageIds } },
+        'messageId conversationId',
+      ).lean();
+      const convoMap = new Map(messages.map((m) => [m.messageId, m.conversationId]));
+      for (const n of notifications) {
+        if (!n.conversationId && n.messageId && convoMap.has(n.messageId)) {
+          n.conversationId = convoMap.get(n.messageId);
+        }
+      }
+
+      // Asynchronously backfill resolved conversationIds to Notification collection
+      for (const [msgId, convoId] of convoMap.entries()) {
+        Notification.updateMany(
+          { messageId: msgId, conversationId: { $exists: false } },
+          { $set: { conversationId: convoId } },
+        ).catch(() => {});
+      }
+    }
 
     res.status(200).json({
       notifications,
