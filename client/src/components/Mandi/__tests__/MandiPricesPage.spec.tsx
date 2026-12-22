@@ -36,4 +36,36 @@ describe('MandiPricesPage', () => {
       expect.objectContaining({ sort: 'newest' }),
     );
   });
+
+  it('drops the previous list when rows share a product id', () => {
+    const row = (product_id: string, crop: string, variety: string) => ({
+      product_id,
+      crop,
+      variety,
+      grade: 'local',
+      unit: 'Rs/quintal',
+      modal: 100,
+      min: 100,
+      max: 100,
+      price_date: '2026-12-22',
+      age_days: 0,
+      stale: false,
+    });
+    const prices = (data: ReturnType<typeof row>[]) => ({
+      data: { data, pagination: { total: data.length, page: 1, limit: 20, total_pages: 1 } },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+    });
+    const mock = useMandiPrices as jest.Mock;
+    mock.mockReturnValue(prices([row('g', 'garlic', 'other'), row('g', 'garlic', 'average')]));
+    const { rerender } = render(<MandiPricesPage />);
+    expect(screen.getAllByText('Garlic')).toHaveLength(2);
+
+    mock.mockReturnValue(prices([row('c', 'carrot', 'local')]));
+    rerender(<MandiPricesPage />);
+
+    expect(screen.queryByText('Garlic')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Carrot')).toHaveLength(1);
+  });
 });

@@ -345,7 +345,8 @@ export default function MandiPricesPage({
                   <ul className="grid gap-3 p-1 sm:grid-cols-2 xl:grid-cols-3">
                     {prices.data?.data.map((price, index) => (
                       <PriceCard
-                        key={price.product_id}
+                        // A crop has one row per variety and grade, all with the same product_id.
+                        key={`${price.product_id}-${index}`}
                         className={getSlideInClass(index)}
                         style={getPageEntranceStyle(index, entranceBase)}
                         price={price}
