@@ -39,10 +39,10 @@ const SEARCH_DEBOUNCE_MS = 350;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const SORT_OPTIONS: { value: MandiPriceSort; labelKey: TranslationKeys }[] = [
+  { value: 'newest', labelKey: 'com_ui_mandi_sort_newest' },
   { value: 'crop', labelKey: 'com_ui_mandi_sort_crop' },
   { value: 'price_high', labelKey: 'com_ui_mandi_sort_price_high' },
   { value: 'price_low', labelKey: 'com_ui_mandi_sort_price_low' },
-  { value: 'newest', labelKey: 'com_ui_mandi_sort_newest' },
 ];
 
 const INPUT_CLASS =
@@ -89,7 +89,7 @@ export default function MandiPricesPage({
   const [mandiPage, setMandiPage] = useState(1);
   const [selectedMandi, setSelectedMandi] = useState<Mandi | null>(null);
   const [cropSearch, setCropSearch] = useState('');
-  const [sort, setSort] = useState<MandiPriceSort>('crop');
+  const [sort, setSort] = useState<MandiPriceSort>('newest');
   const [pricePage, setPricePage] = useState(1);
 
   const debouncedMandiSearch = useDebounce(mandiSearch, SEARCH_DEBOUNCE_MS);
@@ -151,7 +151,7 @@ export default function MandiPricesPage({
   const selectMandi = (mandi: Mandi) => {
     setSelectedMandi(mandi);
     setCropSearch('');
-    setSort('crop');
+    setSort('newest');
   };
 
   // Short "today / yesterday / 3 days ago" text for a date.

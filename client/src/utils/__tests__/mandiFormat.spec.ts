@@ -1,5 +1,5 @@
 import type { MandiPrice } from '~/hooks/useMandi';
-import { findCropPrice, parseCrops } from '../mandiFormat';
+import { findLatestPrice } from '../mandiFormat';
 
 // Builds a mandi price row; only the crop and price matter here.
 const price = (crop: string, modal: number | null = 2000): MandiPrice => ({
@@ -16,29 +16,29 @@ const price = (crop: string, modal: number | null = 2000): MandiPrice => ({
   stale: false,
 });
 
-describe('parseCrops', () => {
-  it('splits and trims the profile crop field', () => {
-    expect(parseCrops(' wheat, rice ,')).toEqual(['wheat', 'rice']);
-    expect(parseCrops(undefined)).toEqual([]);
-  });
-});
-
-describe('findCropPrice', () => {
-  it('matches the crop ignoring case and prefers a row with a price', () => {
-    const rows = [price('Onion'), price('wheat', null), price('Wheat (Dara)', 2275)];
-    expect(findCropPrice(rows, ['WHEAT'])).toEqual({ crop: 'WHEAT', price: rows[2] });
+describe('findLatestPrice', () => {
+  const row = (crop: string, price_date: string | null, modal: number | null = 100) => ({
+    ...price(crop),
+    price_date,
+    modal,
   });
 
-  it('uses the next crop when the first is not traded', () => {
-    const rows = [price('rice')];
-    expect(findCropPrice(rows, ['wheat', 'rice'])?.price).toBe(rows[0]);
+  it('picks the most recently dated price, whatever the order', () => {
+    const rows = [
+      row('paddy', '2026-12-10'),
+      row('onion', '2026-12-21'),
+      row('rice', '2026-12-18'),
+    ];
+    expect(findLatestPrice(rows)).toBe(rows[1]);
   });
 
-  it('does not match a crop hidden inside another word', () => {
-    expect(findCropPrice([price('licorice')], ['rice'])).toEqual({ crop: 'rice', price: null });
+  it('skips rows without a price', () => {
+    const rows = [row('apple', '2026-12-22', null), row('onion', '2026-12-21')];
+    expect(findLatestPrice(rows)).toBe(rows[1]);
   });
 
-  it('returns null when the farmer has no crop', () => {
-    expect(findCropPrice([price('rice')], [])).toBeNull();
+  it('returns null when nothing has a price', () => {
+    expect(findLatestPrice([])).toBeNull();
+    expect(findLatestPrice([row('apple', '2026-12-22', null)])).toBeNull();
   });
 });

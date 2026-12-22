@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useRecoilValue, useSetRecoilState } from 'recoil';
-import { ChevronRight, CloudRain, IndianRupee, Lightbulb, MapPin, Plus, Store, Sun } from 'lucide-react';
+import { ChevronRight, CloudRain, IndianRupee, Lightbulb, MapPin, Store, Sun } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAuthContext, useLocalize } from '~/hooks';
 import { isMandiLocationMissing, useMandiPrices, useNearbyMandis } from '~/hooks/useMandi';
@@ -10,15 +10,14 @@ import { isMissingLocationError, useWeather, useWeatherForecast } from '~/hooks/
 import { openQuickActionState, quickActionLocaleState } from '~/store/quickAction';
 import type { QuickActionId } from '~/utils/quickActionLink';
 import { formatForecastDate, getFarmTip, getNextRainDay } from '~/utils/forecastAdvice';
-import { findCropPrice, formatPrice, parseCrops, toTitleCase, toUnitLabel } from '~/utils/mandiFormat';
+import { findLatestPrice, formatPrice, toTitleCase, toUnitLabel } from '~/utils/mandiFormat';
 import { cn } from '~/utils';
 import store from '~/store';
 import LandingSectionHeading from './LandingSectionHeading';
-import NearestMandiCropSheet from './NearestMandiCropSheet';
 import { LANDING_ENTRANCE_DELAYS_MS, LANDING_ENTRANCE_STEP_MS, getSlideInClass } from './landingEntrance';
 
-// Most crop prices read from the nearest mandi, enough for the crop match and the crop picker.
-const MAX_MANDI_PRICES = 100;
+// Newest prices read from the nearest mandi. More than one, as the first may have no price.
+const MAX_MANDI_PRICES = 20;
 
 // Shared look of the three tiles, matching the landing cards.
 const TILE_CLASS =
@@ -40,14 +39,12 @@ interface GlanceTileProps {
   tone: TileTone;
   value: string;
   label: string;
-  /** Shows the label in the warning colour, e.g. for a crop the mandi does not trade. */
-  warnLabel?: boolean;
   onClick: () => void;
   index: number;
 }
 
 // One number tile: an icon badge, a large value and a short label. Opens a page when tapped.
-function GlanceTile({ icon: Icon, tone, value, label, warnLabel = false, onClick, index }: GlanceTileProps) {
+function GlanceTile({ icon: Icon, tone, value, label, onClick, index }: GlanceTileProps) {
   return (
     <button
       type="button"
@@ -61,12 +58,7 @@ function GlanceTile({ icon: Icon, tone, value, label, warnLabel = false, onClick
       <span className="w-full truncate text-lg font-bold leading-tight text-text-primary sm:text-xl">
         {value}
       </span>
-      <span
-        className={cn(
-          'line-clamp-2 text-xs leading-snug sm:text-sm',
-          warnLabel ? 'text-amber-700 dark:text-amber-300' : 'text-text-secondary',
-        )}
-      >
+      <span className="line-clamp-2 text-xs leading-snug text-text-secondary sm:text-sm">
         {label}
       </span>
     </button>
@@ -78,15 +70,14 @@ function TileSkeleton() {
   return <div className="min-h-[112px] animate-pulse rounded-2xl bg-surface-tertiary" aria-hidden="true" />;
 }
 
-/** Landing section under the quick actions: next rain, the nearest mandi, the price of the
- *  farmer's crop there, and one tip worked out from the forecast. */
+/** Landing section under the quick actions: next rain, the nearest mandi, its latest
+ *  crop price, and one tip worked out from the forecast. */
 export default function LandingAreaGlance() {
   const localize = useLocalize();
   const lang = useRecoilValue(store.lang);
-  const { isAuthenticated, user } = useAuthContext();
+  const { isAuthenticated } = useAuthContext();
   const setOpenAction = useSetRecoilState(openQuickActionState);
   const setActionLocale = useSetRecoilState(quickActionLocaleState);
-  const [isCropSheetOpen, setIsCropSheetOpen] = useState(false);
 
   const forecastQuery = useWeatherForecast(isAuthenticated);
   const weatherQuery = useWeather(isAuthenticated);
@@ -94,15 +85,13 @@ export default function LandingAreaGlance() {
   const nearestMandi = mandisQuery.data?.data[0] ?? null;
   const pricesQuery = useMandiPrices(nearestMandi?.id ?? null, {
     search: '',
-    sort: 'crop',
+    sort: 'newest',
     page: 1,
     limit: MAX_MANDI_PRICES,
   });
 
-  const prices = useMemo(() => pricesQuery.data?.data ?? [], [pricesQuery.data]);
+  const latestPrice = useMemo(() => findLatestPrice(pricesQuery.data?.data ?? []), [pricesQuery.data]);
   const forecastDays = useMemo(() => forecastQuery.data?.forecast ?? [], [forecastQuery.data]);
-  const crops = useMemo(() => parseCrops(user?.farmerProfile?.primaryCrop), [user?.farmerProfile?.primaryCrop]);
-  const cropMatch = useMemo(() => findCropPrice(prices, crops), [prices, crops]);
   const nextRain = useMemo(() => getNextRainDay(forecastDays), [forecastDays]);
   const tip = useMemo(
     () => getFarmTip(forecastDays, weatherQuery.data?.windSpeed ?? null),
@@ -111,7 +100,7 @@ export default function LandingAreaGlance() {
 
   const translate = useMandiTranslation(
     lang,
-    [...prices.map((price) => toTitleCase(price.crop)), ...crops.map(toTitleCase)],
+    latestPrice ? [toTitleCase(latestPrice.crop)] : [],
     nearestMandi ? [toTitleCase(nearestMandi.name)] : [],
   );
 
@@ -192,64 +181,31 @@ export default function LandingAreaGlance() {
   );
 
   const renderCropTile = () => {
-    // No crop saved: a dashed tile that opens the crop picker.
-    if (!cropMatch) {
-      return (
-        <button
-          type="button"
-          onClick={() => setIsCropSheetOpen(true)}
-          style={{ animationDelay: `${LANDING_ENTRANCE_DELAYS_MS.areaGlance + 2 * LANDING_ENTRANCE_STEP_MS}ms` }}
-          className={cn(
-            TILE_CLASS,
-            getSlideInClass(2),
-            'border-dashed border-border-medium bg-transparent hover:border-green-500/60 hover:bg-green-500/5 dark:hover:border-green-400/60',
-          )}
-        >
-          <span className={cn('flex size-8 items-center justify-center rounded-lg', TONE_BADGE_CLASS.green)}>
-            <Plus className="size-4" aria-hidden="true" />
-          </span>
-          <span className="text-base font-bold leading-tight text-green-700 dark:text-green-400 sm:text-lg">
-            {localize('com_ui_glance_add_crop')}
-          </span>
-          <span className="line-clamp-2 text-xs leading-snug text-text-secondary sm:text-sm">
-            {localize('com_ui_glance_add_crop_hint')}
-          </span>
-        </button>
-      );
-    }
     if (mandisQuery.isLoading || (nearestMandi && pricesQuery.isLoading)) {
       return <TileSkeleton />;
     }
-    const cropName = translate(toTitleCase(cropMatch.crop));
-    if (cropMatch.price) {
+    if (latestPrice) {
       return (
         <GlanceTile
           index={2}
           icon={IndianRupee}
           tone="green"
-          value={formatPrice(cropMatch.price.modal)}
+          value={formatPrice(latestPrice.modal)}
           label={localize('com_ui_glance_crop_price', {
-            0: translate(toTitleCase(cropMatch.price.crop)),
-            1: toUnitLabel(cropMatch.price.unit),
+            0: translate(toTitleCase(latestPrice.crop)),
+            1: toUnitLabel(latestPrice.unit),
           })}
           onClick={() => openAction('mandi-prices')}
         />
       );
     }
-    // A failed price request is not the same as the mandi not trading the crop.
-    const pricesFailed = mandisQuery.isError || pricesQuery.isError;
     return (
       <GlanceTile
         index={2}
         icon={Store}
         tone="amber"
-        value={cropName}
-        label={
-          pricesFailed
-            ? localize('com_ui_glance_crop_price_unavailable')
-            : localize('com_ui_glance_crop_not_available')
-        }
-        warnLabel={!pricesFailed}
+        value="—"
+        label={localize('com_ui_glance_crop_price_unavailable')}
         onClick={() => openAction('mandi-prices')}
       />
     );
@@ -295,17 +251,6 @@ export default function LandingAreaGlance() {
           <ChevronRight className="size-5 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
         </button>
       )}
-      <NearestMandiCropSheet
-        open={isCropSheetOpen}
-        onOpenChange={setIsCropSheetOpen}
-        mandiName={nearestMandi ? translate(toTitleCase(nearestMandi.name)) : null}
-        distanceKm={nearestMandi?.distance_km ?? null}
-        prices={prices}
-        isLoading={mandisQuery.isLoading || (!!nearestMandi && pricesQuery.isLoading)}
-        isError={mandisQuery.isError || pricesQuery.isError}
-        onRetry={() => (nearestMandi ? pricesQuery.refetch() : mandisQuery.refetch())}
-        translateCrop={(crop) => translate(toTitleCase(crop))}
-      />
     </section>
   );
 }
