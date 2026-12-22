@@ -18,15 +18,15 @@ import {
   AuthLabel,
   AUTH_BUTTON_CLASS,
   AUTH_FIELD_ENTER_CLASS,
-  EMAIL_PLACEHOLDER,
   authFieldEnterStyle,
   authInputClass,
 } from './AuthField';
 
-/** Hint text shown inside each registration field; email uses EMAIL_PLACEHOLDER instead. */
+/** Hint text shown inside each registration field. */
 const FIELD_PLACEHOLDERS: Record<string, TranslationKeys> = {
   name: 'com_auth_placeholder_full_name',
   username: 'com_auth_placeholder_username',
+  email: 'com_auth_placeholder_email',
   password: 'com_auth_placeholder_new_password',
   confirm_password: 'com_auth_placeholder_confirm_password',
 };
@@ -129,11 +129,14 @@ const Registration: React.FC = () => {
             aria-invalid={hasError}
             aria-describedby={hasError ? `${id}-error` : undefined}
             className={authInputClass(hasError, isPasswordField)}
-            placeholder={id === 'email' ? EMAIL_PLACEHOLDER : localize(FIELD_PLACEHOLDERS[id])}
+            placeholder={localize(FIELD_PLACEHOLDERS[id])}
             data-testid={id}
           />
           {isPasswordField && (
-            <PasswordToggleButton isVisible={isVisible} onToggle={() => togglePasswordVisibility(id)} />
+            <PasswordToggleButton
+              isVisible={isVisible}
+              onToggle={() => togglePasswordVisibility(id)}
+            />
           )}
         </div>
         <AuthFieldError
@@ -154,7 +157,9 @@ const Registration: React.FC = () => {
               : localize('com_auth_error_register_title')
           }
         >
-          {errorMessage === 'Email already in use' ? localize('com_auth_error_create') : errorMessage}
+          {errorMessage === 'Email already in use'
+            ? localize('com_auth_error_create')
+            : errorMessage}
         </ErrorMessage>
       )}
       {registerUser.isSuccess && countdown > 0 && (

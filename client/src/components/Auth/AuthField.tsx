@@ -3,9 +3,6 @@ import { AlertCircle } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '~/utils';
 
-/** Example address shown in every auth email field; an address, so it needs no translation. */
-export const EMAIL_PLACEHOLDER = 'abi@email.com';
-
 /** Entrance for each auth field: fades up into place. Skipped under reduced motion. */
 export const AUTH_FIELD_ENTER_CLASS =
   'animate-in fade-in-0 slide-in-from-bottom-4 fill-mode-both motion-reduce:animate-none';

@@ -5,7 +5,11 @@ import { Turnstile } from '@marsidev/react-turnstile';
 import { ThemeContext, Spinner, Button, isDark } from '@librechat/client';
 import type { TLoginUser, TStartupConfig } from 'librechat-data-provider';
 import type { TAuthContext } from '~/common';
-import { useResendVerificationEmail, useGetStartupConfig, useRequestVerificationMutation } from '~/data-provider';
+import {
+  useResendVerificationEmail,
+  useGetStartupConfig,
+  useRequestVerificationMutation,
+} from '~/data-provider';
 import { useLocalize } from '~/hooks';
 import { cn } from '~/utils';
 import PasswordToggleButton from './PasswordToggleButton';
@@ -15,7 +19,6 @@ import {
   AuthLabel,
   AUTH_BUTTON_CLASS,
   AUTH_FIELD_ENTER_CLASS,
-  EMAIL_PLACEHOLDER,
   authFieldEnterStyle,
   authInputClass,
 } from './AuthField';
@@ -66,7 +69,12 @@ const LoginForm: React.FC<TLoginFormProps> = ({ onSubmit, startupConfig, error, 
     if (error && error.includes('422') && !showResendLink) {
       setShowResendLink(true);
     }
-    if (error && error === 'ERR_ADMIN_VERIFICATION_PENDING' && !showRequestVerification && !verificationRequestSent) {
+    if (
+      error &&
+      error === 'ERR_ADMIN_VERIFICATION_PENDING' &&
+      !showRequestVerification &&
+      !verificationRequestSent
+    ) {
       setShowRequestVerification(true);
     }
   }, [error, showResendLink, showRequestVerification, verificationRequestSent]);
@@ -181,7 +189,9 @@ const LoginForm: React.FC<TLoginFormProps> = ({ onSubmit, startupConfig, error, 
             aria-describedby={errors.email ? 'email-error' : undefined}
             className={authInputClass(!!errors.email)}
             placeholder={
-              useUsernameLogin ? localize('com_auth_placeholder_username') : EMAIL_PLACEHOLDER
+              useUsernameLogin
+                ? localize('com_auth_placeholder_username')
+                : localize('com_auth_placeholder_email')
             }
           />
           {renderError('email')}

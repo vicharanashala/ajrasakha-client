@@ -2324,6 +2324,7 @@
   "com_auth_placeholder_username": "उपयोक्तृनाम चिनोतु",
   "com_auth_placeholder_password": "स्वस्य गुप्तशब्दं लिखतु",
   "com_auth_placeholder_new_password": "न्यूनातिन्यूनम् ८ अक्षराणि",
+  "com_auth_placeholder_email": "भवतः ई-मेल पता प्रविष्टं करोतु",
   "com_auth_placeholder_confirm_password": "गुप्तशब्दं पुनः लिखतु",
   "com_auth_login_headline": "भवतः कृषितज्ज्ञः, केवलम् एकस्य प्रश्नस्य दूरे।",
   "com_auth_login_subtitle": "बुद्ध्या कृषिं कुरुत। सम्यक् वर्धयत। स्वभाषया वदित्वा पृच्छतु, कृषितज्ज्ञैः परीक्षितानि उत्तराणि प्राप्नोतु।",

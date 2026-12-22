@@ -2328,6 +2328,7 @@
   "com_auth_placeholder_username": "একটি ইউজারনেম বেছে নিন",
   "com_auth_placeholder_password": "আপনার পাসওয়ার্ড লিখুন",
   "com_auth_placeholder_new_password": "কমপক্ষে ৮টি অক্ষর",
+  "com_auth_placeholder_email": "আপনার ইমেল ঠিকানা লিখুন",
   "com_auth_placeholder_confirm_password": "পাসওয়ার্ডটি আবার লিখুন",
   "com_auth_login_headline": "আপনার কৃষি বিশেষজ্ঞ, মাত্র একটি প্রশ্নের দূরত্বে।",
   "com_auth_login_subtitle": "স্মার্টভাবে চাষ করুন। আরও ভালো ফলন পান। নিজের ভাষায় বলে প্রশ্ন করুন এবং কৃষি বিশেষজ্ঞদের যাচাই করা উত্তর পান।",

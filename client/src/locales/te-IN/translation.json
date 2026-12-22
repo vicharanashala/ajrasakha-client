@@ -2328,6 +2328,7 @@
   "com_auth_placeholder_username": "వినియోగదారు పేరును ఎంచుకోండి",
   "com_auth_placeholder_password": "మీ పాస్‌వర్డ్ నమోదు చేయండి",
   "com_auth_placeholder_new_password": "కనీసం 8 అక్షరాలు",
+  "com_auth_placeholder_email": "మీ ఇమెయిల్ చిరునామాను నమోదు చేయండి",
   "com_auth_placeholder_confirm_password": "పాస్‌వర్డ్‌ను మళ్లీ నమోదు చేయండి",
   "com_auth_login_headline": "మీ వ్యవసాయ నిపుణుడు, ఒక్క ప్రశ్న దూరంలో.",
   "com_auth_login_subtitle": "తెలివిగా వ్యవసాయం చేయండి. మెరుగ్గా పండించండి. మీ భాషలో మాట్లాడి అడగండి, వ్యవసాయ నిపుణులు తనిఖీ చేసిన సమాధానాలు పొందండి.",

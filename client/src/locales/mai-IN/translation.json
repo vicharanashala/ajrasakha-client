@@ -2322,6 +2322,7 @@
   "com_auth_placeholder_username": "उपयोगकर्ता नाम चुनू",
   "com_auth_placeholder_password": "अपन पासवर्ड लिखू",
   "com_auth_placeholder_new_password": "कम सँ कम 8 अक्षर",
+  "com_auth_placeholder_email": "अपन ईमेल पता दर्ज करू",
   "com_auth_placeholder_confirm_password": "पासवर्ड फेर सँ लिखू",
   "com_auth_login_headline": "अहाँक खेतीक विशेषज्ञ, बस एकटा प्रश्नक दूरी पर।",
   "com_auth_login_subtitle": "बुद्धिमानी सँ खेती करू। नीक जेकाँ उपजाउ। अपन भाषा मे बाजि क’ पूछू आ कृषि विशेषज्ञ द्वारा जाँचल उत्तर पाउ।",

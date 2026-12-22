@@ -2328,6 +2328,7 @@
   "com_auth_placeholder_username": "उपयोगकर्ता नाम चुनें",
   "com_auth_placeholder_password": "अपना पासवर्ड लिखें",
   "com_auth_placeholder_new_password": "कम से कम 8 वर्ण",
+  "com_auth_placeholder_email": "अपना ईमेल पता दर्ज करें",
   "com_auth_placeholder_confirm_password": "पासवर्ड फिर से लिखें",
   "com_auth_login_headline": "आपका खेती विशेषज्ञ, बस एक सवाल दूर।",
   "com_auth_login_subtitle": "समझदारी से खेती करें। बेहतर उपज पाएं। अपनी भाषा में बोलकर पूछें और कृषि विशेषज्ञों द्वारा जाँचे गए जवाब पाएँ।",
