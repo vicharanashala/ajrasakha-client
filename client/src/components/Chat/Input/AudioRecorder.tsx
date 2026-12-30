@@ -92,7 +92,7 @@ export default function AudioRecorder({
     [setValue, getValues],
   );
 
-  const { isListening, isLoading, startRecording, stopRecording } = useSpeechToText(
+  const { isListening, isLoading, startRecording, stopRecording, error } = useSpeechToText(
     setText,
     onTranscriptionComplete,
     enabled,
@@ -140,43 +140,51 @@ export default function AudioRecorder({
   };
 
   return (
-    <button
-      id="audio-recorder"
-      type="button"
-      aria-label={localize('com_ui_use_micrphone')}
-      onClick={isListening === true ? handleStopRecording : handleStartRecording}
-      disabled={disabled || isLoading === true}
-      className={cn(
-        // Solid green "ready" circle at rest. While listening the fill disappears and the
-        // volume-driven orb takes over, so the button is only a transparent tap target.
-        'relative flex size-20 items-center justify-center rounded-full bg-green-500 p-2 sm:size-16 transition-all duration-300 disabled:opacity-50',
-        isListening === true
-          ? 'bg-transparent hover:bg-transparent'
-          : isLoading === true
-            ? 'bg-emerald-400'
-            : 'hover:bg-green-400',
-      )}
-      style={{
-        boxShadow:
+    <div className="flex flex-col items-center gap-1">
+      <button
+        id="audio-recorder"
+        type="button"
+        aria-label={localize('com_ui_use_micrphone')}
+        onClick={isListening === true ? handleStopRecording : handleStartRecording}
+        disabled={disabled || isLoading === true}
+        className={cn(
+          'relative flex size-20 items-center justify-center rounded-full bg-green-500 p-2 transition-all duration-300 disabled:opacity-50 sm:size-16',
           isListening === true
-            ? 'none'
+            ? 'bg-transparent hover:bg-transparent'
             : isLoading === true
-              ? '0 0 10px 2px rgba(117, 215, 178, 0.4)'
-              : '0 0 8px 1px rgba(25, 135, 84, 0.3)',
-        animation: isLoading === true ? 'voice-mic-pulse 1.8s ease-in-out infinite' : undefined,
-      }}
-      aria-pressed={isListening}
-    >
-      <style>{`
-        @keyframes voice-mic-pulse {
-          0%, 100% { transform: scale(1); box-shadow: 0 0 10px 2px rgba(117, 215, 178, 0.4); }
-          50% { transform: scale(1.03); box-shadow: 0 0 14px 3px rgba(117, 215, 178, 0.22); }
-        }
-      `}</style>
-      {isListening === true && <VoiceOrb />}
-      <span className="relative z-10 flex size-8 items-center justify-center sm:size-6">
-        {renderIcon()}
-      </span>
-    </button>
+              ? 'bg-emerald-400'
+              : 'hover:bg-green-400',
+        )}
+        style={{
+          boxShadow:
+            isListening === true
+              ? 'none'
+              : isLoading === true
+                ? '0 0 10px 2px rgba(117, 215, 178, 0.4)'
+                : '0 0 8px 1px rgba(25, 135, 84, 0.3)',
+          animation: isLoading === true ? 'voice-mic-pulse 1.8s ease-in-out infinite' : undefined,
+        }}
+        aria-pressed={isListening}
+      >
+        <style>{`
+          @keyframes voice-mic-pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 10px 2px rgba(117, 215, 178, 0.4); }
+            50% { transform: scale(1.03); box-shadow: 0 0 14px 3px rgba(117, 215, 178, 0.22); }
+          }
+        `}</style>
+        {isListening === true && <VoiceOrb />}
+        <span className="relative z-10 flex size-8 items-center justify-center sm:size-6">
+          {renderIcon()}
+        </span>
+      </button>
+      {error && (
+        <span
+          role="alert"
+          className="max-w-[min(18rem,calc(100vw-2rem))] text-center text-xs text-red-700 dark:text-red-300"
+        >
+          {error}
+        </span>
+      )}
+    </div>
   );
 }

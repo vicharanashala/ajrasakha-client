@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRecoilState } from 'recoil';
-import { useToastContext } from '@librechat/client';
 import type { AudioRecording } from 'librechat-data-provider';
 import { useSpeechToTextMutation } from '~/data-provider';
 import useGetAudioSettings from './useGetAudioSettings';
@@ -14,7 +13,6 @@ const useSpeechToTextExternal = (
   onAudioSaved?: (audio: AudioRecording) => void,
 ) => {
   const localize = useLocalize();
-  const { showToast } = useToastContext();
   const [speechError, setSpeechError] = useState<string | undefined>(undefined);
   const { speechToTextEndpoint } = useGetAudioSettings();
   const isExternalSTTEnabled = speechToTextEndpoint === 'external';
@@ -38,10 +36,16 @@ const useSpeechToTextExternal = (
   const { mutate: processAudio, isLoading: isProcessing } = useSpeechToTextMutation({
     onSuccess: (data) => {
       const extractedText = data.text;
+      if (!extractedText.trim()) {
+        setSpeechError(localize('com_ui_audio_too_short'));
+        setIsRequestBeingMade(false);
+        return;
+      }
       if (data.audio) {
         onAudioSaved?.(data.audio);
       }
       setText(extractedText);
+      setSpeechError(undefined);
       setIsRequestBeingMade(false);
 
       if (autoSendText > -1 && speechToText && extractedText.length > 0) {
@@ -51,12 +55,7 @@ const useSpeechToTextExternal = (
       }
     },
     onError: () => {
-      const msg = 'An error occurred while processing the audio, maybe the audio was too short';
-      showToast({
-        message: msg,
-        status: 'error',
-      });
-      setSpeechError(msg);
+      setSpeechError(localize('com_ui_audio_processing_error'));
       setIsRequestBeingMade(false);
     },
   });
@@ -107,7 +106,13 @@ const useSpeechToTextExternal = (
     }
   };
 
-  const getMicrophonePermission = async () => {
+  const getMicrophonePermission = async (): Promise<boolean> => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setPermission(false);
+      setSpeechError(localize('com_ui_microphone_unavailable'));
+      return false;
+    }
+
     try {
       const streamData = await navigator.mediaDevices.getUserMedia({
         audio: true,
@@ -115,17 +120,26 @@ const useSpeechToTextExternal = (
       });
       setPermission(true);
       audioStream.current = streamData ?? null;
+      return true;
     } catch {
       setPermission(false);
+      setSpeechError(localize('com_ui_microphone_unavailable'));
+      return false;
     }
   };
 
   const handleStop = () => {
     if (audioChunksRef.current.length > 0) {
-      const audioBlob = new Blob(audioChunksRef.current, { type: audioMimeType });
-      const fileExtension = getFileExtension(audioMimeType);
+      const mimeType = mediaRecorderRef.current?.mimeType || audioMimeType;
+      const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
+      const fileExtension = getFileExtension(mimeType);
 
       audioChunksRef.current = [];
+      if (audioBlob.size === 0) {
+        setSpeechError(localize('com_ui_audio_too_short'));
+        cleanup();
+        return;
+      }
 
       const formData = new FormData();
       formData.append('audio', audioBlob, `audio.${fileExtension}`);
@@ -136,7 +150,7 @@ const useSpeechToTextExternal = (
       cleanup();
       processAudio(formData);
     } else {
-      showToast({ message: 'The audio was too short', status: 'warning' });
+      setSpeechError(localize('com_ui_audio_too_short'));
     }
   };
 
@@ -176,12 +190,16 @@ const useSpeechToTextExternal = (
   const startRecording = async () => {
     setSpeechError(undefined);
     if (isRequestBeingMade) {
-      showToast({ message: 'A request is already being made. Please wait.', status: 'warning' });
       return;
     }
 
-    if (!audioStream.current) {
-      await getMicrophonePermission();
+    if (typeof MediaRecorder === 'undefined') {
+      setSpeechError(localize('com_ui_audio_recording_not_supported'));
+      return;
+    }
+
+    if (!audioStream.current && !(await getMicrophonePermission())) {
+      return;
     }
 
     if (audioStream.current) {
@@ -191,7 +209,7 @@ const useSpeechToTextExternal = (
         setAudioMimeType(bestMimeType);
 
         mediaRecorderRef.current = new MediaRecorder(audioStream.current, {
-          mimeType: audioMimeType,
+          mimeType: bestMimeType,
         });
         mediaRecorderRef.current.addEventListener('dataavailable', (event: BlobEvent) => {
           audioChunksRef.current.push(event.data);
@@ -203,14 +221,11 @@ const useSpeechToTextExternal = (
         }
         setIsListening(true);
       } catch (error) {
-        const msg = `Error starting recording: ${error}`;
-        showToast({ message: msg, status: 'error' });
-        setSpeechError(msg);
+        console.error('Unable to start audio recording', error);
+        setSpeechError(localize('com_ui_error_unexpected'));
       }
     } else {
-      const msg = localize('com_ui_microphone_unavailable');
-      showToast({ message: msg, status: 'error' });
-      setSpeechError(msg);
+      setSpeechError(localize('com_ui_microphone_unavailable'));
     }
   };
 
@@ -232,16 +247,15 @@ const useSpeechToTextExternal = (
 
       setIsListening(false);
     } else {
-      showToast({ message: 'MediaRecorder is not recording', status: 'error' });
+      setSpeechError(localize('com_ui_error_unexpected'));
     }
-  }, [showToast]);
+  }, [localize]);
 
   const externalStartRecording = () => {
     if (!enabled) {
       return;
     }
     if (isListening) {
-      showToast({ message: 'Already listening. Please stop recording first.', status: 'warning' });
       return;
     }
 
@@ -253,10 +267,6 @@ const useSpeechToTextExternal = (
       return;
     }
     if (!isListening) {
-      showToast({
-        message: 'Not currently recording. Please start recording first.',
-        status: 'warning',
-      });
       return;
     }
 
@@ -277,13 +287,13 @@ const useSpeechToTextExternal = (
       return;
     }
     if (e.shiftKey && e.altKey && e.code === 'KeyL' && isExternalSTTEnabled) {
-      if (!window.MediaRecorder) {
-        showToast({ message: 'MediaRecorder is not supported in this browser', status: 'error' });
+      if (typeof MediaRecorder === 'undefined') {
+        setSpeechError(localize('com_ui_audio_recording_not_supported'));
         return;
       }
 
-      if (permission === false) {
-        await getMicrophonePermission();
+      if (!audioStream.current && permission === false && !(await getMicrophonePermission())) {
+        return;
       }
 
       if (isListening) {

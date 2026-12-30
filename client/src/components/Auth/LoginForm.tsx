@@ -146,9 +146,9 @@ const LoginForm: React.FC<TLoginFormProps> = ({ onSubmit, startupConfig, error, 
               type="button"
               className={AUTH_NOTICE_ACTION_CLASS}
               onClick={handleRequestVerification}
-              disabled={requestVerificationMutation.isPending}
+              disabled={requestVerificationMutation.isLoading}
             >
-              {requestVerificationMutation.isPending
+              {requestVerificationMutation.isLoading
                 ? localize('com_auth_requesting_verification')
                 : localize('com_auth_request_verification')}
             </button>

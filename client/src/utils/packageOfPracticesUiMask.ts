@@ -6,9 +6,6 @@ export const PACKAGE_OF_PRACTICES_TOOL_BASE = 'get_context_from_package_of_pract
 /** MCP server keys in librechat.yaml that host the PoP tools. */
 export const PACKAGE_OF_PRACTICES_MCP_SERVER_IDS = ['pop', 'pop-tool'] as const;
 
-/** Shown in the UI only; stored message content is unchanged. */
-export const PACKAGE_OF_PRACTICES_UI_MESSAGE = `# We do not have sufficient information to answer your query at the moment. Your query has been transferred to an expert and will be processed within 2 hours. Please ask the same query after 2 hours.`;
-
 /**
  * Base function name for matching, consistent with ToolCall.tsx (MCP / action delimiters).
  */

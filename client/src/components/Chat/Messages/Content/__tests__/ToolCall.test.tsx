@@ -2,7 +2,15 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { RecoilRoot } from 'recoil';
 import { Tools } from 'librechat-data-provider';
+import type { UIResource } from 'librechat-data-provider';
 import ToolCall from '../ToolCall';
+
+const createUIResource = (resourceId: string, text: string): UIResource => ({
+  resourceId,
+  uri: `ui://${resourceId}`,
+  mimeType: 'text/html',
+  text,
+});
 
 // Mock dependencies
 jest.mock('~/hooks', () => ({
@@ -96,9 +104,7 @@ describe('ToolCall', () => {
           messageId: 'msg123',
           toolCallId: 'tool456',
           conversationId: 'conv789',
-          [Tools.ui_resources]: {
-            '0': { type: 'button', label: 'Click me' },
-          },
+          [Tools.ui_resources]: [createUIResource('resource-click', '<button>Click me</button>')],
         },
       ];
 
@@ -130,18 +136,14 @@ describe('ToolCall', () => {
           messageId: 'msg1',
           toolCallId: 'tool1',
           conversationId: 'conv1',
-          [Tools.ui_resources]: {
-            '0': { type: 'form', fields: [] },
-          },
+          [Tools.ui_resources]: [createUIResource('resource-form', '<form></form>')],
         },
         {
           type: Tools.web_search,
           messageId: 'msg2',
           toolCallId: 'tool2',
           conversationId: 'conv2',
-          [Tools.web_search]: {
-            results: ['result1', 'result2'],
-          },
+          [Tools.web_search]: { organic: [] },
         },
       ];
 
@@ -163,9 +165,7 @@ describe('ToolCall', () => {
           messageId: 'msg123',
           toolCallId: 'tool456',
           conversationId: 'conv789',
-          [Tools.ui_resources]: {
-            '0': { type: 'chart', data: [] },
-          },
+          [Tools.ui_resources]: [createUIResource('resource-chart', '<div>chart</div>')],
         },
       ];
 
@@ -212,9 +212,7 @@ describe('ToolCall', () => {
           messageId: 'msg123',
           toolCallId: 'tool456',
           conversationId: 'conv789',
-          [Tools.ui_resources]: {
-            '0': { type: 'button', label: 'Test' },
-          },
+          [Tools.ui_resources]: [createUIResource('resource-test', '<button>Test</button>')],
         },
       ];
 
@@ -352,18 +350,18 @@ describe('ToolCall', () => {
           messageId: 'msg123',
           toolCallId: 'tool456',
           conversationId: 'conv789',
-          [Tools.ui_resources]: {
-            '0': {
-              type: 'nested',
-              data: {
+          [Tools.ui_resources]: [
+            createUIResource(
+              'resource-complex',
+              JSON.stringify({
                 deep: {
                   value: 'test',
                   array: [1, 2, 3],
                   object: { key: 'value' },
                 },
-              },
-            },
-          },
+              }),
+            ),
+          ],
         },
       ];
 
