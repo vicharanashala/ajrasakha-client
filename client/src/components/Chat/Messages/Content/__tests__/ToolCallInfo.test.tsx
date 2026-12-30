@@ -2,7 +2,7 @@ import React from 'react';
 import { Tools } from 'librechat-data-provider';
 import { UIResourceRenderer } from '@mcp-ui/client';
 import { render, screen } from '@testing-library/react';
-import type { TAttachment } from 'librechat-data-provider';
+import type { TAttachment, UIResource } from 'librechat-data-provider';
 import UIResourceCarousel from '~/components/Chat/Messages/Content/UIResourceCarousel';
 import ToolCallInfo from '~/components/Chat/Messages/Content/ToolCallInfo';
 
@@ -30,6 +30,13 @@ jest.mock('../UIResourceCarousel', () => ({
   default: jest.fn(() => null),
 }));
 
+const createUIResource = (resourceId: string, text: string): UIResource => ({
+  resourceId,
+  uri: `ui://${resourceId}`,
+  mimeType: 'text/html',
+  text,
+});
+
 // Add TextEncoder/TextDecoder polyfill for Jest environment
 import { TextEncoder, TextDecoder } from 'util';
 
@@ -50,10 +57,7 @@ describe('ToolCallInfo', () => {
 
   describe('ui_resources from attachments', () => {
     it('should render single ui_resource from attachments', () => {
-      const uiResource = {
-        type: 'text',
-        data: 'Test resource',
-      };
+      const uiResource = createUIResource('resource-single', 'Test resource');
 
       const attachments: TAttachment[] = [
         {
@@ -93,9 +97,9 @@ describe('ToolCallInfo', () => {
           toolCallId: 'tool1',
           conversationId: 'conv1',
           [Tools.ui_resources]: [
-            { type: 'text', data: 'Resource 1' },
-            { type: 'text', data: 'Resource 2' },
-            { type: 'text', data: 'Resource 3' },
+            createUIResource('resource-1', 'Resource 1'),
+            createUIResource('resource-2', 'Resource 2'),
+            createUIResource('resource-3', 'Resource 3'),
           ],
         },
       ];
@@ -107,9 +111,9 @@ describe('ToolCallInfo', () => {
       expect(UIResourceCarousel).toHaveBeenCalledWith(
         expect.objectContaining({
           uiResources: [
-            { type: 'text', data: 'Resource 1' },
-            { type: 'text', data: 'Resource 2' },
-            { type: 'text', data: 'Resource 3' },
+            createUIResource('resource-1', 'Resource 1'),
+            createUIResource('resource-2', 'Resource 2'),
+            createUIResource('resource-3', 'Resource 3'),
           ],
         }),
         expect.any(Object),
@@ -126,7 +130,7 @@ describe('ToolCallInfo', () => {
           messageId: 'msg123',
           toolCallId: 'tool456',
           conversationId: 'conv789',
-          [Tools.ui_resources]: [{ type: 'text', data: 'UI Resource' }],
+          [Tools.ui_resources]: [createUIResource('resource-output', 'UI Resource')],
         },
       ];
 
@@ -197,7 +201,7 @@ describe('ToolCallInfo', () => {
           messageId: 'msg123',
           toolCallId: 'tool456',
           conversationId: 'conv789',
-          [Tools.ui_resources]: [{ type: 'text', data: 'Test' }],
+          [Tools.ui_resources]: [createUIResource('resource-heading', 'Test')],
         },
       ];
 
@@ -214,10 +218,7 @@ describe('ToolCallInfo', () => {
     });
 
     it('should pass correct props to UIResourceRenderer', () => {
-      const uiResource = {
-        type: 'form',
-        data: { fields: [{ name: 'test', type: 'text' }] },
-      };
+      const uiResource = createUIResource('resource-form', '<form><input name="test" /></form>');
 
       const attachments: TAttachment[] = [
         {
@@ -253,7 +254,7 @@ describe('ToolCallInfo', () => {
           messageId: 'msg123',
           toolCallId: 'tool456',
           conversationId: 'conv789',
-          [Tools.ui_resources]: [{ type: 'text', data: 'Test' }],
+          [Tools.ui_resources]: [createUIResource('resource-action', 'Test')],
         },
       ];
 
@@ -302,7 +303,7 @@ describe('ToolCallInfo', () => {
           messageId: 'msg123',
           toolCallId: 'tool456',
           conversationId: 'conv789',
-          [Tools.ui_resources]: [{ type: 'attachment', data: 'From attachments' }],
+          [Tools.ui_resources]: [createUIResource('resource-attachment', 'From attachments')],
         },
       ];
 
@@ -320,7 +321,7 @@ describe('ToolCallInfo', () => {
       // Should use attachments, not output
       expect(UIResourceRenderer).toHaveBeenCalledWith(
         expect.objectContaining({
-          resource: { type: 'attachment', data: 'From attachments' },
+          resource: createUIResource('resource-attachment', 'From attachments'),
         }),
         expect.any(Object),
       );

@@ -19,6 +19,7 @@ import {
   useResumeOnLoad,
   useAdaptiveSSE,
   useChatHelpers,
+  useLocalize,
 } from '~/hooks';
 import ConversationStarters from './Input/ConversationStarters';
 import { useGetMessagesByConvoId } from '~/data-provider';
@@ -32,14 +33,23 @@ import Landing from './Landing';
 import { EXAMPLE_QUESTIONS } from './exampleQuestions.config';
 import Header from './Header';
 import Footer from './Footer';
+import ChatLoadError from './ChatLoadError';
 import { cn } from '~/utils';
 import store from '~/store';
 
 function LoadingSpinner() {
+  const localize = useLocalize();
   return (
-    <div className="relative flex-1 overflow-hidden overflow-y-auto">
+    <div
+      className="relative flex-1 overflow-hidden overflow-y-auto"
+      role="status"
+      aria-live="polite"
+      aria-label={localize('com_ui_loading')}
+    >
       <div className="relative flex h-full items-center justify-center">
-        <Spinner className="text-text-primary" />
+        <span aria-hidden="true">
+          <Spinner className="text-text-primary" />
+        </span>
       </div>
     </div>
   );
@@ -52,7 +62,13 @@ function ChatView({ index = 0 }: { index?: number }) {
 
   const fileMap = useFileMapContext();
 
-  const { data: messagesTree = null, isLoading } = useGetMessagesByConvoId(conversationId ?? '', {
+  const {
+    data: messagesTree = null,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useGetMessagesByConvoId(conversationId ?? '', {
     select: useCallback(
       (data: TMessage[]) => {
         const dataTree = buildTree({ messages: data, fileMap });
@@ -127,7 +143,9 @@ function ChatView({ index = 0 }: { index?: number }) {
     return () => observer.disconnect();
   }, [isLandingPage]);
 
-  if (isLoading && conversationId !== Constants.NEW_CONVO) {
+  if (isError && !messagesTree && conversationId && conversationId !== Constants.NEW_CONVO) {
+    content = <ChatLoadError isRetrying={isFetching} onRetry={() => void refetch()} />;
+  } else if (isLoading && conversationId !== Constants.NEW_CONVO) {
     content = <LoadingSpinner />;
   } else if ((isLoading || isNavigating) && !isLandingPage) {
     content = <LoadingSpinner />;

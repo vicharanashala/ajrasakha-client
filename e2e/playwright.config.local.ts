@@ -9,10 +9,10 @@ const config: PlaywrightTestConfig = {
   ...mainConfig,
   retries: 0,
   globalSetup: require.resolve('./setup/global-setup.local'),
-  globalTeardown: require.resolve('./setup/global-teardown.local'),
+  globalTeardown: undefined,
   webServer: {
     ...mainConfig.webServer,
-    command: `node ${absolutePath}`,
+    command: `node "${absolutePath}"`,
     env: {
       ...process.env,
       SEARCH: 'false',

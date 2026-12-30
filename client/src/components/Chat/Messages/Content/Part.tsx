@@ -7,10 +7,10 @@ import {
   isImageVisionTool,
 } from 'librechat-data-provider';
 import { memo, useMemo } from 'react';
-import type { TMessageContentParts, TAttachment, Agents } from 'librechat-data-provider';
+import type { TMessageContentParts, TAttachment } from 'librechat-data-provider';
 import { useMessageContext, useMessagesOperations } from '~/Providers';
+import { useLocalize } from '~/hooks';
 import {
-  PACKAGE_OF_PRACTICES_UI_MESSAGE,
   messageContentHasPopTool,
   normalizeMessageContentParts,
 } from '~/utils/packageOfPracticesUiMask';
@@ -81,6 +81,7 @@ const Part = memo(function Part({
 }: PartProps) {
   const { messageId, partIndex, contentPartCount } = useMessageContext();
   const { getMessages } = useMessagesOperations();
+  const localize = useLocalize();
 
   const packageOfPracticesUi = useMemo(() => {
     if (isCreatedByUser || typeof partIndex !== 'number' || !messageId) {
@@ -149,7 +150,7 @@ const Part = memo(function Part({
         return (
           <Container>
             <Text
-              text={PACKAGE_OF_PRACTICES_UI_MESSAGE}
+              text={localize('com_ui_pop_expert_followup')}
               isCreatedByUser={isCreatedByUser}
               showCursor={showCursor}
             />
@@ -159,7 +160,7 @@ const Part = memo(function Part({
       return (
         <Container>
           <Text
-            text={PACKAGE_OF_PRACTICES_UI_MESSAGE}
+            text={localize('com_ui_pop_expert_followup')}
             isCreatedByUser={isCreatedByUser}
             showCursor={showCursor}
           />
@@ -251,10 +252,7 @@ const Part = memo(function Part({
         />
       );
     }
-    if (
-      toolCall.type === ToolCallTypes.RETRIEVAL ||
-      toolCall.type === ToolCallTypes.FILE_SEARCH
-    ) {
+    if (toolCall.type === ToolCallTypes.RETRIEVAL || toolCall.type === ToolCallTypes.FILE_SEARCH) {
       return (
         <RetrievalCall initialProgress={toolCall.progress ?? 0.1} isSubmitting={isSubmitting} />
       );

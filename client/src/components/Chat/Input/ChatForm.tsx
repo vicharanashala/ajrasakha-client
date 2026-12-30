@@ -157,7 +157,7 @@ const InputModeToggle = memo(
     const isScrollButtonVisible = useRecoilValue(store.isScrollToBottomVisible) || hidden;
     return (
       <div
-        role="tablist"
+        role="group"
         aria-label={localize('com_ui_input_mode')}
         aria-hidden={isScrollButtonVisible}
         className={cn(
@@ -176,15 +176,14 @@ const InputModeToggle = memo(
             <button
               key={mode}
               type="button"
-              role="tab"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               title={label}
               tabIndex={isScrollButtonVisible ? -1 : 0}
               onClick={() => setInputMode(mode)}
               className={cn(
                 'group/mode flex items-center justify-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium',
                 'transition-[background-color,border-color,color,box-shadow] duration-200 motion-reduce:transition-none',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-medium',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-2',
                 // Selected: a raised white pill. Unselected: green text straight on the track.
                 isActive
                   ? 'border-border-light bg-surface-primary text-text-primary shadow-sm'
@@ -1066,7 +1065,7 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
                     tapping it directly starts/stops recording. While listening, the
                     volume-driven orb inside it (see AudioRecorder.tsx) is the indicator. */}
                   <div
-                    className="relative flex size-24 items-center justify-center sm:size-20"
+                    className="relative flex min-h-24 w-full flex-col items-center justify-center gap-1"
                     {...(isVoiceListening ? { role: 'status', 'aria-label': 'Listening' } : {})}
                   >
                     {isSubmitting && showStopButton ? (
@@ -1101,7 +1100,7 @@ const ChatForm = memo(({ index = 0 }: { index?: number }) => {
                       <Mic className="relative size-6" aria-hidden="true" />
                     )}
                   </div>
-                  <span className="text-xs font-medium sm:text-sm">
+                  <span className="text-xs font-medium sm:text-sm" role="status" aria-live="polite">
                     {isSubmitting && showStopButton
                       ? isStopConfirming
                         ? localize('com_ui_tap_stop_responding')

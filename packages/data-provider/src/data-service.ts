@@ -930,7 +930,9 @@ export function acceptSecondTerms(): Promise<t.TAcceptTermsResponse> {
   return request.post(endpoints.acceptSecondUserTerms());
 }
 
-export function saveFarmerProfile(profile: m.IFarmerProfile): Promise<{ message: string }> {
+export function saveFarmerProfile(
+  profile: Partial<m.IFarmerProfile>,
+): Promise<{ message: string }> {
   return request.post(endpoints.farmerProfile(), profile);
 }
 
@@ -1119,8 +1121,7 @@ function normalizeLocationItem(item: unknown): ILocationOption | null {
   }
   const keys = Object.keys(record);
   const codeKey = keys.find((k) => /code$/i.test(k));
-  const nameKey =
-    keys.find((k) => /nameenglish$/i.test(k)) ?? keys.find((k) => /name$/i.test(k));
+  const nameKey = keys.find((k) => /nameenglish$/i.test(k)) ?? keys.find((k) => /name$/i.test(k));
   const code = codeKey ? record[codeKey] : undefined;
   const name = nameKey ? record[nameKey] : undefined;
   if (typeof code === 'undefined' || typeof name === 'undefined') {
@@ -1153,7 +1154,9 @@ async function fetchLocationArray(url: string): Promise<unknown[]> {
 
 async function fetchLocationList(url: string): Promise<ILocationOption[]> {
   const rawList = await fetchLocationArray(url);
-  const normalized = rawList.map(normalizeLocationItem).filter((o): o is ILocationOption => o !== null);
+  const normalized = rawList
+    .map(normalizeLocationItem)
+    .filter((o): o is ILocationOption => o !== null);
   if (normalized.length === 0 && rawList.length > 0) {
     throw new Error(
       `Could not find code/name fields in location response from ${url}: ${JSON.stringify(

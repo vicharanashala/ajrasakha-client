@@ -597,12 +597,15 @@ export type NewConversationParams = {
   preset?: Partial<t.TPreset>;
   modelsData?: t.TModelsConfig;
   buildDefault?: boolean;
+  disableFocus?: boolean;
   keepLatestMessage?: boolean;
   keepAddedConvos?: boolean;
   disableParams?: boolean;
 };
 
-export type ConvoGenerator = (params: NewConversationParams) => void | t.TConversation;
+export type ConvoGenerator = (
+  params?: NewConversationParams,
+) => void | t.TConversation | Promise<void | t.TConversation>;
 
 export type TBaseResData = {
   final?: boolean;

@@ -99,7 +99,7 @@ export default function useChatFunctions({
   ) => {
     setShowStopButton(false);
     resetLatestMultiMessage();
-    if (!!isSubmitting || text === '') {
+    if (isSubmitting || !text.trim()) {
       return;
     }
 

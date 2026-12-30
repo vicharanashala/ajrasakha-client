@@ -1,6 +1,6 @@
 import 'test/matchMedia.mock';
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react';
+import { render, fireEvent, waitFor, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom/extend-expect';
 import { LangSelector } from './General';
 import { RecoilRoot } from 'recoil';
@@ -47,11 +47,29 @@ describe('LangSelector', () => {
 
     fireEvent.click(dropdownButton);
 
-    const italianOption = getByRole('option', { name: 'Italiano' });
-    fireEvent.click(italianOption);
+    const hindiOption = getByRole('option', { name: 'हिन्दी' });
+    fireEvent.click(hindiOption);
 
     await waitFor(() => {
-      expect(mockOnChange).toHaveBeenCalledWith('it-IT');
+      expect(mockOnChange).toHaveBeenCalledWith('hi-IN');
     });
+  });
+
+  it('exposes inline languages as a labeled group of toggle buttons', () => {
+    render(
+      <RecoilRoot>
+        <LangSelector langcode="en-US" onChange={mockOnChange} inline />
+      </RecoilRoot>,
+    );
+
+    const languageGroup = screen.getByRole('group', { name: 'Language' });
+    expect(within(languageGroup).getByRole('button', { name: /English/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(languageGroup).getByRole('button', { name: /Hindi/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 });

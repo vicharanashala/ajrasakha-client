@@ -51,14 +51,18 @@ export interface IFarmerProfile {
   usesAgriApps: boolean;
   highestEducatedPerson: string;
   numberOfSmartphones: number;
+  landhold?: number;
   platform?: string;
-  location: {
-    geo_latitude: number;
-    geo_longitude: number;
+  location?: {
+    latitude: number;
+    longitude: number;
   };
 }
 
-export type SaveFarmerProfileMutationOptions = MutationOptions<{ message: string }, IFarmerProfile>;
+export type SaveFarmerProfileMutationOptions = MutationOptions<
+  { message: string },
+  Partial<IFarmerProfile>
+>;
 
 export type TGenTitleRequest = {
   conversationId: string;

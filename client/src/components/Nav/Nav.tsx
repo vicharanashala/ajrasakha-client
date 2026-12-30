@@ -52,21 +52,22 @@ const SearchBarSkeleton = memo(() => (
 SearchBarSkeleton.displayName = 'SearchBarSkeleton';
 
 const NavMask = memo(
-  ({ navVisible, toggleNavVisible }: { navVisible: boolean; toggleNavVisible: () => void }) => (
-    <div
-      id="mobile-nav-mask-toggle"
-      role="button"
-      tabIndex={0}
-      className={`nav-mask transition-opacity duration-300 ease-in-out ${navVisible ? 'active opacity-100' : 'opacity-0'}`}
-      onClick={toggleNavVisible}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          toggleNavVisible();
-        }
-      }}
-      aria-label="Toggle navigation"
-    />
-  ),
+  ({ navVisible, toggleNavVisible }: { navVisible: boolean; toggleNavVisible: () => void }) => {
+    const localize = useLocalize();
+    return (
+      <button
+        type="button"
+        id="mobile-nav-mask-toggle"
+        tabIndex={navVisible ? 0 : -1}
+        aria-hidden={!navVisible}
+        aria-expanded={navVisible}
+        aria-controls="chat-history-nav"
+        aria-label={localize(navVisible ? 'com_nav_close_sidebar' : 'com_nav_open_sidebar')}
+        className={`nav-mask border-0 p-0 transition-opacity duration-300 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 ${navVisible ? 'active opacity-100' : 'opacity-0'}`}
+        onClick={toggleNavVisible}
+      />
+    );
+  },
 );
 
 const MemoNewChat = memo(NewChat);
@@ -358,6 +359,7 @@ const Nav = memo(
             )}
             style={{
               width: sidebarWidth,
+              maxWidth: 'calc(100vw - 3rem)',
               transform: navVisible ? 'translateX(0)' : `translateX(-${sidebarWidth}px)`,
               transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
             }}

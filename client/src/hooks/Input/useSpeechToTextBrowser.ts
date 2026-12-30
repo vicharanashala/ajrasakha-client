@@ -1,8 +1,6 @@
 import { useEffect, useRef, useMemo, useState, useCallback } from 'react';
 import { useRecoilState } from 'recoil';
-import { useToastContext } from '@librechat/client';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
-import { useGetCustomConfigSpeechQuery } from 'librechat-data-provider/react-query';
 import useGetAudioSettings from './useGetAudioSettings';
 import { useLocalize } from '~/hooks';
 import store from '~/store';
@@ -13,11 +11,8 @@ const useSpeechToTextBrowser = (
   enabled = false,
 ) => {
   const localize = useLocalize();
-  const { showToast } = useToastContext();
   const { speechToTextEndpoint } = useGetAudioSettings();
   const isBrowserSTTEnabled = speechToTextEndpoint === 'browser';
-  const { data: speechConfig } = useGetCustomConfigSpeechQuery({ enabled: true });
-  const sttExternal = Boolean(speechConfig?.sttExternal);
 
   const [speechError, setSpeechError] = useState<string | undefined>(undefined);
   const lastTranscript = useRef<string | null>(null);
@@ -65,7 +60,9 @@ const useSpeechToTextBrowser = (
   // until the 4s fallback: a spinner flash on every recording, even ones with no real gap.
   useEffect(() => {
     const alreadyHaveFinal =
-      finalTranscript != null && finalTranscript !== '' && lastTranscript.current === finalTranscript;
+      finalTranscript != null &&
+      finalTranscript !== '' &&
+      lastTranscript.current === finalTranscript;
     if (wasListeningRef.current && !listening && !alreadyHaveFinal) {
       setIsFinalizing(true);
       clearFinalizeTimeout();
@@ -140,23 +137,13 @@ const useSpeechToTextBrowser = (
   const toggleListening = useCallback(() => {
     setSpeechError(undefined);
     if (!browserSupportsSpeechRecognition) {
-      const msg = sttExternal
-        ? localize('com_ui_speech_not_supported_use_external')
-        : localize('com_ui_speech_not_supported');
-      showToast({
-        message: msg,
-        status: 'error',
-      });
+      const msg = localize('com_ui_speech_not_supported');
       setSpeechError(msg);
       return;
     }
 
     if (!isMicrophoneAvailable) {
       const msg = localize('com_ui_microphone_unavailable');
-      showToast({
-        message: msg,
-        status: 'error',
-      });
       setSpeechError(msg);
       return;
     }
@@ -171,18 +158,16 @@ const useSpeechToTextBrowser = (
     }
   }, [
     browserSupportsSpeechRecognition,
-    sttExternal,
     isMicrophoneAvailable,
     isListening,
     languageSTT,
     autoTranscribeAudio,
     localize,
-    showToast,
   ]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.shiftKey && e.altKey && e.code === 'KeyL' && !isBrowserSTTEnabled) {
+      if (e.shiftKey && e.altKey && e.code === 'KeyL' && isBrowserSTTEnabled) {
         toggleListening();
       }
     };
@@ -205,15 +190,22 @@ const useSpeechToTextBrowser = (
     }
     const recognition = SpeechRecognition.getRecognition();
     if (recognition) {
-      const handleError = (event: any) => {
+      const handleError = (event: Event & { error?: string }) => {
         console.error('Speech recognition error:', event.error);
-        if (event.error === 'not-allowed') {
-          setSpeechError(localize('com_ui_microphone_unavailable'));
-        } else if (event.error === 'no-speech') {
-          // No-speech is transient and not necessarily a blocking error
-        } else {
-          setSpeechError(`Speech recognition error: ${event.error}`);
+        if (event.error === 'aborted') {
+          return;
         }
+        const message =
+          event.error === 'not-allowed' ||
+          event.error === 'service-not-allowed' ||
+          event.error === 'audio-capture'
+            ? localize('com_ui_microphone_unavailable')
+            : event.error === 'network'
+              ? localize('com_ui_error_connection')
+              : event.error === 'no-speech'
+                ? localize('com_ui_audio_too_short')
+                : localize('com_ui_audio_processing_error');
+        setSpeechError(message);
         // Whatever the error, no transcript is coming for this recording — don't leave the
         // "converting" state showing until the fallback timeout clears it on its own.
         clearFinalizeTimeout();

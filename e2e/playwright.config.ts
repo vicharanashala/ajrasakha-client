@@ -6,7 +6,6 @@ dotenv.config();
 
 export default defineConfig({
   globalSetup: require.resolve('./setup/global-setup'),
-  globalTeardown: require.resolve('./setup/global-teardown'),
   testDir: 'specs/',
   outputDir: 'specs/.test-results',
   /* Run tests in files in parallel.
@@ -53,7 +52,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: `node ${absolutePath}`,
+    command: `node "${absolutePath}"`,
     port: 3080,
     stdout: 'pipe',
     ignoreHTTPSErrors: true,
@@ -66,7 +65,6 @@ export default defineConfig({
       EMAIL_HOST: '',
       SEARCH: 'false',
       SESSION_EXPIRY: '60000',
-      ALLOW_REGISTRATION: 'true',
       REFRESH_TOKEN_EXPIRY: '300000',
     },
   },

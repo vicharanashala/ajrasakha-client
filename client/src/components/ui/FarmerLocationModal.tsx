@@ -19,11 +19,15 @@ import { INDIAN_LANGUAGES, CROPS } from '~/utils/metaData';
 import SearchableSelect from './SearchableSelect';
 import SearchableMultiSelect from './SearchableMultiSelect';
 
-type FarmerLocationForm = Partial<IFarmerProfile> & {
+type FarmerLocationForm = Omit<
+  Partial<IFarmerProfile>,
+  'age' | 'yearsOfExperience' | 'numberOfSmartphones' | 'landhold' | 'cropsCultivated'
+> & {
   landhold?: string;
   age?: string;
   yearsOfExperience?: string;
   numberOfSmartphones?: string;
+  cropsCultivated?: string;
   customState?: string;
   customDistrict?: string;
   customBlock?: string;
@@ -106,7 +110,14 @@ const FarmerLocationModal = ({
   } = useForm<FarmerLocationForm>({
     mode: 'onChange',
     shouldUnregister: true,
-    defaultValues: initialData,
+    defaultValues: {
+      ...initialData,
+      age: initialData?.age?.toString(),
+      yearsOfExperience: initialData?.yearsOfExperience?.toString(),
+      landhold: initialData?.landhold?.toString(),
+      numberOfSmartphones: initialData?.numberOfSmartphones?.toString(),
+      cropsCultivated: initialData?.cropsCultivated?.join(', '),
+    },
   });
 
   useEffect(() => {
@@ -153,9 +164,9 @@ const FarmerLocationModal = ({
   const selectedCropsRaw = watch('cropsCultivated');
   const selectedCropsList = selectedCropsRaw
     ? String(selectedCropsRaw)
-      .split(',')
-      .map((crop) => crop.trim())
-      .filter(Boolean)
+        .split(',')
+        .map((crop) => crop.trim())
+        .filter(Boolean)
     : [];
 
   const updateCropsCultivated = (selected: string[]) => {
@@ -179,7 +190,9 @@ const FarmerLocationModal = ({
   // Proxied through this server, which adds the review-system API key
   const baseUrl = '/api';
 
-  const { data: statesList = [], refetch: refetchStates } = useQuery<{ code: number | string; name: string }[]>({
+  const { data: statesList = [], refetch: refetchStates } = useQuery<
+    { code: number | string; name: string }[]
+  >({
     queryKey: ['states'],
     queryFn: async () => {
       try {
@@ -229,13 +242,14 @@ const FarmerLocationModal = ({
     staleTime: Infinity,
   });
 
-  const districtOptions = districtsList.length > 0
-    ? [...districtsList.map((d) => d.name), otherOption]
-    : [otherOption];
+  const districtOptions =
+    districtsList.length > 0 ? [...districtsList.map((d) => d.name), otherOption] : [otherOption];
 
   const distObj = districtsList.find((d) => d.name === selectedDistrict);
 
-  const { data: blocksList = [], isSuccess: blocksLoaded } = useQuery<{ code: number | string; name: string }[]>({
+  const { data: blocksList = [], isSuccess: blocksLoaded } = useQuery<
+    { code: number | string; name: string }[]
+  >({
     queryKey: ['subdistricts', distObj?.code, selectedDistrict],
     queryFn: async () => {
       if (distObj?.code === undefined) {
@@ -261,7 +275,9 @@ const FarmerLocationModal = ({
 
   const blockObj = blocksList.find((b) => b.name === selectedBlock);
 
-  const { data: villagesList = [], isSuccess: villagesLoaded } = useQuery<{ code: number | string; name: string }[]>({
+  const { data: villagesList = [], isSuccess: villagesLoaded } = useQuery<
+    { code: number | string; name: string }[]
+  >({
     queryKey: ['villages', blockObj?.code, selectedBlock],
     queryFn: async () => {
       if (blockObj?.code === undefined) {
@@ -285,7 +301,9 @@ const FarmerLocationModal = ({
       ? [otherOption]
       : [...villagesList.map((v) => v.name), otherOption];
 
-  const { data: kvksList = [], isSuccess: kvksLoaded } = useQuery<{ code: number | string; name: string }[]>({
+  const { data: kvksList = [], isSuccess: kvksLoaded } = useQuery<
+    { code: number | string; name: string }[]
+  >({
     queryKey: ['kvks', distObj?.code, selectedDistrict],
     queryFn: async () => {
       if (distObj?.code === undefined) {
@@ -293,7 +311,12 @@ const FarmerLocationModal = ({
       }
       try {
         const data = await dataService.getLocationKvks(baseUrl, distObj.code);
-        return Array.isArray(data) ? data.map((k) => ({ code: k.kvkId, name: k.kvkAddress ? `${k.kvkName}, ${k.kvkAddress}` : k.kvkName })) : [];
+        return Array.isArray(data)
+          ? data.map((k) => ({
+              code: k.kvkId,
+              name: k.kvkAddress ? `${k.kvkName}, ${k.kvkAddress}` : k.kvkName,
+            }))
+          : [];
       } catch (error) {
         console.error('Failed to fetch KVKs', error);
         return [];
@@ -403,7 +426,7 @@ const FarmerLocationModal = ({
   };
 
   const onSubmit = (data: FarmerLocationForm) => {
-    const profilePayload: IFarmerProfile = {};
+    const profilePayload: Partial<IFarmerProfile> = {};
 
     effectiveMissingFields.forEach((field) => {
       if (field === 'location' && data.location?.latitude && data.location?.longitude) {
@@ -467,6 +490,7 @@ const FarmerLocationModal = ({
       placeholder?: string;
       options?: string[];
       selectPlaceholder?: string;
+      disabled?: boolean;
     }
   > = {
     farmerName: {
@@ -700,8 +724,7 @@ const FarmerLocationModal = ({
     return uniqueMissingOrInvalidFields.length === 0;
   };
 
-  const shouldShowDialog =
-  open && ((otherMissingFields?.length ?? 0) > 0 || isLocationMissing)
+  const shouldShowDialog = open && ((otherMissingFields?.length ?? 0) > 0 || isLocationMissing);
 
   return (
     <OGDialog open={shouldShowDialog} onOpenChange={handleOpenChange}>
@@ -731,231 +754,244 @@ const FarmerLocationModal = ({
           </p>
 
           {otherMissingFields.length > 0 && (
-          <div className="mb-4 rounded-xl border border-border-light bg-surface-secondary p-4 sm:p-5">
-          {otherMissingFields.map((field) => {
-            const config = fieldConfig[field];
-            if (!config) return null;
-            if (config.type === 'searchable-select') {
-              return (
-                <div key={field} className={fieldClass}>
-                  <Label>{config.label}</Label>
-                  <Controller
-                    name={field as any}
-                    control={control}
-                    rules={{
-                      required: localize('com_farmer_validation_required_generic', {
-                        0: config.label,
-                      }),
-                    }}
-                    render={({ field: controllerField }) => (
-                      <SearchableSelect
-                        options={field === 'district' ? districtOptions : config.options || []}
-                        value={controllerField.value ?? ''}
-                        onChange={
-                          field === 'state'
-                            ? handleStateChange
-                            : field === 'district'
-                              ? handleDistrictChange
-                              : field === 'blockName'
-                                ? handleBlockChange
-                                : field === 'villageName'
-                                  ? handleVillageChange
-                                  : field === 'nearestKVK'
-                                    ? handleKVKChange
-                                    : controllerField.onChange
-                        }
-                        placeholder={
-                          config.selectPlaceholder ?? `${localize('com_ui_select')} ${config.label}`
-                        }
-                        disabled={
-                          (field === 'district' && !selectedState) ||
-                          (field === 'blockName' && !selectedDistrict) ||
-                          (field === 'villageName' && !selectedBlock) ||
-                          (field === 'nearestKVK' && !selectedDistrict)
-                        }
-                        onOpen={field === 'state' ? triggerStatesQuery : undefined}
+            <div className="mb-4 rounded-xl border border-border-light bg-surface-secondary p-4 sm:p-5">
+              {otherMissingFields.map((field) => {
+                const config = fieldConfig[field];
+                if (!config) return null;
+                if (config.type === 'searchable-select') {
+                  return (
+                    <div key={field} className={fieldClass}>
+                      <Label>{config.label}</Label>
+                      <Controller
+                        name={field as any}
+                        control={control}
+                        rules={{
+                          required: localize('com_farmer_validation_required_generic', {
+                            0: config.label,
+                          }),
+                        }}
+                        render={({ field: controllerField }) => (
+                          <SearchableSelect
+                            options={field === 'district' ? districtOptions : config.options || []}
+                            value={controllerField.value ?? ''}
+                            onChange={
+                              field === 'state'
+                                ? handleStateChange
+                                : field === 'district'
+                                  ? handleDistrictChange
+                                  : field === 'blockName'
+                                    ? handleBlockChange
+                                    : field === 'villageName'
+                                      ? handleVillageChange
+                                      : field === 'nearestKVK'
+                                        ? handleKVKChange
+                                        : controllerField.onChange
+                            }
+                            placeholder={
+                              config.selectPlaceholder ??
+                              `${localize('com_ui_select')} ${config.label}`
+                            }
+                            disabled={
+                              (field === 'district' && !selectedState) ||
+                              (field === 'blockName' && !selectedDistrict) ||
+                              (field === 'villageName' && !selectedBlock) ||
+                              (field === 'nearestKVK' && !selectedDistrict)
+                            }
+                            onOpen={field === 'state' ? triggerStatesQuery : undefined}
+                          />
+                        )}
                       />
-                    )}
-                  />
-                  {errors[field as keyof FarmerLocationForm] && (
-                    <p className="mt-1 text-xs text-red-500">
-                      {(errors[field as keyof FarmerLocationForm] as any)?.message}
-                    </p>
-                  )}
-                  {/* "Other" fallback — a free-text field for state/district/block/village/KVK
-                      when the chosen location isn't in the fetched list. */}
-                  {CUSTOM_FIELD_MAP[field] && watch(field as any) === otherOption && (
-                    <div className="mt-4">
-                      <Label htmlFor={CUSTOM_FIELD_MAP[field].customField}>
-                        {localize(CUSTOM_FIELD_MAP[field].labelKey as any)}
-                      </Label>
-                      <Input
-                        id={CUSTOM_FIELD_MAP[field].customField}
-                        placeholder={localize(CUSTOM_FIELD_MAP[field].placeholderKey as any)}
-                        className={inputClass}
-                        {...register(CUSTOM_FIELD_MAP[field].customField as any, {
-                          required: localize(CUSTOM_FIELD_MAP[field].validationKey as any),
-                        })}
-                      />
-                      {errors[CUSTOM_FIELD_MAP[field].customField as keyof FarmerLocationForm] && (
+                      {errors[field as keyof FarmerLocationForm] && (
                         <p className="mt-1 text-xs text-red-500">
-                          {
-                            (errors[
-                              CUSTOM_FIELD_MAP[field].customField as keyof FarmerLocationForm
-                            ] as any)?.message
-                          }
+                          {(errors[field as keyof FarmerLocationForm] as any)?.message}
+                        </p>
+                      )}
+                      {/* "Other" fallback — a free-text field for state/district/block/village/KVK
+                      when the chosen location isn't in the fetched list. */}
+                      {CUSTOM_FIELD_MAP[field] && watch(field as any) === otherOption && (
+                        <div className="mt-4">
+                          <Label htmlFor={CUSTOM_FIELD_MAP[field].customField}>
+                            {localize(CUSTOM_FIELD_MAP[field].labelKey as any)}
+                          </Label>
+                          <Input
+                            id={CUSTOM_FIELD_MAP[field].customField}
+                            placeholder={localize(CUSTOM_FIELD_MAP[field].placeholderKey as any)}
+                            className={inputClass}
+                            {...register(CUSTOM_FIELD_MAP[field].customField as any, {
+                              required: localize(CUSTOM_FIELD_MAP[field].validationKey as any),
+                            })}
+                          />
+                          {errors[
+                            CUSTOM_FIELD_MAP[field].customField as keyof FarmerLocationForm
+                          ] && (
+                            <p className="mt-1 text-xs text-red-500">
+                              {
+                                (
+                                  errors[
+                                    CUSTOM_FIELD_MAP[field].customField as keyof FarmerLocationForm
+                                  ] as any
+                                )?.message
+                              }
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                if (config.type === 'radio') {
+                  return (
+                    <div key={field} className={fieldClass}>
+                      <Label>{config.label}</Label>
+                      <div className="mt-2 flex gap-6">
+                        {['yes', 'no'].map((val) => (
+                          <label
+                            key={val}
+                            className="flex cursor-pointer items-center gap-2 text-sm text-text-primary"
+                          >
+                            <input
+                              type="radio"
+                              value={val}
+                              className="accent-green-600"
+                              {...register(field as any, {
+                                required: localize('com_farmer_validation_field_required'),
+                              })}
+                            />
+                            {val === 'yes' ? localize('com_ui_yes') : localize('com_ui_no')}
+                          </label>
+                        ))}
+                      </div>
+                      {errors[field as keyof FarmerLocationForm] && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {(errors[field as keyof FarmerLocationForm] as any)?.message}
                         </p>
                       )}
                     </div>
-                  )}
-                </div>
-              );
-            }
+                  );
+                }
 
-            if (config.type === 'radio') {
-              return (
-                <div key={field} className={fieldClass}>
-                  <Label>{config.label}</Label>
-                  <div className="mt-2 flex gap-6">
-                    {['yes', 'no'].map((val) => (
-                      <label
-                        key={val}
-                        className="flex cursor-pointer items-center gap-2 text-sm text-text-primary"
-                      >
-                        <input
-                          type="radio"
-                          value={val}
-                          className="accent-green-600"
-                          {...register(field as any, {
-                            required: localize('com_farmer_validation_field_required'),
-                          })}
-                        />
-                        {val === 'yes' ? localize('com_ui_yes') : localize('com_ui_no')}
-                      </label>
-                    ))}
+                if (config.type === 'searchable-multi-select') {
+                  return (
+                    <div key={field} className={fieldClass}>
+                      <Label>{config.label}</Label>
+                      <Controller
+                        name={field as any}
+                        control={control}
+                        rules={{
+                          required: localize('com_farmer_validation_required_generic', {
+                            0: config.label,
+                          }),
+                        }}
+                        render={({ field: controllerField }) => {
+                          const selectedValues = String(controllerField.value ?? '')
+                            .split(',')
+                            .map((v) => v.trim())
+                            .filter(Boolean);
+
+                          return (
+                            <>
+                              <SearchableMultiSelect
+                                options={config.options || []}
+                                value={selectedValues}
+                                onChange={(selected) =>
+                                  controllerField.onChange(selected.join(', '))
+                                }
+                                placeholder={
+                                  config.selectPlaceholder ?? localize('com_ui_select_options')
+                                }
+                              />
+                              {selectedValues.length > 0 && (
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                  {selectedValues.map((crop) => (
+                                    <span
+                                      key={crop}
+                                      className="inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                                    >
+                                      {crop}
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          controllerField.onChange(
+                                            selectedValues
+                                              .filter((value) => value !== crop)
+                                              .join(', '),
+                                          )
+                                        }
+                                        className="rounded-full p-0.5 text-green-800 hover:bg-green-200 dark:text-green-300 dark:hover:bg-green-800/40"
+                                        aria-label={`Remove ${crop}`}
+                                      >
+                                        x
+                                      </button>
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </>
+                          );
+                        }}
+                      />
+                      {errors[field as keyof FarmerLocationForm] && (
+                        <p className="mt-1 text-xs text-red-500">
+                          {(errors[field as keyof FarmerLocationForm] as any)?.message}
+                        </p>
+                      )}
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={field} className={fieldClass}>
+                    <Label htmlFor={field}>{config.label}</Label>
+                    <Input
+                      id={field}
+                      type={field === 'phoneNo' ? 'tel' : config.type}
+                      inputMode={
+                        field === 'phoneNo'
+                          ? 'numeric'
+                          : field === 'landhold'
+                            ? 'decimal'
+                            : undefined
+                      }
+                      maxLength={field === 'phoneNo' ? 10 : undefined}
+                      min={
+                        field === 'age'
+                          ? 16
+                          : field === 'yearsOfExperience'
+                            ? 0
+                            : field === 'numberOfSmartphones'
+                              ? 0
+                              : undefined
+                      }
+                      max={
+                        field === 'age'
+                          ? 100
+                          : field === 'yearsOfExperience'
+                            ? 70
+                            : field === 'numberOfSmartphones'
+                              ? 20
+                              : undefined
+                      }
+                      step={
+                        field === 'age' ||
+                        field === 'yearsOfExperience' ||
+                        field === 'numberOfSmartphones'
+                          ? 1
+                          : undefined
+                      }
+                      placeholder={config.placeholder}
+                      className={inputClass}
+                      {...register(field as any, getValidationRules(field, config.label))}
+                    />
+                    {errors[field as keyof FarmerLocationForm] && (
+                      <p className="mt-1 text-xs text-red-500">
+                        {(errors[field as keyof FarmerLocationForm] as any)?.message}
+                      </p>
+                    )}
                   </div>
-                  {errors[field as keyof FarmerLocationForm] && (
-                    <p className="mt-1 text-xs text-red-500">
-                      {(errors[field as keyof FarmerLocationForm] as any)?.message}
-                    </p>
-                  )}
-                </div>
-              );
-            }
-
-            if (config.type === 'searchable-multi-select') {
-              return (
-                <div key={field} className={fieldClass}>
-                  <Label>{config.label}</Label>
-                  <Controller
-                    name={field as any}
-                    control={control}
-                    rules={{
-                      required: localize('com_farmer_validation_required_generic', {
-                        0: config.label,
-                      }),
-                    }}
-                    render={({ field: controllerField }) => {
-                      const selectedValues = String(controllerField.value ?? '')
-                        .split(',')
-                        .map((v) => v.trim())
-                        .filter(Boolean);
-
-                      return (
-                        <>
-                          <SearchableMultiSelect
-                            options={config.options || []}
-                            value={selectedValues}
-                            onChange={(selected) => controllerField.onChange(selected.join(', '))}
-                            placeholder={
-                              config.selectPlaceholder ?? localize('com_ui_select_options')
-                            }
-                          />
-                          {selectedValues.length > 0 && (
-                            <div className="mt-2 flex flex-wrap gap-2">
-                              {selectedValues.map((crop) => (
-                                <span
-                                  key={crop}
-                                  className="inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300"
-                                >
-                                  {crop}
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      controllerField.onChange(
-                                        selectedValues.filter((value) => value !== crop).join(', '),
-                                      )
-                                    }
-                                    className="rounded-full p-0.5 text-green-800 hover:bg-green-200 dark:text-green-300 dark:hover:bg-green-800/40"
-                                    aria-label={`Remove ${crop}`}
-                                  >
-                                    x
-                                  </button>
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </>
-                      );
-                    }}
-                  />
-                  {errors[field as keyof FarmerLocationForm] && (
-                    <p className="mt-1 text-xs text-red-500">
-                      {(errors[field as keyof FarmerLocationForm] as any)?.message}
-                    </p>
-                  )}
-                </div>
-              );
-            }
-
-            return (
-              <div key={field} className={fieldClass}>
-                <Label htmlFor={field}>{config.label}</Label>
-                <Input
-                  id={field}
-                  type={field === 'phoneNo' ? 'tel' : config.type}
-                  inputMode={
-                    field === 'phoneNo' ? 'numeric' : field === 'landhold' ? 'decimal' : undefined
-                  }
-                  maxLength={field === 'phoneNo' ? 10 : undefined}
-                  min={
-                    field === 'age'
-                      ? 16
-                      : field === 'yearsOfExperience'
-                        ? 0
-                        : field === 'numberOfSmartphones'
-                          ? 0
-                          : undefined
-                  }
-                  max={
-                    field === 'age'
-                      ? 100
-                      : field === 'yearsOfExperience'
-                        ? 70
-                        : field === 'numberOfSmartphones'
-                          ? 20
-                          : undefined
-                  }
-                  step={
-                    field === 'age' ||
-                    field === 'yearsOfExperience' ||
-                    field === 'numberOfSmartphones'
-                      ? 1
-                      : undefined
-                  }
-                  placeholder={config.placeholder}
-                  className={inputClass}
-                  {...register(field as any, getValidationRules(field, config.label))}
-                />
-                {errors[field as keyof FarmerLocationForm] && (
-                  <p className="mt-1 text-xs text-red-500">
-                    {(errors[field as keyof FarmerLocationForm] as any)?.message}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-          </div>
+                );
+              })}
+            </div>
           )}
 
           {isLocationMissing && (

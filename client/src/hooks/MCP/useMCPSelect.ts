@@ -60,7 +60,7 @@ export function useMCPSelect({
   }, [mcpValues, key]);
 
   /** Deliberately swallows clicks so servers can NEVER be unselected */
-  const setMCPValues = useCallback(() => {
+  const setMCPValues = useCallback((_values: string[]) => {
     // Locked on purpose
   }, []);
 

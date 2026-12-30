@@ -1,6 +1,6 @@
 import reactRouter from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
-import { getByTestId, render, waitFor } from 'test/layout-test-utils';
+import { act, getByTestId, render, waitFor } from 'test/layout-test-utils';
 import type { TStartupConfig } from 'librechat-data-provider';
 import * as endpointQueries from '~/data-provider/Endpoints/queries';
 import * as miscDataProvider from '~/data-provider/Misc/queries';
@@ -66,6 +66,8 @@ const setup = ({
     data: {},
   },
 } = {}) => {
+  localStorage.setItem('lang_selected', 'true');
+
   const mockUseLoginUser = jest
     .spyOn(authMutations, 'useLoginUserMutation')
     //@ts-ignore - we don't need all parameters of the QueryObserverSuccessResult
@@ -175,8 +177,9 @@ test('calls loginUser.mutate on login', async () => {
   waitFor(() => expect(mutate).toHaveBeenCalled());
 });
 
-test('Navigates to / on successful login', async () => {
-  const { getByLabelText, history } = setup({
+test('Navigates to /c/new on successful login', async () => {
+  window.history.replaceState({}, '', '/login');
+  const { getByLabelText, mockUseLoginUser } = setup({
     // @ts-ignore - we don't need all parameters of the QueryObserverResult
     useLoginUserReturnValue: {
       isLoading: false,
@@ -202,5 +205,13 @@ test('Navigates to / on successful login', async () => {
   await userEvent.type(passwordInput, 'password');
   await userEvent.click(submitButton);
 
-  waitFor(() => expect(history.location.pathname).toBe('/'));
+  const mutationOptions = mockUseLoginUser.mock.calls[0]?.[0];
+  await act(async () => {
+    await mutationOptions?.onSuccess?.(
+      { token: 'mock-token' },
+      { email: 'test@test.com', password: 'password' },
+      undefined,
+    );
+  });
+  await waitFor(() => expect(window.location.pathname).toBe('/c/new'));
 });

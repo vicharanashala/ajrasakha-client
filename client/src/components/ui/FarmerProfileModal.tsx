@@ -207,8 +207,6 @@ const SECONDARY_ACTION_CLASS = cn(
 
 // ── Component ────────────────────────────────────────────────────────────────
 
-
-
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
 
@@ -282,7 +280,9 @@ const FarmerProfileModal = ({
   //   },
   // });
 
-  const [cropPickerField, setCropPickerField] = useState<'primaryCrop' | 'secondaryCrop' | null>(null);
+  const [cropPickerField, setCropPickerField] = useState<'primaryCrop' | 'secondaryCrop' | null>(
+    null,
+  );
 
   const selectedState = watch('state');
   const selectedDistrict = watch('district');
@@ -312,16 +312,13 @@ const FarmerProfileModal = ({
         ? selectedSecondaryCropList
         : [];
 
-  const cropPickerExcluded =
-    cropPickerField === 'secondaryCrop' ? selectedPrimaryCropList : [];
+  const cropPickerExcluded = cropPickerField === 'secondaryCrop' ? selectedPrimaryCropList : [];
 
   const handleCropPickerApply = (selectedNames: string[]) => {
     if (cropPickerField) {
       setValue(cropPickerField, selectedNames.join(', '), { shouldValidate: true });
     }
   };
-
-
 
   const selectedLanguagePreference = watch('languagePreference');
   const selectedKVK = watch('nearestKVK');
@@ -485,9 +482,9 @@ const FarmerProfileModal = ({
         const data = await dataService.getLocationKvks(baseUrl, distObj.code);
         return Array.isArray(data)
           ? data.map((k) => ({
-            code: k.kvkId,
-            name: k.kvkAddress ? `${k.kvkName}, ${k.kvkAddress}` : k.kvkName,
-          }))
+              code: k.kvkId,
+              name: k.kvkAddress ? `${k.kvkName}, ${k.kvkAddress}` : k.kvkName,
+            }))
           : [];
       } catch (error) {
         console.error('Failed to fetch KVKs', error);
@@ -505,7 +502,6 @@ const FarmerProfileModal = ({
     selectedDistrict && selectedDistrict !== otherOption
       ? [...baseKvkOptions, otherOption]
       : [otherOption];
-
 
   const removePrimaryCrop = (cropToRemove: string) => {
     const updated = selectedPrimaryCropList.filter((crop) => crop !== cropToRemove);
@@ -556,7 +552,7 @@ const FarmerProfileModal = ({
       .map((c) => c.trim())
       .filter(Boolean);
 
-       const profile: IFarmerProfile = {
+    const profile: IFarmerProfile = {
       ...data,
       state: resolvedState,
       district: resolvedDistrict,
@@ -574,7 +570,7 @@ const FarmerProfileModal = ({
     };
     saveMutation.mutate(profile);
   };
-  
+
   const inputClass =
     'mt-1.5 block h-12 w-full rounded-xl border border-border-medium bg-transparent px-3.5 text-base text-text-primary placeholder-text-secondary transition-colors focus:border-green-600 focus:outline-none focus:ring-1 focus:ring-green-600';
   const errorClass = 'mt-1 text-xs text-red-500';
@@ -1050,52 +1046,55 @@ const FarmerProfileModal = ({
   const SECTIONS: {
     icon: typeof User;
     title: string;
-    fields: FieldPath<FarmerProfileForm>[];
+    fields: (FieldPath<FarmerProfileForm> | undefined)[];
   }[] = [
-      {
-        icon: User,
-        title: localize('com_farmer_profile_demographic_details'),
-        fields: [
-          'languagePreference',
-          undefined,
-          undefined,
-          'farmerName',
-          'age',
-          'gender',
-          'state',
-          'customState',
-          'district',
-          'customDistrict',
-          'blockName',
-          'customBlock',
-          'villageName',
-          'customVillage',
-          'nearestKVK',
-          'customKVK',
-          'phoneNo',
-        ],
-      },
-      {
-        icon: Leaf,
-        title: localize('com_farmer_profile_agricultural_background'),
-        fields: ['yearsOfExperience', 'landhold', 'primaryCrop', 'secondaryCrop'],
-      },
-      {
-        icon: Smartphone,
-        title: localize('com_farmer_profile_awareness_section'),
-        fields: ['awarenessOfKCC', 'usesAgriApps'],
-      },
-      {
-        icon: Landmark,
-        title: localize('com_farmer_profile_socio_economic'),
-        fields: ['highestEducatedPerson', 'numberOfSmartphones'],
-      },
-    ];
+    {
+      icon: User,
+      title: localize('com_farmer_profile_demographic_details'),
+      fields: [
+        'languagePreference',
+        undefined,
+        undefined,
+        'farmerName',
+        'age',
+        'gender',
+        'state',
+        'customState',
+        'district',
+        'customDistrict',
+        'blockName',
+        'customBlock',
+        'villageName',
+        'customVillage',
+        'nearestKVK',
+        'customKVK',
+        'phoneNo',
+      ],
+    },
+    {
+      icon: Leaf,
+      title: localize('com_farmer_profile_agricultural_background'),
+      fields: ['yearsOfExperience', 'landhold', 'primaryCrop', 'secondaryCrop'],
+    },
+    {
+      icon: Smartphone,
+      title: localize('com_farmer_profile_awareness_section'),
+      fields: ['awarenessOfKCC', 'usesAgriApps'],
+    },
+    {
+      icon: Landmark,
+      title: localize('com_farmer_profile_socio_economic'),
+      fields: ['highestEducatedPerson', 'numberOfSmartphones'],
+    },
+  ];
 
   const isLastSection = currentSection === SECTIONS.length - 1;
 
   const handleNextSection = async () => {
-    const isValid = await trigger(SECTIONS[currentSection].fields);
+    const fields = SECTIONS[currentSection].fields.filter(
+      (field): field is FieldPath<FarmerProfileForm> => field !== undefined,
+    );
+    const isValid = await trigger(fields);
     if (isValid) {
       setCurrentSection((section) => Math.min(section + 1, SECTIONS.length - 1));
     }
@@ -1764,23 +1763,23 @@ const FarmerProfileModal = ({
                           })}
                         />
                       </div>
-                        <div className={fieldClass}>
-                          <Label htmlFor="secondaryCrop">
-                            {localize('com_farmer_label_secondary_crop')}
-                            {requiredMark}
-                          </Label>
-                          <CropSelector
-                            crops={selectedSecondaryCropList}
-                            onClick={() => setCropPickerField('secondaryCrop')}
-                            error={errors.secondaryCrop?.message}
-                          />
-                          <input
-                            type="hidden"
-                            {...register('secondaryCrop', {
-                              required: localize('com_farmer_validation_secondary_crop_required'),
-                            })}
-                          />
-                        </div>
+                      <div className={fieldClass}>
+                        <Label htmlFor="secondaryCrop">
+                          {localize('com_farmer_label_secondary_crop')}
+                          {requiredMark}
+                        </Label>
+                        <CropSelector
+                          crops={selectedSecondaryCropList}
+                          onClick={() => setCropPickerField('secondaryCrop')}
+                          error={errors.secondaryCrop?.message}
+                        />
+                        <input
+                          type="hidden"
+                          {...register('secondaryCrop', {
+                            required: localize('com_farmer_validation_secondary_crop_required'),
+                          })}
+                        />
+                      </div>
                     </div>
                   </>
                 )}
@@ -1932,27 +1931,17 @@ const FarmerProfileModal = ({
 
             {/* ── Footer ── */}
             <div className="mt-2 flex shrink-0 flex-col-reverse gap-2 border-t border-border-light px-1 pt-4 sm:flex-row sm:justify-between sm:gap-3">
-              {currentSection ===
-                0 ? // Reset button temporarily disabled — commented out per request.
-                // <button
-                //   type="button"
-                //   onClick={() => reset()}
-                //   disabled={saveMutation.isLoading}
-                //   className="inline-flex w-full items-center justify-center rounded-lg border border-border-heavy bg-surface-secondary px-6 py-2.5 text-sm font-medium text-text-primary transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-                // >
-                //   {localize('com_ui_reset')}
-                // </button>
-                null : (
-                  <button
-                    type="button"
-                    onClick={handlePreviousSection}
-                    disabled={saveMutation.isLoading}
-                    className={cn(SECONDARY_ACTION_CLASS, 'gap-1.5')}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    {localize('com_ui_back')}
-                  </button>
-                )}
+              {currentSection === 0 ? null : (
+                <button
+                  type="button"
+                  onClick={handlePreviousSection}
+                  disabled={saveMutation.isLoading}
+                  className={cn(SECONDARY_ACTION_CLASS, 'gap-1.5')}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  {localize('com_ui_back')}
+                </button>
+              )}
               {isLastSection ? (
                 <button
                   type="submit"

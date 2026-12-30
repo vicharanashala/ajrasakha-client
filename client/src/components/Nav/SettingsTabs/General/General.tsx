@@ -38,7 +38,7 @@ const toggleSwitchConfigs = [
     hoverCardText: undefined,
     key: 'keepScreenAwake',
   },
-];
+] as const;
 
 export const ThemeSelector = ({
   theme,
@@ -120,9 +120,10 @@ export function getNativeLanguageName(code: string): string | null {
   try {
     // 'standard' gives "English (United States)" rather than "American English", so the
     // region can be dropped and only the language name is shown.
-    const name = new Intl.DisplayNames([code], { type: 'language', languageDisplay: 'standard' }).of(
-      code,
-    );
+    const name = new Intl.DisplayNames([code], {
+      type: 'language',
+      languageDisplay: 'standard',
+    }).of(code);
     // Drop the region, e.g. "English (United States)", and capitalise like the picker does.
     const shortName = name?.replace(/\s*\(.*\)$/, '');
     return shortName ? shortName.charAt(0).toLocaleUpperCase(code) + shortName.slice(1) : null;
@@ -211,49 +212,47 @@ export const LangSelector = ({
             placeholder={localize('com_nav_search_language')}
             aria-label={localize('com_nav_search_language')}
             autoComplete="off"
-            className="w-full border-0 bg-transparent p-0 text-sm text-gray-900 placeholder:text-gray-400 !shadow-none !outline-none !ring-0 focus:!outline-none focus-visible:!outline-none focus-visible:!ring-0 dark:text-gray-100"
+            className="w-full border-0 bg-transparent p-0 text-sm text-gray-900 !shadow-none !outline-none !ring-0 placeholder:text-gray-400 focus:!outline-none focus-visible:!outline-none focus-visible:!ring-0 dark:text-gray-100"
           />
         </div>
-        <ul
-          role="listbox"
+        <div
+          role="group"
           aria-label={localize('com_nav_language')}
           className="grid max-h-[50vh] grid-cols-2 gap-2 overflow-y-auto p-0.5 pr-1 sm:grid-cols-3"
         >
           {visibleOptions.length === 0 && (
-            <li className="col-span-full px-3 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
+            <p className="col-span-full px-3 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
               {localize('com_ui_no_results_found')}
-            </li>
+            </p>
           )}
           {visibleOptions.map((option) => {
             const selected = option.value === langcode;
             const englishName = getEnglishLanguageName(option.value, option.label);
             return (
-              <li key={option.value}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  onClick={() => onChange(option.value)}
-                  className={`relative flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 ${
-                    selected
-                      ? 'border-2 border-green-600 bg-green-600/10 text-gray-900 dark:border-green-400 dark:bg-green-400/10 dark:text-gray-100'
-                      : 'border-gray-200 text-gray-900 hover:border-green-600 dark:border-gray-700 dark:text-gray-100 dark:hover:border-green-400'
-                  }`}
-                >
-                  <span className="text-lg font-semibold leading-snug">{option.label}</span>
-                  {englishName && (
-                    <span className="text-xs text-gray-500 dark:text-gray-400">{englishName}</span>
-                  )}
-                  {selected && (
-                    <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-green-600 text-white dark:bg-green-400 dark:text-gray-900">
-                      <Check className="size-3" strokeWidth={3} aria-hidden="true" />
-                    </span>
-                  )}
-                </button>
-              </li>
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onChange(option.value)}
+                className={`relative flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl border px-2 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-2 ${
+                  selected
+                    ? 'border-2 border-green-600 bg-green-600/10 text-gray-900 dark:border-green-400 dark:bg-green-400/10 dark:text-gray-100'
+                    : 'border-gray-200 text-gray-900 hover:border-green-600 dark:border-gray-700 dark:text-gray-100 dark:hover:border-green-400'
+                }`}
+              >
+                <span className="text-lg font-semibold leading-snug">{option.label}</span>
+                {englishName && (
+                  <span className="text-xs text-gray-500 dark:text-gray-400">{englishName}</span>
+                )}
+                {selected && (
+                  <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-green-600 text-white dark:bg-green-400 dark:text-gray-900">
+                    <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+                  </span>
+                )}
+              </button>
             );
           })}
-        </ul>
+        </div>
       </div>
     );
   }
@@ -275,9 +274,7 @@ export const LangSelector = ({
         onChange={onChange}
         sizeClasses="[--anchor-max-height:256px] max-h-[60vh]"
         options={defaultLanguageOptions || languageOptions}
-        className={
-          compactOnMobile ? 'z-50 px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm' : 'z-50'
-        }
+        className={compactOnMobile ? 'z-50 px-2 py-1 text-xs sm:px-3 sm:py-2 sm:text-sm' : 'z-50'}
         aria-labelledby={labelId}
         ariaLabel={compactOnMobile ? localize('com_nav_language') : undefined}
         portal={portal}
