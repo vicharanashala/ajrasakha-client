@@ -1,25 +1,22 @@
 name: Build and Push to Docker Hub (Staging & Production)
+run-name: Client → ${{ inputs.target }} (${{ github.ref_name }})
 
+# Builds the client image, then deploys it to the VM picked in "Where to deploy".
+# Repository secrets, each with a _STAGING and a _PRODUCTION version:
+#   DEPLOY_HOST_*, DEPLOY_SSH_KEY_*, DEPLOY_KNOWN_HOSTS_*
+# The key can only run /usr/local/bin/deploy-client on the VM. That script sets the image tag in
+# compose.yaml, restarts only the client, and rolls back if it does not become healthy.
 on:
   workflow_dispatch:
     inputs:
-      build_staging:
-        description: "Build and push the staging image?"
+      target:
+        description: Where to deploy
         required: true
-        default: "true"
+        default: staging
         type: choice
         options:
-          - "false"
-          - "true"
-
-      build_production:
-        description: "Build and push the production image?"
-        required: true
-        default: "false"
-        type: choice
-        options:
-          - "false"
-          - "true"
+          - staging
+          - production
 
 permissions:
   contents: read
@@ -28,9 +25,8 @@ env:
   DOCKER_IMAGE: ajrasakha-client
 
 jobs:
-  build_staging:
-    if: github.event.inputs.build_staging == 'true'
-    name: Build and Push Image (Staging)
+  build:
+    name: Build and Push Image (${{ inputs.target }})
     runs-on: ubuntu-latest
 
     steps:
@@ -48,7 +44,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and Push Image (Staging)
+      - name: Build and Push Image
         uses: docker/build-push-action@v5
         with:
           context: .
@@ -57,41 +53,33 @@ jobs:
           no-cache: false
           platforms: linux/amd64
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.DOCKER_IMAGE }}:staging-${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.DOCKER_IMAGE }}:${{ inputs.target }}-${{ github.sha }}
           build-args: |
             NODE_ENV=production
-            VITE_AJRASAKHA_SERVER_URL=${{ secrets.VITE_AJRASAKHA_SERVER_URL_STAGING }}
+            VITE_AJRASAKHA_SERVER_URL=${{ secrets[inputs.target == 'production' && 'VITE_AJRASAKHA_SERVER_URL' || 'VITE_AJRASAKHA_SERVER_URL_STAGING'] }}
 
-  build_production:
-    if: github.event.inputs.build_production == 'true'
-    name: Build and Push Image (Production)
+  deploy:
+    name: Deploy to ${{ inputs.target }} VM
+    needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    concurrency:
+      group: client-deploy-${{ inputs.target }}
+      cancel-in-progress: false
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Build and Push Image (Production)
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: Dockerfile
-          push: true
-          no-cache: false
-          platforms: linux/amd64
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.DOCKER_IMAGE }}:production-${{ github.sha }}
-          build-args: |
-            NODE_ENV=production
-            VITE_AJRASAKHA_SERVER_URL=${{ secrets.VITE_AJRASAKHA_SERVER_URL }}
+      - name: Deploy over SSH
+        env:
+          DEPLOY_HOST: ${{ secrets[inputs.target == 'production' && 'DEPLOY_HOST_PRODUCTION' || 'DEPLOY_HOST_STAGING'] }}
+          DEPLOY_SSH_KEY: ${{ secrets[inputs.target == 'production' && 'DEPLOY_SSH_KEY_PRODUCTION' || 'DEPLOY_SSH_KEY_STAGING'] }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets[inputs.target == 'production' && 'DEPLOY_KNOWN_HOSTS_PRODUCTION' || 'DEPLOY_KNOWN_HOSTS_STAGING'] }}
+        run: |
+          : "${DEPLOY_HOST:?secret is not set for this target}"
+          : "${DEPLOY_SSH_KEY:?secret is not set for this target}"
+          : "${DEPLOY_KNOWN_HOSTS:?secret is not set for this target}"
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            -o ServerAliveInterval=15 "root@$DEPLOY_HOST" "$GITHUB_SHA"
